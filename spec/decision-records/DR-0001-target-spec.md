@@ -26,11 +26,11 @@ Adopt [target-spec.md](../target-spec.md): rows marked *set* bind; rows marked
 
 | Row | Draft | Spec | Reason |
 |---|---|---|---|
-| SRAM port type | single-port (`1P`) macros | one `2P_1024x32` per bank | At `ARRAY_N = 8` upstream reads two words of each active operand bank in the same cycle. One 1P macro allows one access, which would double the feed phase (`K` → `2K` cycles) and require changing the pinned RTL. |
+| SRAM port type | single-port (`1P`) macros | one `2P_1024x32` per bank | At `ARRAY_N = 8` upstream reads two words of each active operand bank in the same cycle. One 32-bit 1P macro allows one access, which would double the feed phase (`K` → `2K` cycles) and require changing the pinned RTL. A 64-bit 1P macro would not; see "SRAM choice". |
 | Cells and supply | "SG13G2 1P SRAM macros" | the 2P macro | same |
 | Requantize | per-tensor/channel | per tile operation (per-tensor) | Upstream RTL applies one `mult` and `shift` to the whole tile. Per-channel is deferred. |
 | Convolution | "2-D convolution (`im2col`)" | `im2col` done by the host | Clarification of what upstream implements. |
-| Test count | "all 14+ suites" | the whole pinned upstream suite, floor of 14 | A count alone lets cases drop; the pin fixes the set. |
+| Test count | "all 14+ suites" | named upstream modules and cases per level: at `8 × 8`, 26 of 27 block cases at RTL, 22 on netlists | A count alone lets cases drop; the pin fixes the set. Four cases read RTL internals and skip on a netlist, so their checks are RTL-only (target-spec section 2.4). |
 | Stretch clock | 150 MHz (6.67 ns) | 110 MHz | The selected macro's slow-corner clock-to-output is 7.30 ns or more, longer than the whole period, and upstream captures read data in the next cycle. 150 MHz is deferred. |
 | Target clock | OPEN (draft 100 MHz) | 100 MHz | Closed to the draft value, see below. |
 | Fallback clock | 50 MHz | 50 MHz, with an explicit invocation condition | A fallback without a condition can absorb any miss. |
@@ -45,18 +45,36 @@ computed, without halos. Clock-to-output is the slow-corner datasheet value.
 |---|---|---|---|---|---|
 | 1 × `1P_1024x32` | 1 | 4 | 0.561 mm² | 7.32 ns | rejected: half the operand bandwidth |
 | 1 × `2P_1024x32` | 2 | 4 | 1.057 mm² | 7.48 ns | **chosen** |
+| 1 × `1P_512x64` | 1, 64-bit | 4 | 0.600 mm² | 6.48 ns | alternative, see below |
 | 2 × `1P_512x32`, split by address parity | 1 + 1 | 8 | 0.638 mm² | 6.45 ns | alternative, see below |
 | 2 × `2P_512x32` | 2 + 2 | 8 | 1.205 mm² | 6.62 ns | rejected: more area and macros than chosen |
 
-The parity split is the serious alternative: it is about 0.42 mm² smaller and
+**Feed bandwidth and the bank contract are separate requirements.** The
+`8 × 8` feed needs 8 bytes per operand bank per cycle from an aligned address.
+`RM_IHPSG13_1P_512x64_c2_bm_bist` holds 4 KB and returns that whole vector in
+one read, with 32-bit host and result writes done through its bit mask. Upstream's
+bank interface is more than that: 1rw1r, two ports with independent addresses.
+At `8 × 8` upstream already denies the host the active operand banks while
+busy, and a wrapper could merge the two aligned word reads into one. At
+`4 × 4` the host may write outside the operand range in an active bank while
+the array reads it, which one port cannot serve without stall logic. The 64-bit
+macro would be about 0.46 mm² smaller and about 1 ns faster than the chosen
+one. The 2P macro is retained to keep the upstream 1rw1r contract at both array
+sizes with no added arbitration, not because `8 × 8` needs two ports. A
+directed Icarus run of the pinned PDK functional model (four masked 32-bit
+writes, then two 64-bit reads on consecutive clocks) returned both vectors
+correctly; this does not test a wrapper or timing.
+
+The parity split is the other serious alternative: it is about 0.42 mm² smaller and
 about 1 ns faster. At `ARRAY_N = 8` operand offsets are multiples of 8 bytes,
 so the two words of a vector always fall in different halves. It was not chosen
 because it does not implement upstream's bank contract, two independent
 addresses per cycle: at `ARRAY_N = 4` the host may write an active bank while
 the array reads it, and both can hit one half. That needs stall or arbitration
 logic the pinned RTL does not have, plus twice the macro count to place and
-power. **Reopen** with a new record if #4 cannot meet 100 MHz because of the
-macro read path, or if an area bound is set that the 2P choice cannot meet.
+power. **Reopen** the choice between all three with a new record if #4 cannot
+meet 100 MHz because of the macro read path, or if an area bound is set that
+the 2P choice cannot meet.
 
 Other `1P` masters with 32-bit words are `256x32` (needs 16 macros) and
 `8192x32_c4` (32 KB, larger than a bank). `2AMLogic/sg13g2-sram` (commit
@@ -100,7 +118,10 @@ governs once ratified, and changing it needs a new record.
 - #2 wraps the 2P macro one-to-one.
 - #4 places four 685.49 × 385.37 µm macros and connects `VDD!`, `VDDARRAY!`
   and `VSS!`.
-- A buyer should read the GMAC/s figures as peaks: with a 32-bit host bus and
-  full operand reload, end-to-end utilization is at most 25 %.
+- A buyer should read the GMAC/s figures as peaks: the 32-bit host bus moves
+  at most one word every 2 clocks, so end-to-end utilization is at most 12.5 %
+  with full operand reload and 25 % with one operand reloaded, before result
+  reads and control traffic (target-spec section 3.2). A directed Icarus run of
+  the pinned upstream RTL wrote 16 bank words in 32 clocks.
 - If #4 cannot run the full DRC rule set through `klt`, physical signoff stays
   open and the gap is filed against klayout-tools.

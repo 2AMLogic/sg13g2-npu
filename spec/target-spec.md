@@ -78,20 +78,36 @@ upstream `spec/npu.md` sections 3 to 6, which also define the host interface
 (Wishbone B4 classic slave) and register map that this port keeps.
 
 A passing run compares every output byte exactly. Any mismatch is a failure.
-The same pinned suite (upstream `verification/`) runs at three levels:
+The pinned suite (upstream `verification/`) means these three modules here:
 
-| Level | Device under test | SRAM model |
+- `tests/test_bitexact.py`: 27 cases on the whole block, run at all three
+  levels below;
+- `tests/test_sram_bank.py`: 1 case on the SRAM bank wrapper alone, RTL only;
+- `tests/test_golden.py`: tests of the golden model, with no device under test,
+  including the `conv2d_int8 == gemm_int8(im2col(x), …)` property.
+
+| Level | Device under test | SRAM model | `test_bitexact` run / skipped at `ARRAY_N = 8` |
+|---|---|---|---|
+| RTL | pinned RTL + SG13G2 bank wrapper | PDK Verilog of the R2 macro | 26 / 1 |
+| Post-synthesis | Yosys netlist on `sg13g2_stdcell`, run with `--netlist` | same | 22 / 5 |
+| Post-route | routed netlist, run with `--netlist` | same | 22 / 5 |
+
+The only permitted skips are:
+
+| Case | Skipped at | Reason |
 |---|---|---|
-| RTL | pinned RTL + SG13G2 bank wrapper | PDK Verilog of the R2 macro |
-| Post-synthesis | Yosys netlist on `sg13g2_stdcell` | same |
-| Post-route | routed netlist | same |
+| `test_shared_bank_boundary` | all levels | applies to `ARRAY_N = 4` only |
+| `test_done_set_beats_status_w1c` | post-synthesis, post-route | reads `done_set`, `u_host.reg_wr` and controller state in the RTL hierarchy |
+| `test_soft_reset_beats_done_set` | post-synthesis, post-route | same kind of internal access (`done_set`, `soft_reset`) |
+| `test_start_beats_done_set` | post-synthesis, post-route | same kind of internal access (`done_set`, `start`) |
+| `test_requant_latency_matches_req_lat` | post-synthesis, post-route | reads `u_ctrl.REQ_LAT` and the requantizer valid signals |
 
-At `ARRAY_N = 8` there are no failures and no skips other than the upstream
-size-conditional ones. The suite is never smaller than the draft's 14 tests.
-Any other omitted case is listed with its reason and counts as a gap. The
-`conv2d_int8 == gemm_int8(im2col(x), …)` property is part of the suite. The
-SRAM Verilog models are functional, so gate-level simulation says nothing about
-timing; section 5 does.
+All four netlist-skipped cases must run and pass at RTL. The behavior they
+check (same-cycle STATUS precedence and the drain/requantizer latency match) is
+**not** verified on either netlist by this suite; every post-synthesis and
+post-route result states that. Any other skip, any case that does not run, any
+failure and any byte mismatch fails the level. The SRAM Verilog models are
+functional, so gate-level simulation says nothing about timing; section 5 does.
 
 ## 3. SRAM
 
@@ -139,11 +155,17 @@ Limits that follow (derived from upstream RTL, to be confirmed by simulation):
   most 5.6 GMAC/s. At 50 MHz these are 3.2 and 2.8.
 - The host cannot access the active A or B bank while the block is busy. It
   fills the other ping-pong bank.
-- The host bus is 32 bits and moves at most one word per cycle. Reloading both
-  operand tiles takes at least `4K` transfers, against `K + 35` compute cycles.
-  With full reload for every operation, end-to-end utilization is therefore
-  at most 25 %, whatever the array does. Reusing a resident operand raises that
-  bound (one operand reloaded: at most 50 %).
+- The host bus is 32 bits, and the upstream Wishbone slave ignores a new
+  request while its registered ACK is high, so sustained transfers move at most
+  one word every 2 clocks.
+- Reloading both operand tiles takes `4K` words, so at least `8K` clocks.
+  Loading the other ping-pong bank can overlap compute, so in steady state one
+  operation takes at least `max(8K, K + 35)` clocks. With full reload for every
+  operation, end-to-end utilization is therefore at most **12.5 %**, whatever
+  the array does. With one operand resident and one reloaded (`2K` words, at
+  least `4K` clocks) it is at most **25 %**. Result reads and control traffic
+  are not counted and can only lower both. At 100 MHz these bounds are 0.8 and
+  1.6 GMAC/s.
 
 ### 3.3 View inventory
 
