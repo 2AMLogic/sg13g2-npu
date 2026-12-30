@@ -1,13 +1,17 @@
 # sg13g2-npu target specification
 
-Status: proposed
+Status: RATIFIED
+
+Partial ratification: the entries marked **set** in section 1 are ratified,
+with the sections that define them. Entries marked **deferred** are not.
+Ratification takes effect when the PR carrying this line merges after the
+required reviews.
 
 Decision record: [DR-0001](decision-records/DR-0001-target-spec.md). It gives
 the reason for every departure from the draft table in the README and the
 resolution condition for every deferred row.
 
-Each row is either **set** (binding once this document is ratified) or
-**deferred** (not ratified). Every number below is a requirement, a value read
+Each entry is either **set** (binding) or **deferred** (not ratified). Every number below is a requirement, a value read
 from a PDK view, or arithmetic on those. **Nothing here is a measured result of
 this design**: no frequency, area, throughput or power has been measured.
 

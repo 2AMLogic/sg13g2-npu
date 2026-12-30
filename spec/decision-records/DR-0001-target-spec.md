@@ -1,6 +1,6 @@
 # DR-0001: initial target specification
 
-Status: proposed
+Status: RATIFIED
 
 Spec: [target-spec.md](../target-spec.md). Issue: #1.
 Kind: spec rows and bounds (EE and market review both apply).
