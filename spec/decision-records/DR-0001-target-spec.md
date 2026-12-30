@@ -1,0 +1,106 @@
+# DR-0001: initial target specification
+
+Status: proposed
+
+Spec: [target-spec.md](../target-spec.md). Issue: #1.
+Kind: spec rows and bounds (EE and market review both apply).
+Ratification follows the installed
+[two-key lane](../../.loom/docs/ratification-lane.md#the-post-merge-veto),
+including its 24-hour post-merge operator veto.
+
+## Context
+
+The README holds a draft target table with the slow-corner clock open. #2
+(RTL and SRAM wrapper) and #4 (physical signoff) need fixed macro masters,
+clock and pass criteria. The design is a port of `2AMLogic/sky130-npu`
+(`e4051d4`), whose banks are 1rw1r and whose clock target is 50 MHz. The PDK
+reference is IHP-Open-PDK `5cccb161` (`v0.3.0`). No measurement of this design
+exists, so nothing here relaxes a bound after a failing result.
+
+## Decision
+
+Adopt [target-spec.md](../target-spec.md): rows marked *set* bind; rows marked
+*deferred* do not.
+
+## Departures from the draft
+
+| Row | Draft | Spec | Reason |
+|---|---|---|---|
+| SRAM port type | single-port (`1P`) macros | one `2P_1024x32` per bank | At `ARRAY_N = 8` upstream reads two words of each active operand bank in the same cycle. One 1P macro allows one access, which would double the feed phase (`K` → `2K` cycles) and require changing the pinned RTL. |
+| Cells and supply | "SG13G2 1P SRAM macros" | the 2P macro | same |
+| Requantize | per-tensor/channel | per tile operation (per-tensor) | Upstream RTL applies one `mult` and `shift` to the whole tile. Per-channel is deferred. |
+| Convolution | "2-D convolution (`im2col`)" | `im2col` done by the host | Clarification of what upstream implements. |
+| Test count | "all 14+ suites" | the whole pinned upstream suite, floor of 14 | A count alone lets cases drop; the pin fixes the set. |
+| Stretch clock | 150 MHz (6.67 ns) | 110 MHz | The selected macro's slow-corner clock-to-output is 7.30 ns or more, longer than the whole period, and upstream captures read data in the next cycle. 150 MHz is deferred. |
+| Target clock | OPEN (draft 100 MHz) | 100 MHz | Closed to the draft value, see below. |
+| Fallback clock | 50 MHz | 50 MHz, with an explicit invocation condition | A fallback without a condition can absorb any miss. |
+| Physical signoff | "DRC clean (0 antenna, 0 spacing)" | names the rule set; curated subset alone is insufficient; macro violations count | "DRC clean" is undefined without a deck. |
+
+## SRAM choice
+
+Capacity is met by every option below (16 KB). Area is the sum of LEF outlines,
+computed, without halos. Clock-to-output is the slow-corner datasheet value.
+
+| Option | Ports per bank | Macros | Macro area | Clock-to-output | Verdict |
+|---|---|---|---|---|---|
+| 1 × `1P_1024x32` | 1 | 4 | 0.561 mm² | 7.32 ns | rejected: half the operand bandwidth |
+| 1 × `2P_1024x32` | 2 | 4 | 1.057 mm² | 7.48 ns | **chosen** |
+| 2 × `1P_512x32`, split by address parity | 1 + 1 | 8 | 0.638 mm² | 6.45 ns | alternative, see below |
+| 2 × `2P_512x32` | 2 + 2 | 8 | 1.205 mm² | 6.62 ns | rejected: more area and macros than chosen |
+
+The parity split is the serious alternative: it is about 0.42 mm² smaller and
+about 1 ns faster. At `ARRAY_N = 8` operand offsets are multiples of 8 bytes,
+so the two words of a vector always fall in different halves. It was not chosen
+because it does not implement upstream's bank contract, two independent
+addresses per cycle: at `ARRAY_N = 4` the host may write an active bank while
+the array reads it, and both can hit one half. That needs stall or arbitration
+logic the pinned RTL does not have, plus twice the macro count to place and
+power. **Reopen** with a new record if #4 cannot meet 100 MHz because of the
+macro read path, or if an area bound is set that the 2P choice cannot meet.
+
+Other `1P` masters with 32-bit words are `256x32` (needs 16 macros) and
+`8192x32_c4` (32 KB, larger than a bank). `2AMLogic/sg13g2-sram` (commit
+`ac268711`, `layout/sram_256x32`) was looked at as the other source: it is a
+256 × 32 macro, and no view from it is used. The inventory of the chosen master
+and its reproduction commands are in target-spec section 3.3. Local PDK 0.3.0
+copies of all `sg13g2_sram` files and `sg13g2_stdcell` libraries (233 files)
+were checked to have the same git blob hashes as the pinned commit.
+
+Issue #2 builds the wrapper. If it records a different macro, this record
+governs once ratified, and changing it needs a new record.
+
+## Clock values
+
+- **100 MHz target.** Kept from the draft. The slow-corner macro views exist,
+  so it can be checked. The macro read path leaves about 2.3 to 2.7 ns of the
+  10 ns period, and `sg13g2_stdcell` paths through the MAC, drain multiplexer
+  and requantizer are not yet analyzed. It is a requirement, not a prediction.
+- **50 MHz fallback.** The upstream target, so a fallback result still matches
+  the sibling block. Conditions: target-spec section 5.2.
+- **110 MHz stretch.** Leaves about 1.4 to 1.8 ns after clock-to-output.
+  Analytical only.
+
+## Deferred rows
+
+| Row | Reason | Resolved when |
+|---|---|---|
+| `16 × 16` array (stretch) | Upstream rejects `ARRAY_N = 16` at elaboration; interleaved banks are not designed | upstream implements it and a new record pins that commit |
+| 8 banks, 64 KB (stretch) | Only needed by `16 × 16`; no `2P_2048x32` master exists, so it needs a new bank mapping | with the `16 × 16` record, naming masters and count |
+| Depthwise separable convolution (stretch) | No tile mapping upstream | a record with golden-model and RTL support |
+| Per-channel requantize | Not in pinned RTL | upstream adds it with golden tests and the pin moves by a new record |
+| Formal multiplier/requantizer equivalence (stretch) | No formal setup exists here | a record naming the tool, properties and bounds, with a passing run |
+| 150 MHz | Shorter than macro clock-to-output | a record adding a read pipeline stage or faster memory, with post-route slow-corner evidence |
+| Area | Draft has no row; nothing is placed | #4 produces a DRC- and LVS-clean area and a record sets the bound |
+| Power | Draft has no row; no activity-based estimate exists | a post-route power report on the reference workloads, then a record |
+| I/O timing budget, clock uncertainty | No integrating chip or clock source is defined | #4 declares them in its SDC with each result; a record ratifies them when an integrator exists |
+| Cold low-voltage and skewed-process corners | No Liberty views in the PDK pin | IHP publishes both cell and SRAM views and the pin moves |
+
+## Consequences
+
+- #2 wraps the 2P macro one-to-one.
+- #4 places four 685.49 × 385.37 µm macros and connects `VDD!`, `VDDARRAY!`
+  and `VSS!`.
+- A buyer should read the GMAC/s figures as peaks: with a 32-bit host bus and
+  full operand reload, end-to-end utilization is at most 25 %.
+- If #4 cannot run the full DRC rule set through `klt`, physical signoff stays
+  open and the gap is filed against klayout-tools.

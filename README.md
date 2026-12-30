@@ -37,7 +37,7 @@ taped out, and nothing has been measured.
 
 **Not being built yet, and what it waits on:**
 
-- **Pinned RTL + SG13G2 SRAM macro mapping.** Reuses the verified `ARRAY_N = 8` output-stationary RTL from [`sky130-npu`](https://github.com/2AMLogic/sky130-npu) by pinned commit and maps the 4× 4 KB SRAM banks to IHP SG13G2 single-port SRAM macros (`RM_IHPSG13_1P` / [`sg13g2-sram`](https://github.com/2AMLogic/sg13g2-sram)) (issue #1 and #2).
+- **Pinned RTL + SG13G2 SRAM macro mapping.** Reuses the verified `ARRAY_N = 8` output-stationary RTL from [`sky130-npu`](https://github.com/2AMLogic/sky130-npu) by pinned commit and maps the 4× 4 KB SRAM banks to IHP SG13G2 SRAM macros (master set by [`spec/target-spec.md`](spec/target-spec.md); issues #1 and #2).
 - **Macro-dominated floorplan, PDN, and multi-corner STA.** `sky130-npu` showed that 4-macro placement, power-strap Halo routing, and slow-corner SRAM Liberty views set the signoff clock; those views and PDN rules must be wired cleanly for SG13G2 before claiming timing closure.
 
 ## Built agent-native
@@ -51,7 +51,11 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification
+
+The specification is [`spec/target-spec.md`](spec/target-spec.md); its status
+line says whether it is ratified. The table below is the original draft, kept
+for reference. Where the two differ, the specification governs.
 
 | Parameter | Target | Stretch |
 |---|---|---|
