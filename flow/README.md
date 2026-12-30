@@ -2,6 +2,9 @@
 
 Synthesis and place-and-route recipes (Yosys, OpenROAD), driven through klt.
 
+[`pdk/`](pdk/) pins and fetches the SG13G2 views. [`synth/`](synth/) is logic
+synthesis and pre-layout STA, run with Yosys and OpenSTA directly.
+
 ## Structural power delivery (T1 item 11)
 
 **Every `klt place-and-route` request in this directory carries a `power`

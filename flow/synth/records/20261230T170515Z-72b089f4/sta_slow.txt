@@ -1,0 +1,233 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ODB-0227] LEF file: flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef, created 19 layers, 70 vias
+[INFO ODB-0227] LEF file: flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef, created 84 library cells
+[INFO ODB-0227] LEF file: flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef, created 1 library cells
+worst slack max -21.156
+worst slack min -0.531
+tns max -2973.801
+clk period_min = 31.16 fmax = 32.10
+Startpoint: _114509_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _117064_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            0.000    0.000   clock network delay (ideal)
+                   0.000    0.000    0.000 ^ _114509_/CLK (sg13g2_dfrbpq_1)
+   155    0.743    3.695    2.970    2.970 v _114509_/Q (sg13g2_dfrbpq_1)
+   513    1.668   20.808   17.837   20.806 ^ _065919_/Y (sg13g2_nor2b_1)
+     1    0.003    2.662    2.831   23.637 v _070489_/Y (sg13g2_a221oi_1)
+     1    0.003    0.365    0.404   24.041 ^ _070490_/Y (sg13g2_a21oi_1)
+     2    0.009    0.436    0.291   24.332 v _070497_/Y (sg13g2_a221oi_1)
+     2    0.009    0.196    0.295   24.627 ^ _070500_/X (sg13g2_xor2_1)
+     2    0.006    0.074    0.110   24.737 v _070501_/Y (sg13g2_nor2_1)
+     3    0.009    0.192    0.196   24.933 ^ _070503_/Y (sg13g2_o21ai_1)
+     3    0.009    0.129    0.194   25.127 v _070505_/Y (sg13g2_a21oi_1)
+     3    0.009    0.193    0.215   25.342 ^ _070508_/Y (sg13g2_o21ai_1)
+     3    0.009    0.082    0.249   25.591 ^ _070510_/X (sg13g2_a21o_1)
+     2    0.006    0.096    0.130   25.721 v _070512_/Y (sg13g2_a21oi_1)
+     2    0.009    0.169    0.177   25.898 ^ _070513_/Y (sg13g2_a21oi_1)
+     2    0.006    0.088    0.142   26.040 v _070514_/Y (sg13g2_nand2_1)
+     2    0.006    0.095    0.100   26.140 ^ _070515_/Y (sg13g2_nand3_1)
+     2    0.010    0.114    0.146   26.286 v _070516_/Y (sg13g2_nand2_1)
+     2    0.009    0.166    0.188   26.474 ^ _070518_/Y (sg13g2_a21oi_1)
+     1    0.003    0.055    0.086   26.560 v _070520_/Y (sg13g2_nor2b_1)
+     2    0.009    0.168    0.160   26.720 ^ _070521_/Y (sg13g2_a21oi_1)
+     2    0.008    0.142    0.182   26.902 v _070522_/Y (sg13g2_a21oi_1)
+     2    0.006    0.081    0.112   27.014 ^ _070523_/Y (sg13g2_nand2b_1)
+     3    0.009    0.079    0.202   27.216 ^ _070525_/X (sg13g2_a21o_1)
+     2    0.006    0.063    0.187   27.402 ^ _070527_/X (sg13g2_a21o_1)
+     2    0.009    0.178    0.121   27.524 v _070528_/Y (sg13g2_o21ai_1)
+     2    0.009    0.168    0.223   27.747 ^ _070529_/Y (sg13g2_a21oi_1)
+     2    0.009    0.139    0.176   27.923 v _070530_/Y (sg13g2_o21ai_1)
+     2    0.006    0.079    0.102   28.025 ^ _070532_/Y (sg13g2_nand2_1)
+     3    0.009    0.120    0.149   28.173 v _070534_/Y (sg13g2_a21oi_1)
+     3    0.009    0.196    0.215   28.388 ^ _070536_/Y (sg13g2_o21ai_1)
+     2    0.006    0.105    0.172   28.560 v _070538_/Y (sg13g2_a21oi_1)
+     2    0.009    0.168    0.180   28.740 ^ _070539_/Y (sg13g2_a21oi_1)
+     2    0.008    0.129    0.182   28.923 v _070540_/Y (sg13g2_a21oi_1)
+     1    0.003    0.063    0.093   29.016 ^ _070541_/Y (sg13g2_nand2b_1)
+     2    0.009    0.176    0.120   29.136 v _070542_/Y (sg13g2_o21ai_1)
+     1    0.003    0.070    0.106   29.242 ^ _070543_/Y (sg13g2_nand2_1)
+     2    0.008    0.118    0.125   29.367 v _070544_/Y (sg13g2_nand2_1)
+     2    0.006    0.078    0.105   29.472 ^ _070545_/Y (sg13g2_nand2b_1)
+     3    0.009    0.120    0.148   29.620 v _070547_/Y (sg13g2_a21oi_1)
+     3    0.009    0.192    0.212   29.832 ^ _070549_/Y (sg13g2_o21ai_1)
+     3    0.009    0.082    0.249   30.080 ^ _070551_/X (sg13g2_a21o_1)
+     3    0.009    0.120    0.150   30.231 v _070553_/Y (sg13g2_a21oi_1)
+     3    0.009    0.196    0.215   30.445 ^ _070555_/Y (sg13g2_o21ai_1)
+     2    0.006    0.105    0.172   30.618 v _070557_/Y (sg13g2_a21oi_1)
+     1    0.006    0.130    0.150   30.768 ^ _070558_/Y (sg13g2_a21oi_1)
+     1    0.001    0.087    0.165   30.933 ^ _070574_/Y (sg13g2_xnor2_1)
+                   0.087    0.000   30.933 ^ _117064_/D (sg13g2_dfrbpq_1)
+                                    30.933   data arrival time
+
+                   0.000   10.000   10.000   clock clk (rise edge)
+                            0.000   10.000   clock network delay (ideal)
+                            0.000   10.000   clock reconvergence pessimism
+                                    10.000 ^ _117064_/CLK (sg13g2_dfrbpq_1)
+                           -0.223    9.777   library setup time
+                                     9.777   data required time
+---------------------------------------------------------------------------------
+                                     9.777   data required time
+                                   -30.933   data arrival time
+---------------------------------------------------------------------------------
+                                   -21.156   slack (VIOLATED)
+
+
+Startpoint: _116614_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _116614_/CLK (sg13g2_dfrbpq_1)
+   0.271    0.271 ^ _116614_/Q (sg13g2_dfrbpq_1)
+   0.171    0.442 ^ _073084_/X (sg13g2_mux2_1)
+   0.000    0.442 ^ u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro/A_DIN[0] (RM_IHPSG13_2P_1024x32_c2_bm_bist)
+            0.442   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000   clock reconvergence pessimism
+            0.000 ^ u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro/A_CLK (RM_IHPSG13_2P_1024x32_c2_bm_bist)
+   0.972    0.972   library hold time
+            0.972   data required time
+-----------------------------------------------------------
+            0.972   data required time
+           -0.442   data arrival time
+-----------------------------------------------------------
+           -0.531   slack (VIOLATED)
+
+
+max slew
+
+Pin                                    Limit    Slew   Slack
+------------------------------------------------------------
+_065922_/Y                              2.51   21.13  -18.62 (VIOLATED)
+_065924_/B1                             2.51   21.13  -18.62 (VIOLATED)
+_065925_/B1                             2.51   21.13  -18.62 (VIOLATED)
+_065931_/B1                             2.51   21.13  -18.62 (VIOLATED)
+_065935_/B1                             2.51   21.13  -18.62 (VIOLATED)
+_069322_/B1                             2.51   21.13  -18.62 (VIOLATED)
+_069324_/B1                             2.51   21.13  -18.62 (VIOLATED)
+_069328_/B1                             2.51   21.13  -18.62 (VIOLATED)
+_069331_/B1                             2.51   21.13  -18.62 (VIOLATED)
+_069388_/B1                             2.51   21.13  -18.62 (VIOLATED)
+... 8863 more violating rows omitted
+
+max fanout
+
+Pin                                   Limit Fanout  Slack
+---------------------------------------------------------
+_065920_/X                                8    516   -508 (VIOLATED)
+_065921_/Y                                8    514   -506 (VIOLATED)
+_065919_/Y                                8    513   -505 (VIOLATED)
+_065922_/Y                                8    512   -504 (VIOLATED)
+_118777_/Q                                8    282   -274 (VIOLATED)
+_114511_/Q                                8    267   -259 (VIOLATED)
+_118776_/Q                                8    242   -234 (VIOLATED)
+_118774_/Q                                8    238   -230 (VIOLATED)
+_118775_/Q                                8    237   -229 (VIOLATED)
+_118773_/Q                                8    191   -183 (VIOLATED)
+... 1479 more violating rows omitted
+
+max capacitance
+
+Pin                                    Limit     Cap   Slack
+------------------------------------------------------------
+_065920_/X                              0.30    1.70   -1.40 (VIOLATED)
+
+_065922_/Y                              0.30    1.69   -1.39 (VIOLATED)
+
+_065921_/Y                              0.30    1.68   -1.38 (VIOLATED)
+
+_065919_/Y                              0.30    1.67   -1.37 (VIOLATED)
+
+_118777_/Q                              0.30    0.90   -0.60 (VIOLATED)
+
+_118774_/Q                              0.30    0.85   -0.55 (VIOLATED)
+
+_114511_/Q                              0.30    0.81   -0.51 (VIOLATED)
+
+_118775_/Q                              0.30    0.79   -0.49 (VIOLATED)
+
+_118776_/Q                              0.30    0.79   -0.49 (VIOLATED)
+
+_114509_/Q                              0.30    0.76   -0.46 (VIOLATED)
+
+_118773_/Q                              0.30    0.72   -0.42 (VIOLATED)
+
+_057842_/Y                              0.30    0.64   -0.34 (VIOLATED)
+
+_057833_/Y                              0.30    0.56   -0.26 (VIOLATED)
+
+_118760_/Q                              0.30    0.53   -0.23 (VIOLATED)
+
+_057837_/Y                              0.30    0.52   -0.22 (VIOLATED)
+
+_118761_/Q                              0.30    0.50   -0.20 (VIOLATED)
+
+_118771_/Q                              0.30    0.46   -0.16 (VIOLATED)
+
+_057838_/Y                              0.30    0.46   -0.16 (VIOLATED)
+
+_118763_/Q                              0.30    0.45   -0.15 (VIOLATED)
+
+_118772_/Q                              0.30    0.45   -0.15 (VIOLATED)
+
+_118769_/Q                              0.30    0.44   -0.14 (VIOLATED)
+
+_118000_/Q                              0.30    0.44   -0.14 (VIOLATED)
+
+_118764_/Q                              0.30    0.43   -0.13 (VIOLATED)
+
+_118766_/Q                              0.30    0.42   -0.12 (VIOLATED)
+
+_118770_/Q                              0.30    0.42   -0.12 (VIOLATED)
+
+_118762_/Q                              0.30    0.41   -0.11 (VIOLATED)
+
+_118001_/Q                              0.30    0.41   -0.11 (VIOLATED)
+
+_118767_/Q                              0.30    0.41   -0.11 (VIOLATED)
+
+_118757_/Q                              0.30    0.41   -0.11 (VIOLATED)
+
+_118758_/Q                              0.30    0.40   -0.10 (VIOLATED)
+
+_118765_/Q                              0.30    0.40   -0.10 (VIOLATED)
+
+_057856_/Y                              0.30    0.40   -0.10 (VIOLATED)
+
+_065934_/Y                              0.30    0.40   -0.10 (VIOLATED)
+
+_118759_/Q                              0.30    0.39   -0.09 (VIOLATED)
+
+_057834_/Y                              0.30    0.39   -0.09 (VIOLATED)
+
+_117999_/Q                              0.30    0.38   -0.08 (VIOLATED)
+
+_118778_/Q                              0.30    0.37   -0.07 (VIOLATED)
+
+_057847_/Y                              0.30    0.36   -0.06 (VIOLATED)
+
+_118768_/Q                              0.30    0.34   -0.04 (VIOLATED)
+
+_117998_/Q                              0.30    0.34   -0.04 (VIOLATED)
+
+_057835_/Y                              0.30    0.33   -0.03 (VIOLATED)
+
+_118002_/Q                              0.30    0.32   -0.02 (VIOLATED)
+
+_057848_/Y                              0.30    0.32   -0.02 (VIOLATED)
+

@@ -1,0 +1,127 @@
+{
+  "baked_parameters": [],
+  "cocotb": "2.0.1",
+  "defines": [
+    "NPU_SRAM_MACRO",
+    "FUNCTIONAL"
+  ],
+  "failures": 0,
+  "id": "c32d433b",
+  "netlist_sources": false,
+  "parameters": {
+    "ARRAY_N": "8"
+  },
+  "passed": true,
+  "results": {
+    "overlapped_fill": {
+      "K": [
+        256,
+        222,
+        193,
+        237
+      ],
+      "array_n": 8,
+      "basis": "simulated",
+      "busy_write_acks_back_to_back": 366,
+      "busy_write_acks_random": 185,
+      "cycles_overlapped": 7710,
+      "cycles_serialized": 8448,
+      "mismatches": 0,
+      "seed": 3528770955,
+      "tiles": 4,
+      "u_array": 0.8664122137404581,
+      "u_e2e_overlapped": 0.11776913099870298,
+      "u_e2e_serialized": 0.10748106060606061
+    },
+    "random": {
+      "basis": "simulated",
+      "gemms": 8,
+      "mismatches": 0,
+      "seed": 3528770955
+    },
+    "requant_latency": {
+      "array_n": 8,
+      "basis": "simulated",
+      "measured_cycles": 3,
+      "req_lat": 3,
+      "result_words": 16
+    },
+    "seed": 3528770955,
+    "workload:conv-3x3-a": {
+      "K": 144,
+      "M": 256,
+      "N": 32,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 22912,
+      "u_array": 0.8044692737430168
+    },
+    "workload:conv-3x3-edge": {
+      "K": 72,
+      "M": 196,
+      "N": 20,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 8025,
+      "u_array": 0.5495327102803739
+    },
+    "workload:mm-fc": {
+      "K": 256,
+      "M": 64,
+      "N": 64,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 18624,
+      "u_array": 0.8797250859106529
+    },
+    "workload:mm-smoke": {
+      "K": 64,
+      "M": 8,
+      "N": 8,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 99,
+      "u_array": 0.6464646464646465
+    }
+  },
+  "rtl_commit": "37b8e9b9202fe4a0f12479bbf21d1f78ab97c949",
+  "seed": 3528770955,
+  "simulator": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "source_sha256": {
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_1024x32_c2_bm_bist.v": "0316674d9cf85d97aa863acda271c108753661c450f394e267966e47de13a438",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_512x32_c2_bm_bist.v": "2f1373699f8e3fc81a0c3c301856cb04f13f939ec460139a3affa630c12459d2",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v": "2aee72d964fb6cdc7ca0cc92d00b60baf03059b28f744cc0547a430f35c72d08",
+    "rtl/npu_array.v": "8090e1fe48136d8977be3dbaf86716f2bfd7df4aab35a69512653c9feb87851f",
+    "rtl/npu_banks.v": "aabd40e1c4974db5fc1adddedbd8710af6c78bc17119af0f690ce42a845bf864",
+    "rtl/npu_ctrl.v": "bfc46452b20bb2be18e85994b7e19447fe2a2169ebc8a7233f7db6cb89025da2",
+    "rtl/npu_host.v": "c7c25f731c127e7e39bd98823decc31c02182af3f45374da70953eb5ae1dd5f3",
+    "rtl/npu_pe.v": "1ea252c7c3060d5b2e5fecb41b5f668afc4f09982065e45e8832551276551bf5",
+    "rtl/npu_requant.v": "ba858f4b23f4fb9ff0cd9208ae2c633959c9609728d3338b799d55904c0b477a",
+    "rtl/npu_top.v": "a34f636ad59911bd1f54e5ca449118aa215f732cff1f4ec8c295cc39ebf00841",
+    "rtl/pdk/sg13g2/npu_sram_bank.v": "9f8419c2b8795a372fbf7354fef3b242bbce7c533e885a07ee8ab2cecd894e63"
+  },
+  "sources": [
+    "rtl/npu_top.v",
+    "rtl/npu_host.v",
+    "rtl/npu_ctrl.v",
+    "rtl/npu_banks.v",
+    "rtl/npu_array.v",
+    "rtl/npu_pe.v",
+    "rtl/npu_requant.v",
+    "rtl/pdk/sg13g2/npu_sram_bank.v",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_1024x32_c2_bm_bist.v",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_512x32_c2_bm_bist.v",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v"
+  ],
+  "sources_dirty": false,
+  "sources_last_commit": "37b8e9b9202fe4a0f12479bbf21d1f78ab97c949",
+  "test_module": "test_bitexact",
+  "testcase": null,
+  "tests": 27,
+  "toplevel": "npu_top",
+  "utc": "2026-12-30T17:00:43.856202+00:00"
+}
