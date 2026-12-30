@@ -17,6 +17,10 @@ python3 -m venv .venv && .venv/bin/pip install -r verification/requirements.txt 
 `ARRAY_N = 8` skips the 4 cases of `test_shared_bank_boundary`, which are
 `ARRAY_N = 4` only.
 
+`runner.py` takes the test, seed and results file from its own arguments:
+inherited `COCOTB_*` settings (other than logging) do not reach the simulator.
+`NPU_RANDOM_RUNS` and `NPU_CLOCK_PERIOD_NS` do, and are recorded.
+
 The gate clears inherited test selectors (`TESTCASE` and the like) and fails a
 run that does not execute its required number of cases (`--require-tests`,
 `--allow-skip`); update the counts in `check-all.sh` when the suite changes.

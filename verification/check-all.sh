@@ -28,11 +28,11 @@ command -v iverilog >/dev/null || { echo "error: iverilog not on PATH" >&2; exit
 "${PY}" -c 'import cocotb' >/dev/null 2>&1 \
   || { echo "error: cocotb not importable by ${PY}" >&2; exit 2; }
 
-# cocotb lets the inherited environment override what the runner sets, so the
-# COCOTB_* and test-env names are cleared along with the runner's own.
+# The gate runs with no inherited selectors, overrides or test knobs.
 for v in TESTCASE COCOTB_TESTCASE COCOTB_TEST_FILTER COCOTB_TEST_MODULES \
   TEST_MODULE TEST_DIR HDL_TOPLEVEL HDL_SOURCES HDL_PARAMS HDL_DEFINES \
-  HDL_NETLIST NPU_NETLIST NPU_RANDOM_RUNS NPU_RESULTS_FILE ARRAY_N DEPTH_WORDS; do
+  HDL_NETLIST NPU_NETLIST NPU_RANDOM_RUNS NPU_CLOCK_PERIOD_NS \
+  NPU_RESULTS_FILE ARRAY_N DEPTH_WORDS; do
   if [ -n "${!v+set}" ]; then
     echo "note: ignoring ${v} from the environment"
     unset "${v}"
@@ -48,7 +48,8 @@ step() {
 
 step "upstream pin" "${PY}" verification/check_upstream.py
 step "PDK views" "${PY}" flow/pdk/fetch.py
-for t in test_runner_count.py test_source_list.py test_golden.py; do
+for t in test_runner_count.py test_runner_env.py test_source_list.py \
+  test_golden.py; do
   step "unittest ${t}" "${PY}" -m unittest discover -s verification/tests -p "${t}"
 done
 

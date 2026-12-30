@@ -36,6 +36,10 @@ from cocotb_tools.runner import get_runner
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 
+# Test knobs a direct run may set in the environment; they are recorded.
+TEST_KNOBS = ("NPU_RANDOM_RUNS", "NPU_CLOCK_PERIOD_NS")
+
+
 def env(name, default):
     return os.environ.get(name, default)
 
@@ -201,6 +205,29 @@ def locked(build_dir):
         yield
 
 
+@contextlib.contextmanager
+def simulator_env(settings):
+    """Keep inherited variables from overriding this run's simulator settings.
+
+    cocotb overlays ``os.environ`` on ``extra_env`` and on its test filter, so
+    the simulator could otherwise run a different test, seed or results file
+    than the record names. Only cocotb's log settings are passed through.
+    """
+    saved = dict(os.environ)
+    for name in saved:
+        if (name in settings
+                or name in ("ARRAY_N", "DEPTH_WORDS", "RANDOM_SEED")
+                or name.startswith("NPU_")
+                or (name.startswith("COCOTB_")
+                    and name not in ("COCOTB_LOG_LEVEL", "COCOTB_ANSI_OUTPUT"))):
+            del os.environ[name]
+    try:
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+
+
 def git(*cmd):
     out = subprocess.run(
         ["git", "-C", str(REPO), *cmd], capture_output=True, text=True
@@ -251,6 +278,16 @@ def main(argv=None):
     results_file = build_dir / f"npu_results-{run_id}.json"
     xunit_file = build_dir / f"results-{run_id}.xml"
 
+    knobs = {k: os.environ[k] for k in TEST_KNOBS if k in os.environ}
+    sim_settings = {
+        **args.params,
+        **args.baked,
+        **knobs,
+        "NPU_SEED": str(seed),
+        "NPU_RESULTS_FILE": str(results_file),
+        "NPU_NETLIST": "1" if args.netlist else "0",
+    }
+
     runner = get_runner("icarus")
     with locked(build_dir):
         runner.build(
@@ -262,21 +299,16 @@ def main(argv=None):
             timescale=("1ns", "1ps"),
             always=True,
         )
-        runner.test(
-            hdl_toplevel=args.toplevel,
-            test_module=args.test_module,
-            test_dir=args.test_dir,
-            build_dir=build_dir,
-            results_xml=str(xunit_file),
-            test_filter=args.testcase or None,
-            extra_env={
-                **args.params,
-                **args.baked,
-                "NPU_SEED": str(seed),
-                "NPU_RESULTS_FILE": str(results_file),
-                "NPU_NETLIST": "1" if args.netlist else "0",
-            },
-        )
+        with simulator_env(sim_settings):
+            runner.test(
+                hdl_toplevel=args.toplevel,
+                test_module=args.test_module,
+                test_dir=args.test_dir,
+                build_dir=build_dir,
+                results_xml=str(xunit_file),
+                test_filter=args.testcase or None,
+                extra_env=sim_settings,
+            )
     tests, failures = count_results(xunit_file)
     passed = tests > 0 and failures == 0
     suite = {}
@@ -312,6 +344,7 @@ def main(argv=None):
             "tests": tests,
             "failures": failures,
             "seed": seed,
+            "test_knobs": knobs,
             "testcase": args.testcase or None,
             **suite,
             "results": results,
