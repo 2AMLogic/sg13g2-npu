@@ -1,0 +1,41 @@
+{
+  "allowed_skips": [],
+  "baked_parameters": [],
+  "cocotb": "2.0.1",
+  "defines": [
+    "NPU_SRAM_MACRO",
+    "FUNCTIONAL"
+  ],
+  "failures": 0,
+  "id": "ace11508",
+  "netlist_sources": false,
+  "parameters": {
+    "DEPTH_WORDS": "512"
+  },
+  "passed": true,
+  "required_tests": 1,
+  "results": {},
+  "rtl_commit": "ec58b70e89adc23a07d71c400c9cc4ed8ddb4d4e",
+  "seed": 3242781906,
+  "simulator": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "source_sha256": {
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_1024x32_c2_bm_bist.v": "0316674d9cf85d97aa863acda271c108753661c450f394e267966e47de13a438",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_512x32_c2_bm_bist.v": "2f1373699f8e3fc81a0c3c301856cb04f13f939ec460139a3affa630c12459d2",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v": "2aee72d964fb6cdc7ca0cc92d00b60baf03059b28f744cc0547a430f35c72d08",
+    "rtl/pdk/sg13g2/npu_sram_bank.v": "9f8419c2b8795a372fbf7354fef3b242bbce7c533e885a07ee8ab2cecd894e63"
+  },
+  "sources": [
+    "rtl/pdk/sg13g2/npu_sram_bank.v",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_1024x32_c2_bm_bist.v",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_512x32_c2_bm_bist.v",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v"
+  ],
+  "sources_dirty": false,
+  "sources_last_commit": "37b8e9b9202fe4a0f12479bbf21d1f78ab97c949",
+  "suite_problems": [],
+  "test_module": "test_sram_bank",
+  "testcase": null,
+  "tests": 1,
+  "toplevel": "npu_sram_bank",
+  "utc": "2026-12-30T17:35:30.605929+00:00"
+}

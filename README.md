@@ -30,15 +30,26 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+**Early implementation.** The `sky130-npu` RTL is pinned
+([`upstream.lock.json`](upstream.lock.json)), an SG13G2 SRAM bank wrapper exists,
+and the integer-golden cocotb suite passes in RTL simulation with behavioural
+banks and with the PDK's SRAM Verilog models. `npu_top` synthesizes onto
+`sg13g2_stdcell`, with pre-layout STA recorded in
+[`flow/synth/records/`](flow/synth/records/). Nothing has been placed, routed,
+taped out or measured, and no timing closure is claimed.
 
-**What does not exist yet:** no pinned RTL import, no SG13G2 SRAM macro wrapper (`RM_IHPSG13_1P_*` / `sg13g2-sram`), no cocotb gate-level run, and no routed GDS.
+**What does not exist yet:** no gate-level simulation, no floorplan or routed
+GDS, no DRC/LVS/ERC.
 
 **Not being built yet, and what it waits on:**
 
-- **Pinned RTL + SG13G2 SRAM macro mapping.** Reuses the verified `ARRAY_N = 8` output-stationary RTL from [`sky130-npu`](https://github.com/2AMLogic/sky130-npu) by pinned commit and maps the 4× 4 KB SRAM banks to IHP SG13G2 single-port SRAM macros (`RM_IHPSG13_1P` / [`sg13g2-sram`](https://github.com/2AMLogic/sg13g2-sram)) (issue #1 and #2).
-- **Macro-dominated floorplan, PDN, and multi-corner STA.** `sky130-npu` showed that 4-macro placement, power-strap Halo routing, and slow-corner SRAM Liberty views set the signoff clock; those views and PDN rules must be wired cleanly for SG13G2 before claiming timing closure.
+- **Ratified spec and signoff clock** (issue #1), including the bank macro choice
+  proposed in [`spec/decisions/0001-sram-bank-macro.md`](spec/decisions/0001-sram-bank-macro.md):
+  dual-port macros, where the draft table below says single-port.
+- **Macro-dominated floorplan, PDN, and multi-corner STA.** `sky130-npu` showed
+  that 4-macro placement, power-strap halo routing, and slow-corner SRAM Liberty
+  views set the signoff clock; the PDN rules must be wired cleanly for SG13G2
+  before claiming timing closure.
 
 ## Built agent-native
 

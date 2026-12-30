@@ -1,0 +1,112 @@
+{
+  "id": "72b089f4",
+  "utc": "2026-12-30T17:05:15.312050+00:00",
+  "rtl_commit": "37b8e9b9202fe4a0f12479bbf21d1f78ab97c949",
+  "sources_dirty": false,
+  "source_sha256": {
+    "rtl/npu_top.v": "a34f636ad59911bd1f54e5ca449118aa215f732cff1f4ec8c295cc39ebf00841",
+    "rtl/npu_host.v": "c7c25f731c127e7e39bd98823decc31c02182af3f45374da70953eb5ae1dd5f3",
+    "rtl/npu_ctrl.v": "bfc46452b20bb2be18e85994b7e19447fe2a2169ebc8a7233f7db6cb89025da2",
+    "rtl/npu_banks.v": "aabd40e1c4974db5fc1adddedbd8710af6c78bc17119af0f690ce42a845bf864",
+    "rtl/npu_array.v": "8090e1fe48136d8977be3dbaf86716f2bfd7df4aab35a69512653c9feb87851f",
+    "rtl/npu_pe.v": "1ea252c7c3060d5b2e5fecb41b5f668afc4f09982065e45e8832551276551bf5",
+    "rtl/npu_requant.v": "ba858f4b23f4fb9ff0cd9208ae2c633959c9609728d3338b799d55904c0b477a",
+    "rtl/pdk/sg13g2/npu_sram_bank.v": "9f8419c2b8795a372fbf7354fef3b242bbce7c533e885a07ee8ab2cecd894e63"
+  },
+  "tools": {
+    "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
+    "openroad": "26Q3-1510-g6cb3f2b704"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "top": "npu_top",
+  "parameters": {
+    "ARRAY_N": 8
+  },
+  "synthesis": {
+    "mapping_lib": "sg13g2_stdcell_typ_1p20V_25C.lib",
+    "cell_count_total": 61763,
+    "stdcell_count": 61759,
+    "macro": "RM_IHPSG13_2P_1024x32_c2_bm_bist",
+    "macro_count": 4,
+    "flip_flop_count": 4463,
+    "cells_by_type": {
+      "RM_IHPSG13_2P_1024x32_c2_bm_bist": 4,
+      "sg13g2_a21o_1": 1342,
+      "sg13g2_a21oi_1": 5138,
+      "sg13g2_a221oi_1": 347,
+      "sg13g2_a22oi_1": 2421,
+      "sg13g2_and2_1": 2145,
+      "sg13g2_and3_1": 899,
+      "sg13g2_and4_1": 78,
+      "sg13g2_dfrbpq_1": 4463,
+      "sg13g2_inv_1": 2305,
+      "sg13g2_mux2_1": 454,
+      "sg13g2_mux4_1": 33,
+      "sg13g2_nand2_1": 8327,
+      "sg13g2_nand2b_1": 3251,
+      "sg13g2_nand3_1": 1952,
+      "sg13g2_nand3b_1": 24,
+      "sg13g2_nand4_1": 319,
+      "sg13g2_nor2_1": 3491,
+      "sg13g2_nor2b_1": 2510,
+      "sg13g2_nor3_1": 1633,
+      "sg13g2_nor4_1": 119,
+      "sg13g2_o21ai_1": 5255,
+      "sg13g2_or2_1": 1360,
+      "sg13g2_or3_1": 1015,
+      "sg13g2_or4_1": 19,
+      "sg13g2_tiehi": 1,
+      "sg13g2_tielo": 1,
+      "sg13g2_xnor2_1": 8231,
+      "sg13g2_xor2_1": 4626
+    },
+    "liberty_area_um2": 1859759.8738,
+    "netlist_sha256": "998524524272d90aeb58af67e1cd1ab015bdf77d4ab2ac3eabe89f4fee67d75a"
+  },
+  "sta": {
+    "stage": "pre-layout: no placement, buffering, clock tree or wires",
+    "timing_closure_claimed": false,
+    "clock_period_ns": 10.0,
+    "io_delay_ns": 2.0,
+    "corners": {
+      "slow": {
+        "stdcell_lib": "sg13g2_stdcell_slow_1p08V_125C.lib",
+        "sram_lib": "RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib",
+        "pairing": "matched",
+        "setup_worst_slack_ns": -21.156,
+        "hold_worst_slack_ns": -0.531,
+        "setup_tns_ns": -2973.801,
+        "min_period_ns": 31.16,
+        "max_slew_cap_fanout_violations": 10405
+      },
+      "typ": {
+        "stdcell_lib": "sg13g2_stdcell_typ_1p20V_25C.lib",
+        "sram_lib": "RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib",
+        "pairing": "matched",
+        "setup_worst_slack_ns": -10.437,
+        "hold_worst_slack_ns": -0.311,
+        "setup_tns_ns": -1250.457,
+        "min_period_ns": 20.44,
+        "max_slew_cap_fanout_violations": 5918
+      },
+      "fast": {
+        "stdcell_lib": "sg13g2_stdcell_fast_1p32V_m40C.lib",
+        "sram_lib": "RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib",
+        "pairing": "temperature mismatch: stdcell -40 C, SRAM -55 C",
+        "setup_worst_slack_ns": -3.887,
+        "hold_worst_slack_ns": -0.187,
+        "setup_tns_ns": -327.933,
+        "min_period_ns": 13.89,
+        "max_slew_cap_fanout_violations": 4121
+      }
+    },
+    "unpaired_or_missing_corners": [
+      "stdcell slow_1p35V_125C, typ_1p50V_25C, fast_1p65V_m40C: a different supply domain, no SRAM Liberty at these voltages (and outside 1.2 V +/- 10 %)",
+      "slow process at -40 C (cold slow) and fast process at 125 C (hot fast): no stdcell and no SRAM Liberty"
+    ]
+  }
+}
