@@ -10,6 +10,10 @@
 # fetched first (flow/pdk/fetch.py). Every step runs even after a failure; the
 # exit status is non-zero if any step failed. Run records go to
 # verification/records/ (append-only; override with RECORDS_DIR).
+#
+# The gate always runs the whole suite: inherited test selectors and run
+# overrides are cleared, and every run states how many cases it must execute.
+# To run a subset, call verification/runner.py directly.
 
 set -uo pipefail
 
@@ -23,6 +27,17 @@ PY="${PYTHON:-python3}"
 command -v iverilog >/dev/null || { echo "error: iverilog not on PATH" >&2; exit 2; }
 "${PY}" -c 'import cocotb' >/dev/null 2>&1 \
   || { echo "error: cocotb not importable by ${PY}" >&2; exit 2; }
+
+# cocotb lets the inherited environment override what the runner sets, so the
+# COCOTB_* and test-env names are cleared along with the runner's own.
+for v in TESTCASE COCOTB_TESTCASE COCOTB_TEST_FILTER COCOTB_TEST_MODULES \
+  TEST_MODULE TEST_DIR HDL_TOPLEVEL HDL_SOURCES HDL_PARAMS HDL_DEFINES \
+  HDL_NETLIST NPU_NETLIST NPU_RANDOM_RUNS NPU_RESULTS_FILE ARRAY_N DEPTH_WORDS; do
+  if [ -n "${!v+set}" ]; then
+    echo "note: ignoring ${v} from the environment"
+    unset "${v}"
+  fi
+done
 
 FAIL=0
 step() {
@@ -46,21 +61,29 @@ RUN=(env EXPECT_ICARUS=13.0 "${PY}" verification/runner.py)
 MACRO=(--define NPU_SRAM_MACRO --define FUNCTIONAL)
 
 # The full suite with behavioural banks, then with the SG13G2 macro wrapper.
+# test_shared_bank_boundary is ARRAY_N = 4 only.
 for n in 8 4; do
-  step "bitexact N=${n}, behavioural banks" "${RUN[@]}" --param "ARRAY_N=${n}"
+  case "${n}" in
+    8) SUITE=(--require-tests 27 --allow-skip test_shared_bank_boundary) ;;
+    4) SUITE=(--require-tests 31) ;;
+  esac
+  step "bitexact N=${n}, behavioural banks" "${RUN[@]}" --param "ARRAY_N=${n}" \
+    "${SUITE[@]}"
   step "bitexact N=${n}, SG13G2 macro wrapper" "${RUN[@]}" --param "ARRAY_N=${n}" \
-    --sources "${SRC[@]}" "${MODEL[@]}" "${MACRO[@]}"
+    "${SUITE[@]}" --sources "${SRC[@]}" "${MODEL[@]}" "${MACRO[@]}"
 done
 
 # The bank on its own ports (read-data hold), both bodies.
 BANK="$(npu_seam_file "${PDK_DIR}")"
-BANK_RUN=("${RUN[@]}" --test-module test_sram_bank --toplevel npu_sram_bank)
-# 1024 words is the ARRAY_N=8 bank, 512 the ARRAY_N=4 one. test_sram_bank's
-# highest address is 0x2AA, so it only fits the 1024-word bank.
-step "sram bank, behavioural" "${BANK_RUN[@]}" --param DEPTH_WORDS=1024 \
-  --sources "${BANK}"
-step "sram bank, SG13G2 macro wrapper" "${BANK_RUN[@]}" --param DEPTH_WORDS=1024 \
-  --sources "${BANK}" "${MODEL[@]}" "${MACRO[@]}"
+BANK_RUN=("${RUN[@]}" --test-module test_sram_bank --toplevel npu_sram_bank
+  --require-tests 1)
+# 1024 words is the ARRAY_N=8 bank, 512 the ARRAY_N=4 one.
+for depth in 1024 512; do
+  step "sram bank ${depth}, behavioural" "${BANK_RUN[@]}" \
+    --param "DEPTH_WORDS=${depth}" --sources "${BANK}"
+  step "sram bank ${depth}, SG13G2 macro wrapper" "${BANK_RUN[@]}" \
+    --param "DEPTH_WORDS=${depth}" --sources "${BANK}" "${MODEL[@]}" "${MACRO[@]}"
+done
 
 # Negative control: a one-bit RTL error must fail the suite.
 step "check_mutation.sh 8" "${HERE}/check_mutation.sh" 8

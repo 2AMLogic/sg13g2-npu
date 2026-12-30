@@ -18,8 +18,8 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
 
-# Distinct words at distinct addresses; bit 0 differs between old and new data.
-ADDR_A, ADDR_B, ADDR_C = 3, 0x155, 0x2AA
+# Distinct words; bit 0 differs between old and new data. The addresses depend
+# on the bank's depth and are picked in the test.
 WORD_A, WORD_B, WORD_C = 0xA5C30F96, 0x3C5AF069, 0x0FF055AA
 NEW_A = 0x5A3CF069
 
@@ -99,6 +99,8 @@ async def test_read_data_held_until_next_read(dut):
     cocotb.start_soon(Clock(dut.clk, 20, "ns").start())
     await FallingEdge(dut.clk)
     bank = Bank(dut)
+    depth = 1 << len(dut.rw_addr)
+    ADDR_A, ADDR_B, ADDR_C = 3, depth // 3, 2 * depth // 3
 
     for addr, word in ((ADDR_A, WORD_A), (ADDR_B, WORD_B), (ADDR_C, WORD_C)):
         await bank.cycle(rw_en=1, rw_we=0xF, rw_addr=addr, rw_wdata=word)

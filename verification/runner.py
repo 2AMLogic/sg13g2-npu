@@ -11,10 +11,13 @@ stamped copy needs no edits:
       --param WIDTH=16 --test-module test_mydut
 
 Each run adds one record under ``verification/records/`` (append-only, see the
-README there) and exits non-zero if any test failed.
+README there) and exits non-zero if any test failed, or if ``--require-tests``
+was given and the required suite did not run.
 """
 
 import argparse
+import contextlib
+import fcntl
 import hashlib
 import json
 import os
@@ -121,6 +124,20 @@ def parse_args(argv):
         help="run only this test function (env TESTCASE)",
     )
     p.add_argument(
+        "--require-tests",
+        type=int,
+        help="fail unless exactly this many cases execute and every skipped "
+        "case is named by --allow-skip",
+    )
+    p.add_argument(
+        "--allow-skip",
+        action="append",
+        default=[],
+        metavar="TEST",
+        help="test function that may be skipped under --require-tests, "
+        "repeatable (covers all its parametrized cases)",
+    )
+    p.add_argument(
         "--seed",
         default=env("NPU_SEED", ""),
         help="random-test seed, exported as NPU_SEED and recorded; drawn "
@@ -159,6 +176,29 @@ def count_results(xml_path):
         if case.find("failure") is not None or case.find("error") is not None:
             failures += 1
     return tests, failures
+
+
+def suite_problems(xml_path, required, allowed_skips):
+    """Why the run in ``xml_path`` is not the required suite; empty if it is."""
+    problems = []
+    tests, _ = count_results(xml_path)
+    if tests != required:
+        problems.append(f"{tests} cases executed, {required} required")
+    for case in ET.parse(xml_path).getroot().iter("testcase"):
+        name = case.get("name", "")
+        if case.find("skipped") is not None and not any(
+            name == a or name.startswith(a + "/") for a in allowed_skips
+        ):
+            problems.append(f"skipped but not allowed: {name}")
+    return problems
+
+
+@contextlib.contextmanager
+def locked(build_dir):
+    """Hold ``build_dir`` alone: a concurrent run must not rebuild under us."""
+    with open(build_dir / ".lock", "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
 
 
 def git(*cmd):
@@ -203,37 +243,56 @@ def main(argv=None):
         sys.exit(f"Icarus mismatch: want {args.expect_icarus!r}, have {version!r}")
 
     seed = int(args.seed) if args.seed else random.SystemRandom().getrandbits(32)
-    build_dir = Path(args.build_dir)
+    build_dir = Path(args.build_dir).resolve()
     build_dir.mkdir(parents=True, exist_ok=True)
-    results_file = build_dir / "npu_results.json"
-    results_file.unlink(missing_ok=True)
+    # Output paths are this invocation's own: cocotb's default results.xml is
+    # in test_dir, which every run of the same tests shares.
+    run_id = uuid.uuid4().hex
+    results_file = build_dir / f"npu_results-{run_id}.json"
+    xunit_file = build_dir / f"results-{run_id}.xml"
 
     runner = get_runner("icarus")
-    runner.build(
-        sources=[Path(s) for s in args.sources],
-        hdl_toplevel=args.toplevel,
-        parameters=args.params,  # baked params are not -P overrides
-        build_dir=args.build_dir,
-        build_args=["-g2012", *(f"-D{d}" for d in args.defines)],
-        timescale=("1ns", "1ps"),
-        always=True,
-    )
-    results_xml = runner.test(
-        hdl_toplevel=args.toplevel,
-        test_module=args.test_module,
-        test_dir=args.test_dir,
-        build_dir=args.build_dir,
-        test_filter=args.testcase or None,
-        extra_env={
-            **args.params,
-            **args.baked,
-            "NPU_SEED": str(seed),
-            "NPU_RESULTS_FILE": str(results_file),
-            "NPU_NETLIST": "1" if args.netlist else "0",
-        },
-    )
-    tests, failures = count_results(results_xml)
+    with locked(build_dir):
+        runner.build(
+            sources=[Path(s) for s in args.sources],
+            hdl_toplevel=args.toplevel,
+            parameters=args.params,  # baked params are not -P overrides
+            build_dir=build_dir,
+            build_args=["-g2012", *(f"-D{d}" for d in args.defines)],
+            timescale=("1ns", "1ps"),
+            always=True,
+        )
+        runner.test(
+            hdl_toplevel=args.toplevel,
+            test_module=args.test_module,
+            test_dir=args.test_dir,
+            build_dir=build_dir,
+            results_xml=str(xunit_file),
+            test_filter=args.testcase or None,
+            extra_env={
+                **args.params,
+                **args.baked,
+                "NPU_SEED": str(seed),
+                "NPU_RESULTS_FILE": str(results_file),
+                "NPU_NETLIST": "1" if args.netlist else "0",
+            },
+        )
+    tests, failures = count_results(xunit_file)
     passed = tests > 0 and failures == 0
+    suite = {}
+    if args.require_tests is not None:
+        problems = suite_problems(xunit_file, args.require_tests, args.allow_skip)
+        for problem in problems:
+            print(f"incomplete suite: {problem}", file=sys.stderr)
+        passed = passed and not problems
+        suite = {
+            "required_tests": args.require_tests,
+            "allowed_skips": args.allow_skip,
+            "suite_problems": problems,
+        }
+    results = json.loads(results_file.read_text()) if results_file.exists() else {}
+    results_file.unlink(missing_ok=True)
+    xunit_file.unlink()
     rec_dir = write_record(
         args.records_dir,
         {
@@ -254,9 +313,8 @@ def main(argv=None):
             "failures": failures,
             "seed": seed,
             "testcase": args.testcase or None,
-            "results": (
-                json.loads(results_file.read_text()) if results_file.exists() else {}
-            ),
+            **suite,
+            "results": results,
             **source_provenance(args.sources),
         },
     )

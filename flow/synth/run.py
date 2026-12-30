@@ -52,6 +52,19 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def ys_quote(path):
+    """A path as one argument of a Yosys script command."""
+    s = str(path)
+    if '"' in s or "\n" in s:
+        sys.exit(f"Yosys cannot take this path: {s!r}")
+    return f'"{s}"'
+
+
+def tcl_quote(path):
+    """A path as one Tcl word, with no substitution."""
+    return '"' + re.sub(r'([\\"$\[\]])', r"\\\1", str(path)) + '"'
+
+
 def run(cmd, log):
     out = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
     log.write_text(out.stdout + out.stderr)
@@ -104,21 +117,21 @@ def main():
     typ = std_lib("typ_1p20V_25C")
     ys = build / "synth.ys"
     ys.write_text("\n".join([
-        f"read_liberty -lib {typ}",
-        f"read_liberty -lib {sram_lib('typ_1p20V_25C')}",
-        f"read_verilog -sv -DNPU_SRAM_MACRO {' '.join(RTL)}",
+        f"read_liberty -lib {ys_quote(typ)}",
+        f"read_liberty -lib {ys_quote(sram_lib('typ_1p20V_25C'))}",
+        f"read_verilog -sv -DNPU_SRAM_MACRO {' '.join(map(ys_quote, RTL))}",
         f"chparam -set ARRAY_N {ARRAY_N} {TOP}",
         f"synth -top {TOP} -flatten",
-        f"dfflibmap -liberty {typ}",
-        f"abc -liberty {typ}",
+        f"dfflibmap -liberty {ys_quote(typ)}",
+        f"abc -liberty {ys_quote(typ)}",
         "setundef -zero",
         "hilomap -singleton -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO",
         "splitnets",
         "opt_clean -purge",
         "check -assert",
-        f"tee -q -o {stat_json} stat -json -liberty {typ} "
-        f"-liberty {sram_lib('typ_1p20V_25C')}",
-        f"write_verilog -noattr -noexpr -nohex -nodec {netlist}",
+        f"tee -q -o {ys_quote(stat_json)} stat -json -liberty {ys_quote(typ)} "
+        f"-liberty {ys_quote(sram_lib('typ_1p20V_25C'))}",
+        f"write_verilog -noattr -noexpr -nohex -nodec {ys_quote(netlist)}",
     ]) + "\n")
     run(["yosys", "-q", "-l", str(build / "yosys.log"), "-s", str(ys)],
         build / "yosys.out")
@@ -138,10 +151,10 @@ def main():
     for name, sc, sc_sram, note in CORNERS:
         tcl = build / f"sta_{name}.tcl"
         tcl.write_text("\n".join(
-            [f"read_lef {f}" for f in lef] + [
-                f"read_liberty {std_lib(sc)}",
-                f"read_liberty {sram_lib(sc_sram)}",
-                f"read_verilog {netlist}",
+            [f"read_lef {tcl_quote(f)}" for f in lef] + [
+                f"read_liberty {tcl_quote(std_lib(sc))}",
+                f"read_liberty {tcl_quote(sram_lib(sc_sram))}",
+                f"read_verilog {tcl_quote(netlist)}",
                 f"link_design {TOP}",
                 f"create_clock -name clk -period {CLOCK_NS} [get_ports clk]",
                 "set ins [all_inputs -no_clocks]",
