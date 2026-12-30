@@ -28,9 +28,13 @@ designed and verified by AI agents — a **digital** block.
   Once every review that applies approves the current head, merge it. The
   operator does not sign off first (operator ruling of 2026-12-25;
   `2AMLogic/loom#16708`) and can veto for 24 hours after the merge. Do not
-  wait for `2am/ratification`: nothing posts it here. If you push again,
-  repeat the reviews that apply on the new head. Keep reviewer files out of
-  this repo.
+  wait for `2am/ratification`: nothing posts it here. A process record still
+  needs only the EE review, but Champion's hold checks for both keys. If it
+  holds a process record for the missing market key, do not merge around the
+  hold: have the market reviewer record a verdict on that head
+  (`not-applicable` if every row it changes is out of scope), then merge
+  through the normal path once the hold clears. If you push again, repeat the
+  reviews on the new head. Keep reviewer files out of this repo.
 
 - **Pin `sky130-npu` RTL, isolate the SG13G2 SRAM bank wrapper, and never claim STA closure without slow-corner SRAM Liberty views.** Macro floorplan halos, `TopMetal1`/`TopMetal2` PDN straps over or around the four SRAM banks, and antenna-diode insertion on long array buses are the primary physical bottlenecks.
 
