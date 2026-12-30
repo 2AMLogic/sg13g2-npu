@@ -170,7 +170,8 @@ def main():
                 "report_check_types -max_slew -max_capacitance -max_fanout "
                 "-violators",
             ]) + "\n")
-        out = run(["openroad", "-no_init", "-exit", str(tcl)],
+        # Relative: OpenROAD puts its script argument through Tcl unquoted.
+        out = run(["openroad", "-no_init", "-exit", str(tcl.relative_to(REPO))],
                   build / f"sta_{name}.log")
 
         def num(pattern):
