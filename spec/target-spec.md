@@ -228,17 +228,26 @@ Standard cells are `sg13g2_stdcell` at the PDK pin.
 A frequency is **met** only if, on the routed netlist with extracted
 parasitics, at that period:
 
-1. At each of the slow, typ and fast pairings in section 3.3, setup and hold
-   both close (worst slack ≥ 0, total negative slack 0).
-2. At each pairing, there are zero violations of the applicable Liberty limits
+1. At each of the slow, typ and fast pairings in section 3.3, timing uses
+   propagated clocks through the implemented clock tree with its extracted
+   parasitics. Propagation reaches every active register clock pin and both
+   clock pins (`A_CLK` and `B_CLK`) on each SRAM bank.
+2. At each pairing, setup and hold both close (worst slack ≥ 0, total negative
+   slack 0).
+3. At each pairing, there are zero violations of the applicable Liberty limits
    on maximum slew, capacitance and fanout. Every active clock pin passes all
    applicable minimum pulse-width checks, including the 0.4 ns minimum on
    both SRAM clock pins (`A_CLK` and `B_CLK`) at the slow corner.
-3. All register and macro timing endpoints are constrained. Each false or
+4. All register and macro timing endpoints are constrained. Each false or
    multicycle path is listed with its justification.
-4. Each result reports the checks in points 1 and 2 for every pairing and
+5. For every pairing, each result reports setup, hold and electrical checks
+   and includes expanded clock paths or a clock-latency and sink-coverage
+   report showing propagation to every clock pin in point 1. Each result
    records the library blobs, parasitic source, SDC (including clock
    uncertainty and I/O delays) and tool versions.
+
+A result with ideal clock timing at any pairing or missing propagation
+evidence for any required clock pin leaves R6 unverified.
 
 The **post-route slow corner** is slow process, 1.08 V, 125 °C, with the
 slow Liberty of both the standard cells and the SRAM. It decides setup. If the
