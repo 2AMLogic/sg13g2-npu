@@ -2,10 +2,10 @@
 
 Status: RATIFIED
 
-Partial ratification: the entries marked **set** in section 1 are ratified,
-with the sections that define them. Entries marked **deferred** are not.
-Ratification takes effect when the PR carrying this line merges after the
-required reviews.
+The rows marked **set** in section 1 and the sections that define them are
+ratified on merge after independent EE and market reviewers approve this PR's
+current head. Neither reviewer may have authored the PR or the design. Each
+new push requires both reviews again. Rows marked **deferred** remain open.
 
 Decision record: [DR-0001](decision-records/DR-0001-target-spec.md). It gives
 the reason for every departure from the draft table in the README and the
@@ -228,12 +228,17 @@ Standard cells are `sg13g2_stdcell` at the PDK pin.
 A frequency is **met** only if, on the routed netlist with extracted
 parasitics, at that period:
 
-1. setup and hold both close (worst slack ≥ 0, total negative slack 0) at the
-   slow, typ and fast pairings of section 3.3;
-2. no register or macro timing endpoint is unconstrained, and any false or
-   multicycle path is listed with its justification;
-3. every result records the library blobs, parasitic source, SDC (including
-   clock uncertainty and I/O delays) and tool versions.
+1. At each of the slow, typ and fast pairings in section 3.3, setup and hold
+   both close (worst slack ≥ 0, total negative slack 0).
+2. At each pairing, there are zero violations of the applicable Liberty limits
+   on maximum slew, capacitance and fanout. Every active clock pin passes all
+   applicable minimum pulse-width checks, including the 0.4 ns minimum on
+   both SRAM clock pins (`A_CLK` and `B_CLK`) at the slow corner.
+3. All register and macro timing endpoints are constrained. Each false or
+   multicycle path is listed with its justification.
+4. Each result reports the checks in points 1 and 2 for every pairing and
+   records the library blobs, parasitic source, SDC (including clock
+   uncertainty and I/O delays) and tool versions.
 
 The **post-route slow corner** is slow process, 1.08 V, 125 °C, with the
 slow Liberty of both the standard cells and the SRAM. It decides setup. If the
@@ -264,11 +269,11 @@ demonstrated.
 
 **Fallback condition.** 50 MHz becomes the signoff clock only when all hold:
 (a) a committed post-route run at 100 MHz fails the pass rule; (b) its failing
-paths are recorded; (c) at least one further recorded implementation attempt
-(synthesis, floorplan or place-and-route settings, with no change to the pinned
-RTL or to this row) still fails; and (d) a new decision record under `spec/`
-citing those runs is ratified. A 50 MHz result without that record is reported
-as "target not met".
+checks and affected paths, nets or pins are recorded; (c) at least one further
+recorded implementation attempt (synthesis, floorplan or place-and-route
+settings, with no change to the pinned RTL or to this row) still fails; and
+(d) a new decision record under `spec/` citing those runs is ratified. A 50 MHz
+result without that record is reported as "target not met".
 
 ## 6. Physical signoff (R7)
 
