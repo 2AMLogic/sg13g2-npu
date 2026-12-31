@@ -5,7 +5,11 @@ designed by AI agents driving
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) and the open-source
 flow — cocotb + Icarus for verification, Yosys and OpenROAD for implementation.
 
-It implements an output-stationary `8 × 8` (`64`-MAC) `INT8 × INT8 → INT32` neural-network accelerator with bias, requantization, ReLU, and four banked on-chip SRAMs (`16 KB` total), verified bit-exact against an integer golden model and placed-and-routed on `sg13g2_stdcell`. It is the IHP SG13G2 port of [`sky130-npu`](https://github.com/2AMLogic/sky130-npu).
+This IHP SG13G2 port of [`sky130-npu`](https://github.com/2AMLogic/sky130-npu)
+implements an output-stationary `8 × 8` (`64`-MAC) `INT8 × INT8 → INT32`
+accelerator with bias, requantization, ReLU and four SRAM banks (`16 KB` total).
+The RTL passes bit-exact simulation against the integer golden model and
+synthesizes to `sg13g2_stdcell`. Placement and routing are pending.
 
 ## Status
 
@@ -62,9 +66,10 @@ using IHP SG13G2, not just this repo.
 
 ## Target specification
 
-The specification is [`spec/target-spec.md`](spec/target-spec.md); its status
-line says whether it is ratified. The table below is the original draft, kept
-for reference. Where the two differ, the specification governs.
+The original draft table below is kept for reference. Section 1 of the
+governing specification identifies which rows are set or deferred. For the
+draft operating envelope, neither pinned library has a 1.08 V / −40 °C timing
+view (sections 3.3 and 4). [Target specification](spec/target-spec.md)
 
 | Parameter | Target | Stretch |
 |---|---|---|

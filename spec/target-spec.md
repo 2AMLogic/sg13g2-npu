@@ -11,12 +11,11 @@ Decision record: [DR-0001](decision-records/DR-0001-target-spec.md). It gives
 the reason for every departure from the draft table in the README and the
 resolution condition for every deferred row.
 
-Each entry is either **set** (binding) or **deferred** (not ratified). Every number below is a requirement, a value read
-from a PDK view, or arithmetic on those. **Nothing here is a measured result of
-this design**: there is no post-layout frequency, area, throughput or power.
-RTL simulation records are in `verification/records/`, and a pre-layout
-synthesis and STA record is in `flow/synth/records/` (section 5.2). Neither
-evaluates R6, and no netlist level of R4 has been run.
+Issue #4 uses the frequencies and physical pass criteria below as implementation
+targets. Ratification of deferred rows requires the evidence listed in DR-0001
+and a subsequent review. The available block evidence is RTL simulation
+(section 2.4) and pre-layout synthesis and timing analysis (section 5.2).
+Post-layout frequency, area, throughput and power are still unmeasured.
 
 Upstream references are to `2AMLogic/sky130-npu` at commit
 `e4051d4d6a6b229302ba4ef0cfe952f460ea547c` ("upstream"). PDK references are to
@@ -28,12 +27,12 @@ Upstream references are to `2AMLogic/sky130-npu` at commit
 | # | Parameter | Target | Fallback | Stretch | State |
 |---|---|---|---|---|---|
 | R1 | Array | `8 × 8` (64 MACs), output-stationary `INT8 × INT8 → INT32` | none | `16 × 16` (256 MACs) | target set; stretch deferred |
-| R2 | On-chip SRAM | 4 banks × 4 KB = 16 KB, one `RM_IHPSG13_2P_1024x32_c2_bm_bist` per bank | none | 8 banks, 64 KB | target set; stretch deferred |
-| R3 | Operations | GEMM; 2-D convolution (host `im2col`); INT32 bias add; requantize per tile operation; ReLU | none | depthwise separable convolution | target set; per-channel requantize and stretch deferred |
-| R4 | Numerical correctness | bit-exact against the integer golden model, RTL, post-synthesis and post-route | none | formal equivalence of multiplier and requantizer | target set; stretch deferred |
-| R5 | Cells and supply | `sg13g2_stdcell` + the R2 macro; 1.2 V ± 10 % (1.08 to 1.32 V); −40 °C to 125 °C | none | none | set |
-| R6 | Clock `f_clk`, post-route | 100 MHz | 50 MHz (section 5.2) | 110 MHz | set as requirement; not measured |
-| R7 | Physical signoff | section 6 | none | none | set |
+| R2 | On-chip SRAM | 4 banks × 4 KB = 16 KB, one `RM_IHPSG13_2P_1024x32_c2_bm_bist` per bank. End-to-end utilization ≤ 12.5 % with both operands reloaded per tile, ≤ 25 % with one reloaded (section 3.2). | none | 8 banks, 64 KB | target set; stretch deferred |
+| R3 | Operations | GEMM, 2-D convolution (host `im2col`, per-tensor weights, zero point 0), INT32 bias add, requantize per tile operation, ReLU | none | depthwise separable convolution | target set; per-channel requantize and stretch deferred |
+| R4 | Numerical correctness | bit-exact against the integer golden model at RTL, post-synthesis and post-route (section 2.4) | none | formal equivalence of multiplier and requantizer | RTL set; both netlist levels and stretch deferred |
+| R5 | Cells and supply | `sg13g2_stdcell` + the R2 macro. Component operating envelope 1.08 to 1.32 V (nominal 1.2 V), −40 °C to 125 °C. No 1.08 V / −40 °C views at the PDK pin (section 3.3). | none | none | set for component selection |
+| R6 | Clock `f_clk`, post-route | 100 MHz | 50 MHz (section 5.2) | 110 MHz | deferred pending routed STA |
+| R7 | Physical signoff | section 6 | none | none | deferred pending routed layout and signoff reports |
 
 Not set by this document, and absent from the draft: area, power, I/O timing
 budget and clock uncertainty (DR-0001, "Deferred rows").
@@ -75,17 +74,18 @@ hardware has no convolution address generator. `K > 256` is unsupported.
 
 ### 2.4 Golden model and checks (R4)
 
-The golden model is upstream `verification/golden/`: Python, exact integers, no
-floating point, independent of the RTL. Its interface and bank layout are
-upstream `spec/npu.md` sections 3 to 6, which also define the host interface
-(Wishbone B4 classic slave) and register map that this port keeps.
+The pinned upstream Python model in `verification/golden/` uses exact integer
+arithmetic independent of the RTL. Upstream `spec/npu.md` sections 3 to 6
+define the bank layout, Wishbone B4 classic interface and register map. Section 3.2
+gives the transfer rate of the pinned host RTL.
 
 A passing run compares every output byte exactly. Any mismatch is a failure.
-The pinned suite (upstream `verification/`) means these three modules here:
+The executable suite in this port comprises three modules:
 
 - `tests/test_bitexact.py`: 31 cases on the whole block (27 test functions, two
   of them parametrized), run at all three levels below;
-- `tests/test_sram_bank.py`: 1 case on the SRAM bank wrapper alone, RTL only;
+- [test_sram_bank.py](../verification/tests/test_sram_bank.py): 1 RTL case on
+  the SRAM wrapper, adapted from upstream to exercise each supported bank depth;
 - `tests/test_golden.py`: tests of the golden model, with no device under test,
   including the `conv2d_int8 == gemm_int8(im2col(x), …)` property.
 
@@ -94,6 +94,10 @@ The pinned suite (upstream `verification/`) means these three modules here:
 | RTL | pinned RTL + SG13G2 bank wrapper | PDK Verilog of the R2 macro | 27 / 4 |
 | Post-synthesis | Yosys netlist on `sg13g2_stdcell`, run with `--netlist` | same | 23 / 8 |
 | Post-route | routed netlist, run with `--netlist` | same | 23 / 8 |
+
+The [8 × 8 RTL run with the PDK SRAM models](../verification/records/20261230T180030Z-76462814/record.json)
+passed all 27 applicable block cases. Each netlist level awaits a committed
+run with the pass and skip counts above and the exact skip list below.
 
 The only permitted skips are:
 
@@ -108,8 +112,8 @@ The only permitted skips are:
 All four netlist-only skips must run and pass at RTL. The behavior they
 check (same-cycle STATUS precedence and the drain/requantizer latency match) is
 **not** verified on either netlist by this suite; every post-synthesis and
-post-route result states that. Any other skip, any case that does not run, any
-failure and any byte mismatch fails the level. The SRAM Verilog models are
+post-route result states that. An unexpected skip, a missing case, a failure
+or a byte mismatch fails the level. The SRAM Verilog models are
 functional, so gate-level simulation says nothing about timing; section 5 does.
 
 ## 3. SRAM
@@ -149,13 +153,19 @@ Per cycle while operands stream (`FEED`):
 While results drain: 1 result word per cycle, 16 words per tile, on the
 read/write port of the output bank; operand reads are 0.
 
-Limits that follow (derived from upstream RTL, to be confirmed by simulation):
+The 64 MACs share 16 KB of banked SRAM. For scale, NVDLA's 64-multiplier
+`nv_small` configuration has a 128 KB convolution buffer. [NVDLA scalability parameters](https://nvdla.org/hw/v2/scalability.html#nvdla-cbuf-bank-number-nvdla-cbuf-bank-width-and-nvdla-cbuf-bank-depth)
+
+The following rates are derived from the pinned RTL:
 
 - One operation takes `K + 35` busy cycles (`K` feed, 16 skew flush, 16 drain,
   3 requantize). Drain does not overlap the next operation, so peak array
   utilization is `K / (K + 35)`: 88 % at `K = 256`, 65 % at `K = 64`.
-- At 100 MHz the peak rate is 6.4 GMAC/s and one operation at `K = 256` is at
-  most 5.6 GMAC/s. At 50 MHz these are 3.2 and 2.8.
+- At 100 and 50 MHz the array peaks are 6.4 and 3.2 GMAC/s, respectively.
+  For `K = 256`, the average over a tile's 291 busy cycles is the peak
+  multiplied by `256 / 291`. The rounded busy-cycle rates are **5.6 and
+  2.8 GMAC/s**, respectively, before host transfers. The RTL run in section
+  2.4 records 18,624 busy cycles for the 64 tiles of `mm-fc`.
 - The host cannot access the active A or B bank while the block is busy. It
   fills the other ping-pong bank.
 - The host bus is 32 bits, and the upstream Wishbone slave ignores a new
@@ -218,8 +228,10 @@ No other source supplies a view. Other candidates are listed in DR-0001.
 | Supply `VDD` = `VDDARRAY` | 1.08 V | 1.20 V | 1.32 V |
 | Junction temperature | −40 °C | 25 °C | 125 °C |
 
-The macro datasheet allows 1.08 to 1.32 V and −55 to 125 °C, which covers this.
-Standard cells are `sg13g2_stdcell` at the PDK pin.
+The macro datasheet allows 1.08 to 1.32 V and −55 to 125 °C. The selected
+standard cells are `sg13g2_stdcell` at the PDK pin. Block timing coverage is
+limited to the pairings in section 3.3. Both libraries lack the 1.08 V / −40 °C
+view, and the fast pairing uses −40 °C cells with −55 °C SRAM.
 
 ## 5. Clock and timing (R6)
 
@@ -250,16 +262,16 @@ A result with ideal clock timing at any pairing or missing propagation
 evidence for any required clock pin leaves R6 unverified.
 
 The **post-route slow corner** is slow process, 1.08 V, 125 °C, with the
-slow Liberty of both the standard cells and the SRAM. It decides setup. If the
-slow SRAM Liberty view is missing or not loaded, that is a **signoff gap**: the
-result is reported as unverified and no closure is claimed at any frequency. A
-typ-only result never satisfies this row.
+slow Liberty of both the standard cells and the SRAM. This pairing is mandatory.
+Report the limiting setup pairing from the worst routed setup slack across
+all three pairings. Missing slow SRAM Liberty data leaves closure unverified
+at every frequency, even if typical-corner timing passes.
 
 ### 5.2 Frequencies
 
 | Level | `f_clk` | Period | Meaning |
 |---|---|---|---|
-| Target | 100 MHz | 10 ns | the signoff requirement |
+| Target | 100 MHz | 10 ns | implementation target for #4 |
 | Fallback | 50 MHz | 20 ns | used only under the condition below |
 | Stretch | 110 MHz | 9.09 ns | reported if met; never required |
 
@@ -271,30 +283,66 @@ multiplexer, capture setup and clock skew.
 A pre-layout STA of the synthesized netlist
 (`flow/synth/records/20261230T170515Z-72b089f4`, 10 ns ideal clock) does **not**
 close: the minimum period is 31.16 ns at slow, 20.44 ns at typ and 13.89 ns at
-fast, and hold slack is negative at all three. That netlist is unplaced and
-unbuffered with no wires, so these are neither a prediction of the post-route
-clock nor a run under section 5.1. They do show that 100 MHz has not been
-demonstrated.
+fast. At slow the worst setup path runs from register to register (−21.156 ns),
+and worst hold slack is −0.531 ns. Hold slack is negative at all three pairings.
+The netlist has ideal clocks and no placement, buffering or wires. Routed
+timing at all three frequencies remains open.
 
 **Fallback condition.** 50 MHz becomes the signoff clock only when all hold:
 (a) a committed post-route run at 100 MHz fails the pass rule; (b) its failing
 checks and affected paths, nets or pins are recorded; (c) at least one further
 recorded implementation attempt (synthesis, floorplan or place-and-route
 settings, with no change to the pinned RTL or to this row) still fails; and
-(d) a new decision record under `spec/` citing those runs is ratified. A 50 MHz
-result without that record is reported as "target not met".
+(d) a committed 50 MHz run passes section 5.1 and a new decision record under
+`spec/` citing those runs is ratified. Report a 50 MHz result without that
+record as "target not met".
 
 ## 6. Physical signoff (R7)
 
-All of the following, on one committed layout with macro GDS merged:
+Run all checks on one detailed-route implementation. Commit the routed DEF,
+the GDS with all four macro layouts merged and the reports. Record tool and PDK
+revisions and input hashes so each report can be traced to that route.
 
 | Check | Pass criterion |
 |---|---|
 | Routing DRC | zero violations, including spacing |
 | Antenna | zero violations |
 | Layout DRC | zero violations from `klt drc` against the IHP PDK SG13G2 rule set, antenna included. Each result names the deck run. Rules that were not run are a gap, not a pass. A clean curated subset alone does not satisfy this row. |
-| Gate-level LVS | `klt lvs` with a gate-level Verilog reference: `status: match` **and** `power_connectivity.status: match`, including every macro signal pin and `VDD!`, `VDDARRAY!`, `VSS!`. An `unmeasured` power check is not a pass. |
-| ERC | `klt erc` clean with `VDD` and `VSS` declared as supplies over every strap layer: one connected island per supply and zero `missing_tie` |
+| Gate-level LVS | `klt lvs` with a gate-level Verilog reference: `status: match` **and** `power_connectivity.status: match`, including every macro signal pin and `VDD!`, `VDDARRAY!`, `VSS!`. Record whether SRAM instances were compared as devices or black boxes. An `unmeasured` power check is not a pass. |
+| ERC | `klt erc` on the merged GDS with `VDD` and `VSS` declared as `kind: supply` and the full strap and via stack declared. Require one matched island per supply, `erc_status: clean`, zero findings and the tie coverage below. |
+| Routed power grid | The routed PDN report and DEF must show the supply paths below, with zero unconnected or crossed supply pins. |
+
+**Tie coverage.** Declare every applicable well and substrate tie class and its
+required rail, including n-well to VDD and p-substrate to VSS. For SG13G2
+standard cells, identify the n-well tap by Activ without pSD and the substrate
+tap by Activ with pSD in their respective regions. Check the contact through
+Cont to Metal1 in both cases. Require
+`erc_coverage.missing_tie_checked: true` and an `erc.missing_tie` entry in
+`erc_coverage.checked` for **each** required class. For example, omitting the
+n-well declaration leaves R7 unverified even if the substrate check ran, both
+rails have one island and ERC reports zero findings. For the pinned tool's
+SG13G2 class names, the following checks the tie verdict in the JSON report.
+Include the corresponding ID for any additional required class.
+
+```sh
+jq -e '
+  .erc_status == "clean" and .erc_findings == [] and
+  (.erc_coverage | .missing_tie_checked == true and
+    (.checked | contains(["erc.missing_tie:[\"nwell_tap\"]",
+                          "erc.missing_tie:[\"substrate_tap\"]"])))
+' erc.json
+```
+
+**Supply paths.** Enable `power.pdn` and `power.require_connected_supplies`
+for detailed route. Trace VDD and VSS from the block supply terminals through
+the intended TopMetal1/TopMetal2 straps and vias to their standard-cell rails.
+For each of the four SRAM instances, show the physical connections to its
+Metal4 pins. VDD reaches
+both `VDD!` and `VDDARRAY!`, and VSS reaches `VSS!`. Record the endpoint
+evidence by instance and pin. On a copy of that route, break one macro supply
+connection and rerun the same supply checks. They must flag the disconnected
+pin. Missing tie coverage, an unmeasured supply path or a negative control
+that passes leaves R7 unverified. [Issue #4 acceptance criteria](https://github.com/2AMLogic/sg13g2-npu/issues/4)
 
 Violations inside IHP macro geometry count. Each is listed with attribution;
 waiving one needs its own decision record.

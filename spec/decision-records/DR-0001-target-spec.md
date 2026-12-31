@@ -19,8 +19,8 @@ reference is IHP-Open-PDK `5cccb161` (`v0.3.0`).
 #2 has since merged the wrapper, RTL simulation records and a pre-layout
 synthesis and STA record. That STA does not close at the draft 100 MHz (slow
 minimum period 31.16 ns, no placement, buffering or wires; target-spec section
-5.2). No post-route result exists. The clock rows are unchanged by it: nothing
-here relaxes a bound after a failing result.
+5.2). Issue #4 will implement against the 100 MHz target. Clock ratification
+awaits extracted timing on the routed block.
 
 ## Decision
 
@@ -37,9 +37,9 @@ Adopt [target-spec.md](../target-spec.md): rows marked *set* bind; rows marked
 | Convolution | "2-D convolution (`im2col`)" | `im2col` done by the host | Clarification of what upstream implements. |
 | Test count | "all 14+ suites" | named upstream modules and cases per level: at `8 × 8`, 27 of 31 block cases at RTL, 23 on netlists | A count alone lets cases drop; the pin fixes the set. Four cases read RTL internals and skip on a netlist, so their checks are RTL-only (target-spec section 2.4). |
 | Stretch clock | 150 MHz (6.67 ns) | 110 MHz | The selected macro's slow-corner clock-to-output is 7.30 ns or more, longer than the whole period, and upstream captures read data in the next cycle. 150 MHz is deferred. |
-| Target clock | OPEN (draft 100 MHz) | 100 MHz | Closed to the draft value, see below. |
+| Target clock | OPEN (draft 100 MHz) | 100 MHz implementation target | Keep the draft value for #4. Ratification awaits routed STA. |
 | Fallback clock | 50 MHz | 50 MHz, with an explicit invocation condition | A fallback without a condition can absorb any miss. |
-| Physical signoff | "DRC clean (0 antenna, 0 spacing)" | names the rule set; curated subset alone is insufficient; macro violations count | "DRC clean" is undefined without a deck. |
+| Physical signoff | "DRC clean (0 antenna, 0 spacing)" | Full-deck DRC, gate-level LVS, per-class ERC tie coverage and routed supply paths to every rail and macro pin | A clean ERC report can cover only the labelled islands and omit an applicable tie class. Macro violations count. |
 
 ## SRAM choice
 
@@ -100,7 +100,8 @@ Changing the `8 × 8` master needs a new record.
   so it can be checked. The macro read path leaves about 2.3 to 2.7 ns of the
   10 ns period. The only analysis of the `sg13g2_stdcell` paths is the
   pre-layout STA above, which does not close at 10 ns or at the 20 ns fallback
-  period. #4 may therefore fail this row. It is a requirement, not a prediction.
+  period. The worst slow setup path in that run is between standard-cell
+  registers. Section 5.1 requires #4 to establish closure for the whole block.
 - **50 MHz fallback.** The upstream target, so a fallback result still matches
   the sibling block. Conditions: target-spec section 5.2.
 - **110 MHz stretch.** Leaves about 1.4 to 1.8 ns after clock-to-output.
@@ -114,7 +115,10 @@ Changing the `8 × 8` master needs a new record.
 | 8 banks, 64 KB (stretch) | Only needed by `16 × 16`; no `2P_2048x32` master exists, so it needs a new bank mapping | with the `16 × 16` record, naming masters and count |
 | Depthwise separable convolution (stretch) | No tile mapping upstream | a record with golden-model and RTL support |
 | Per-channel requantize | Not in pinned RTL | upstream adds it with golden tests and the pin moves by a new record |
+| R4 post-synthesis and post-route correctness | Only RTL has a passing block record with the PDK SRAM models | For each level, a new record cites a committed byte-exact run on that netlist with 23 passes and only the eight specified skips (section 2.4). |
 | Formal multiplier/requantizer equivalence (stretch) | No formal setup exists here | a record naming the tool, properties and bounds, with a passing run |
+| R6 post-route clock | The pre-layout run misses 10 ns. No extracted run exists at 100, 50 or 110 MHz. | A new record cites routed results passing section 5.1 at the frequency claimed. A fallback claim also requires section 5.2. Stretch remains optional. |
+| R7 physical signoff | No routed block GDS or signoff reports exist. | A new record cites the same-route DRC, antenna, LVS, ERC and PDN evidence and the broken-macro-connection control in section 6. |
 | 150 MHz | Shorter than macro clock-to-output | a record adding a read pipeline stage or faster memory, with post-route slow-corner evidence |
 | Area | Draft has no row; nothing is placed | #4 produces a DRC- and LVS-clean area and a record sets the bound |
 | Power | Draft has no row; no activity-based estimate exists | a post-route power report on the reference workloads, then a record |
@@ -122,6 +126,14 @@ Changing the `8 × 8` master needs a new record.
 | Cold low-voltage and skewed-process corners | No Liberty views in the PDK pin | IHP publishes both cell and SRAM views and the pin moves |
 
 ## Consequences
+
+The R7 tie check has a reproducible negative control in the
+[pinned KLayout Tools IHP cell fixture](https://github.com/2AMLogic/klayout-tools/blob/377a371962bfb448fdf6ff67c444ed79983102dc/tests/helpers/erc_pnr_cells.py).
+Remove the n-well tap contacts and declare only the substrate tie. Both rails
+still have one island and `klt erc` reports clean with `missing_tie_checked`
+true. The coverage check in section 6 rejects that report. Restoring the
+n-well declaration exposes the missing contact. The block-level control in
+issue #4 separately breaks a routed SRAM supply connection.
 
 - The #2 wrapper maps each bank to one 2P macro.
 - #4 places four 685.49 × 385.37 µm macros and connects `VDD!`, `VDDARRAY!`
