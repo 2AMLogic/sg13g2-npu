@@ -13,7 +13,10 @@ resolution condition for every deferred row.
 
 Each entry is either **set** (binding) or **deferred** (not ratified). Every number below is a requirement, a value read
 from a PDK view, or arithmetic on those. **Nothing here is a measured result of
-this design**: no frequency, area, throughput or power has been measured.
+this design**: there is no post-layout frequency, area, throughput or power.
+RTL simulation records are in `verification/records/`, and a pre-layout
+synthesis and STA record is in `flow/synth/records/` (section 5.2). Neither
+evaluates R6, and no netlist level of R4 has been run.
 
 Upstream references are to `2AMLogic/sky130-npu` at commit
 `e4051d4d6a6b229302ba4ef0cfe952f460ea547c` ("upstream"). PDK references are to
@@ -80,29 +83,29 @@ upstream `spec/npu.md` sections 3 to 6, which also define the host interface
 A passing run compares every output byte exactly. Any mismatch is a failure.
 The pinned suite (upstream `verification/`) means these three modules here:
 
-- `tests/test_bitexact.py`: 27 cases on the whole block, run at all three
-  levels below;
+- `tests/test_bitexact.py`: 31 cases on the whole block (27 test functions, two
+  of them parametrized), run at all three levels below;
 - `tests/test_sram_bank.py`: 1 case on the SRAM bank wrapper alone, RTL only;
 - `tests/test_golden.py`: tests of the golden model, with no device under test,
   including the `conv2d_int8 == gemm_int8(im2col(x), …)` property.
 
 | Level | Device under test | SRAM model | `test_bitexact` run / skipped at `ARRAY_N = 8` |
 |---|---|---|---|
-| RTL | pinned RTL + SG13G2 bank wrapper | PDK Verilog of the R2 macro | 26 / 1 |
-| Post-synthesis | Yosys netlist on `sg13g2_stdcell`, run with `--netlist` | same | 22 / 5 |
-| Post-route | routed netlist, run with `--netlist` | same | 22 / 5 |
+| RTL | pinned RTL + SG13G2 bank wrapper | PDK Verilog of the R2 macro | 27 / 4 |
+| Post-synthesis | Yosys netlist on `sg13g2_stdcell`, run with `--netlist` | same | 23 / 8 |
+| Post-route | routed netlist, run with `--netlist` | same | 23 / 8 |
 
 The only permitted skips are:
 
 | Case | Skipped at | Reason |
 |---|---|---|
-| `test_shared_bank_boundary` | all levels | applies to `ARRAY_N = 4` only |
+| `test_shared_bank_boundary` (4 parametrized cases) | all levels | applies to `ARRAY_N = 4` only |
 | `test_done_set_beats_status_w1c` | post-synthesis, post-route | reads `done_set`, `u_host.reg_wr` and controller state in the RTL hierarchy |
 | `test_soft_reset_beats_done_set` | post-synthesis, post-route | same kind of internal access (`done_set`, `soft_reset`) |
 | `test_start_beats_done_set` | post-synthesis, post-route | same kind of internal access (`done_set`, `start`) |
 | `test_requant_latency_matches_req_lat` | post-synthesis, post-route | reads `u_ctrl.REQ_LAT` and the requantizer valid signals |
 
-All four netlist-skipped cases must run and pass at RTL. The behavior they
+All four netlist-only skips must run and pass at RTL. The behavior they
 check (same-cycle STATUS precedence and the drain/requantizer latency match) is
 **not** verified on either netlist by this suite; every post-synthesis and
 post-route result states that. Any other skip, any case that does not run, any
@@ -249,7 +252,15 @@ typ-only result never satisfies this row.
 All three are **proposed requirements, not measurements**. For scale, the macro
 slow-corner Liberty gives a clock-to-output of 7.30 to 7.71 ns across its
 slew and load table, leaving about 2.3 to 2.7 ns at 100 MHz for the bank
-multiplexer, capture setup and clock skew. Other paths have not been analyzed.
+multiplexer, capture setup and clock skew.
+
+A pre-layout STA of the synthesized netlist
+(`flow/synth/records/20261230T170515Z-72b089f4`, 10 ns ideal clock) does **not**
+close: the minimum period is 31.16 ns at slow, 20.44 ns at typ and 13.89 ns at
+fast, and hold slack is negative at all three. That netlist is unplaced and
+unbuffered with no wires, so these are neither a prediction of the post-route
+clock nor a run under section 5.1. They do show that 100 MHz has not been
+demonstrated.
 
 **Fallback condition.** 50 MHz becomes the signoff clock only when all hold:
 (a) a committed post-route run at 100 MHz fails the pass rule; (b) its failing

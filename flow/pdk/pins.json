@@ -1,0 +1,19 @@
+{
+  "repository": "IHP-GmbH/IHP-Open-PDK",
+  "release": "v0.3.0",
+  "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+  "files": {
+    "ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_1024x32_c2_bm_bist.v": "0316674d9cf85d97aa863acda271c108753661c450f394e267966e47de13a438",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v": "2aee72d964fb6cdc7ca0cc92d00b60baf03059b28f744cc0547a430f35c72d08",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef": "70f60e5e08d667d40c62da2c449730bcac1b9816874bf9267569d4ad02d95b83",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib": "9b804486ac1ccd8001836a42f65d74244877a925b553b9cdce831dc7ec1d4eb6",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib": "148c9973b2ddc387e312e2e0f03f388596f1c732524edc9d5d592161f91849d9",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib": "8f4000d95414023d6b279d368b3f643f295512402817ddcdb75542f302389b8c",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib": "1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p32V_m40C.lib": "f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701",
+    "ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_512x32_c2_bm_bist.v": "2f1373699f8e3fc81a0c3c301856cb04f13f939ec460139a3affa630c12459d2"
+  }
+}

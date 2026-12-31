@@ -1,0 +1,176 @@
+{
+  "repository": "2AMLogic/sky130-npu",
+  "license": "Apache-2.0",
+  "commit": "e4051d4d6a6b229302ba4ef0cfe952f460ea547c",
+  "files": {
+    "rtl/npu_array.v": {
+      "upstream_sha256": "8090e1fe48136d8977be3dbaf86716f2bfd7df4aab35a69512653c9feb87851f",
+      "mode": "verbatim"
+    },
+    "rtl/npu_banks.v": {
+      "upstream_sha256": "aabd40e1c4974db5fc1adddedbd8710af6c78bc17119af0f690ce42a845bf864",
+      "mode": "verbatim"
+    },
+    "rtl/npu_ctrl.v": {
+      "upstream_sha256": "bfc46452b20bb2be18e85994b7e19447fe2a2169ebc8a7233f7db6cb89025da2",
+      "mode": "verbatim"
+    },
+    "rtl/npu_host.v": {
+      "upstream_sha256": "c7c25f731c127e7e39bd98823decc31c02182af3f45374da70953eb5ae1dd5f3",
+      "mode": "verbatim"
+    },
+    "rtl/npu_pe.v": {
+      "upstream_sha256": "1ea252c7c3060d5b2e5fecb41b5f668afc4f09982065e45e8832551276551bf5",
+      "mode": "verbatim"
+    },
+    "rtl/npu_requant.v": {
+      "upstream_sha256": "ba858f4b23f4fb9ff0cd9208ae2c633959c9609728d3338b799d55904c0b477a",
+      "mode": "verbatim"
+    },
+    "rtl/npu_top.v": {
+      "upstream_sha256": "a34f636ad59911bd1f54e5ca449118aa215f732cff1f4ec8c295cc39ebf00841",
+      "mode": "verbatim"
+    },
+    "rtl/pdk/sg13g2/npu_sram_bank.v": {
+      "upstream_sha256": "1541ca6f5e4f353664aba13b5608a62b680b80f67483dd31d54caa4bd281d17e",
+      "mode": "adapted",
+      "upstream_path": "rtl/pdk/sky130/npu_sram_bank.v"
+    },
+    "rtl/sources.sh": {
+      "upstream_sha256": "795957015c23b947cf497759169735246687cb63c4c55e8e0aefe27a28a83d14",
+      "mode": "adapted"
+    },
+    "verification/check_mutation.sh": {
+      "upstream_sha256": "85bcfa36c06c5e46ce8fdfd134ac3c3699ba532b7529ba5376c15af181eef39d",
+      "mode": "adapted"
+    },
+    "verification/golden/README.md": {
+      "upstream_sha256": "342ac7ebe2b5a864390785590400816c300aab3960072f1aed8f8c929e1e2d28",
+      "mode": "verbatim"
+    },
+    "verification/golden/__init__.py": {
+      "upstream_sha256": "1c6b8df9660f48656efd9345bd8808cbae51d6e868549e203a270c89c43fec2b",
+      "mode": "verbatim"
+    },
+    "verification/golden/workloads.py": {
+      "upstream_sha256": "810d1d5722ab040272b6ca4b8d7ee8d326d38d34dd8f19399453d067fd8faed0",
+      "mode": "verbatim"
+    },
+    "verification/mutation-lib.sh": {
+      "upstream_sha256": "8eeb36a3b414065e511f92b5c959fefb6a7710fce1cad51859712e5ec2cce3d8",
+      "mode": "verbatim"
+    },
+    "verification/requirements.txt": {
+      "upstream_sha256": "9bc997c473bd44c93f41772d3a19c723a1a538dbf93f870ffb09c63c66267491",
+      "mode": "verbatim"
+    },
+    "verification/runner.py": {
+      "upstream_sha256": "e268d5b9e92d8e5a68a581b9e835fe1e210c16be2385830fe6150d966de92df7",
+      "mode": "adapted"
+    },
+    "verification/tests/npu_bench.py": {
+      "upstream_sha256": "a639ea92b28a6693ab93066643b7117a76ba5e16b29b8ec071037abcd9512386",
+      "mode": "verbatim"
+    },
+    "verification/tests/test_bitexact.py": {
+      "upstream_sha256": "5d95091f405681a7246812222143bc4b5c6607a9b44c877a59149f25aa19465a",
+      "mode": "verbatim"
+    },
+    "verification/tests/test_golden.py": {
+      "upstream_sha256": "2bf10619e9047fb969eecb0d70cf4b5ddb7711ef26349419bb9df763cab39b83",
+      "mode": "verbatim"
+    },
+    "verification/tests/test_runner_count.py": {
+      "upstream_sha256": "a5f653e7406d30d06a27b4353c35ea1289f0e5e7d0426deb25048e802a8e8747",
+      "mode": "verbatim"
+    },
+    "verification/tests/test_source_list.py": {
+      "upstream_sha256": "0523466b134cbb86a3e3a4fae7d1029e39a304e93091d22023c23be2602ac797",
+      "mode": "adapted"
+    },
+    "verification/tests/test_sram_bank.py": {
+      "upstream_sha256": "c231e0864c73e1238f374d5f834da24666dcbc04fd33d4a89f54311a06c7bb2b",
+      "mode": "adapted"
+    },
+    "verification/workloads/conv-3x3-a/a.hex": {
+      "upstream_sha256": "0de88edd44e7af0ecd5ca47f02629e2de22951e12cb406c7acea7a2a35c0ca60",
+      "mode": "verbatim"
+    },
+    "verification/workloads/conv-3x3-a/b.hex": {
+      "upstream_sha256": "db395bc5368e4f8f75adae196c036c0269fd788d66cddb127355f40bbba517ca",
+      "mode": "verbatim"
+    },
+    "verification/workloads/conv-3x3-a/bias.hex": {
+      "upstream_sha256": "43390737f7fa3bc75c7affd7e503787ba9d52f2aae91a9994016662cf15c3134",
+      "mode": "verbatim"
+    },
+    "verification/workloads/conv-3x3-a/expected_out.hex": {
+      "upstream_sha256": "27f12c56cecc63131aa21c84e0478e973eb6b772f1244ab6d412b0949dc2dda8",
+      "mode": "verbatim"
+    },
+    "verification/workloads/conv-3x3-a/params.json": {
+      "upstream_sha256": "820c83416d1f2cf70987cca4aaaede06081ff1718ef7563fdf2952f60b9fbafe",
+      "mode": "verbatim"
+    },
+    "verification/workloads/conv-3x3-edge/a.hex": {
+      "upstream_sha256": "10ebc1918990ad6e0b9d122eaea74c4d57bcaf9f1bd928444e9b1be2250ccf6b",
+      "mode": "verbatim"
+    },
+    "verification/workloads/conv-3x3-edge/b.hex": {
+      "upstream_sha256": "b533579c2c2bca9d86baddfc1ea78bac72b36bd54489aad2a627c0ed0a5ea159",
+      "mode": "verbatim"
+    },
+    "verification/workloads/conv-3x3-edge/bias.hex": {
+      "upstream_sha256": "b336bcafbeb2c7860c970fc271b4e12a6bca2bfb2537aabf70f2ea5f77cfc0cb",
+      "mode": "verbatim"
+    },
+    "verification/workloads/conv-3x3-edge/expected_out.hex": {
+      "upstream_sha256": "c00bad8641780e5077723e23b0eee1ecab6e0164f173e919e54a5908dc2d6fc4",
+      "mode": "verbatim"
+    },
+    "verification/workloads/conv-3x3-edge/params.json": {
+      "upstream_sha256": "1c6832480182936dfe3097daf8365d58511328512722a2d093d8b24465dba900",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-fc/a.hex": {
+      "upstream_sha256": "d8960a0051842b555ac3463cf315677662a93f46e043f7f1b3310884222d573e",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-fc/b.hex": {
+      "upstream_sha256": "14c7459103e4b52a0b671bf8eb9c4e2f1b2db8b2d8dd83bae8650137a3555251",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-fc/bias.hex": {
+      "upstream_sha256": "37e63e1ad31eefcf004bb8ff43b46eb5d1a1cb919f8e3726d1a013938c7cc35f",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-fc/expected_out.hex": {
+      "upstream_sha256": "8389177c198d65dd1e11cceab3985f3a9a5922a1472e60d6884358dd5a634561",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-fc/params.json": {
+      "upstream_sha256": "6b91b2135001eb73efcfc474713568df03d5f9834d89a580e7a7e3cfd3097be4",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-smoke/a.hex": {
+      "upstream_sha256": "0bf84c0a364fb6764326d5b1a7015997e1ae62440b2a11c01037fa69d6befadd",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-smoke/b.hex": {
+      "upstream_sha256": "cb77de42b6ba9a5056057ef7ada27088eff8b39b5ae5a8b6c559fea12e6c870a",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-smoke/bias.hex": {
+      "upstream_sha256": "3246af47e8bd97b3f27adcae01cd882dbb3fe805269cd63b0829933f03cfd943",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-smoke/expected_out.hex": {
+      "upstream_sha256": "af083a7e5f526284baa092e5c3db6df0425b80a0a100de5708db691d97c849b3",
+      "mode": "verbatim"
+    },
+    "verification/workloads/mm-smoke/params.json": {
+      "upstream_sha256": "f0601952bfb83105124820af7db6a9701676e23c96458b19f151a307f17e21de",
+      "mode": "verbatim"
+    }
+  }
+}
