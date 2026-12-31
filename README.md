@@ -91,6 +91,8 @@ measurements/  silicon characterization (empty until tape-out)
 rtl/           Verilog sources
 spec/          ratified spec + decision records
 verification/  cocotb testbenches
+WORK_PLAN.md   Guide snapshot of the GitHub backlog
+WORK_LOG.md    merged pull requests and closed issues
 ```
 
 ## License
