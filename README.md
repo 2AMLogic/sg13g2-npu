@@ -5,7 +5,11 @@ designed by AI agents driving
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) and the open-source
 flow — cocotb + Icarus for verification, Yosys and OpenROAD for implementation.
 
-It implements an output-stationary `8 × 8` (`64`-MAC) `INT8 × INT8 → INT32` neural-network accelerator with bias, requantization, ReLU, and four banked on-chip SRAMs (`16 KB` total), verified bit-exact against an integer golden model and placed-and-routed on `sg13g2_stdcell`. It is the IHP SG13G2 port of [`sky130-npu`](https://github.com/2AMLogic/sky130-npu).
+This IHP SG13G2 port of [`sky130-npu`](https://github.com/2AMLogic/sky130-npu)
+implements an output-stationary `8 × 8` (`64`-MAC) `INT8 × INT8 → INT32`
+accelerator with bias, requantization, ReLU and four SRAM banks (`16 KB` total).
+The RTL passes bit-exact simulation against the integer golden model and
+synthesizes to `sg13g2_stdcell`. Placement and routing are pending.
 
 ## Status
 
@@ -43,13 +47,11 @@ GDS, no DRC/LVS/ERC.
 
 **Not being built yet, and what it waits on:**
 
-- **Ratified spec and signoff clock** (issue #1), including the bank macro choice
-  proposed in [`spec/decisions/0001-sram-bank-macro.md`](spec/decisions/0001-sram-bank-macro.md):
-  dual-port macros, where the draft table below says single-port.
 - **Macro-dominated floorplan, PDN, and multi-corner STA.** `sky130-npu` showed
   that 4-macro placement, power-strap halo routing, and slow-corner SRAM Liberty
   views set the signoff clock; the PDN rules must be wired cleanly for SG13G2
-  before claiming timing closure.
+  before claiming timing closure. The requirements are in
+  [`spec/target-spec.md`](spec/target-spec.md), sections 5 and 6.
 
 ## Built agent-native
 
@@ -62,7 +64,12 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13G2, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification
+
+The original draft table below is kept for reference. Section 1 of the
+governing specification identifies which rows are set or deferred. For the
+draft operating envelope, neither pinned library has a 1.08 V / −40 °C timing
+view (sections 3.3 and 4). [Target specification](spec/target-spec.md)
 
 | Parameter | Target | Stretch |
 |---|---|---|
