@@ -4,8 +4,8 @@
 antenna and supply checks below. At 100 MHz the slow-corner SRAM read
 path misses setup by 2.038569 ns. At 50 MHz the same route passes
 [§5.1](../../spec/target-spec.md#51-pass-rule) in every view.
-[DR-0002](../../spec/decision-records/DR-0002-routed-clock.md) proposes
-the §5.2 fallback and requires independent EE and market approval.
+[DR-0002](../../spec/decision-records/DR-0002-routed-clock.md) sets the
+§5.2 fallback for this route and keeps the four dual-port macros.
 
 [Manifest](records/20270101T143424Z/record.json) ·
 [Request](records/20270101T143424Z/closure.json) ·
@@ -77,13 +77,21 @@ provide the independent physical measurements.
 
 klt's stream audit completed in 435.3 seconds. It checked 62,525 routed
 signal nets with zero opens. It reports `unchecked` overall because it
-could not identify 1,440 SRAM terminals on 1,439 more nets. The
-[supplemental check](records/20270101T143424Z/gds-power.json) locates
-the transformed Metal2 text in the merged SRAMs and normalizes bus
-labels such as `A_DIN<9>` to `A_DIN[9]`. All 360 unresolved pins per
-bank probe the same extracted conductor as their named wires. The
-63,964 routed names in this audit include single-pin stubs. The DEF
-also includes the two unused low address bits.
+could not identify 1,440 SRAM terminals on 1,439 more nets, 360 per bank.
+It skips the whole net in that case, including terminals it did locate.
+The [supplemental check](records/20270101T154353Z/gds-power.json) therefore
+probes **all 2,883 DEF terminals** of those nets. It transforms the pin
+text in each merged cell by the DEF placement and normalizes bus labels
+such as `A_DIN<9>` to `A_DIN[9]`. Every terminal is on the same extracted
+conductor as its named wires. The 63,964 routed names in klt's audit include
+single-pin stubs. The DEF also includes the two unused low address bits.
+
+The [open control](records/20270101T154353Z/open.json) deletes the Via1 at
+DEF `(691680, 451500)` in memory. Only `sram_buf_24277/A`, the far end of
+`sram_net_24277`, is reported as disconnected. The [first version of this
+check](records/20270101T143424Z/gds-power.json) probed only the SRAM pins
+and passed that same fault. The [new record](records/20270101T154353Z/record.json)
+supersedes its `sram_access` result. The layout is unchanged.
 
 ## Extracted timing
 
@@ -97,8 +105,9 @@ OpenRCX extracted the final routed database once using the PDK's
 session reads the same SPEF. The only two unannotated drivers are
 `wb_adr_i[0]` and `wb_adr_i[1]`, the unused byte address bits with no
 receivers. No driver is partially annotated. The SDCs differ only in
-period. Both use 2 ns input and output delays, zero clock uncertainty,
-propagated clocks and no false or multicycle paths.
+period. Both use 2 ns input and output delays for setup and hold, zero
+clock uncertainty, propagated clocks and no false or multicycle paths.
+No timing derate, output load or input transition is set.
 
 Each link below opens a full timing report. Slack and TNS are in ns.
 The electrical column counts slew, capacitance, fanout and pulse-width
@@ -224,7 +233,8 @@ Choose one way to obtain pass 0 before continuing.
    If routing finishes, proceed to the independent checks. If OpenROAD
    reports EST-0104 after completing pass 0, retain the local database,
    record and log. Continue with the resume command below. Investigate
-   any other error before continuing.
+   any other error before continuing, including DRT-0218 on resume. The
+   archived net names do not apply to a new checkpoint.
 
 ```sh
 python flow/par/route.py place-and-route flow/build/closure.json --resume \
@@ -280,13 +290,21 @@ Detailed routing runs without the old three-iteration limit. klt allows seven
 rounds of antenna repair and rerouting. Every diode counts as one load.
 After each repair, [diode_fanout.tcl](diode_fanout.tcl) splits overloaded
 nets at a buffer, grouping the farthest logic sink with nearby loads.
-Global routing updates the affected guides. The wrapper reads the 42 net
-names from the [DRT-0218 diagnostic](records/20270101T143424Z/guide-failure/stdout.log.gz).
-For this checkpoint, [local_guides.tcl](local_guides.tcl) replaces those
-guides with a region extending one bin farther on each side on Metal2
-and Metal3. OpenROAD reruns pin access and
-detailed routing. The [stage log](records/20270101T143424Z/stages/route.log.gz)
+Global routing updates the affected guides. OpenROAD then reruns pin access
+and detailed routing. The [stage log](records/20270101T143424Z/stages/route.log.gz)
 preserves intermediate failures.
+
+The guide repair applies only to the archived pass 0 database, identified by
+SHA-256, and only to its first repair pass. The wrapper reads the 42 net names
+from that database's [DRT-0218 diagnostic](records/20270101T143424Z/guide-failure/stdout.log.gz).
+[local_guides.tcl](local_guides.tcl) replaces those guides with a region
+extending one bin farther on each side on Metal2 and Metal3. It stops
+before changing any guide unless each net occupies one bin and all its pins
+fit in the new region. The recorded run used an earlier wrapper that repeated
+the repair in all seven passes and had no such check. Only its first pass ran.
+A [replay of that pass](records/20270101T154353Z/record.json) up to the guides
+confirms that both versions produce identical guides for all 42 nets. Fresh
+checkpoints get no guide repair.
 
 ### Independent checks
 
@@ -295,7 +313,7 @@ use the [zero-delay PDK models and four disjoint case groups](README.md#check-th
 
 ```sh
 python flow/par/gds_power.py flow/build/par/npu_top.def flow/build/par/npu_top.gds \
-    --pins flow/build/closure.json flow/build/par-response.json
+    --pins flow/build/par-response.json
 flow/par/power.sh
 openroad -no_init -exit flow/par/records/20270101T085543Z/intact-bindings.tcl
 openroad -no_init -exit flow/par/records/20270101T085543Z/open-bindings.tcl
@@ -319,9 +337,15 @@ directly from any checkout and compare the result with the archived one.
 
 ```sh
 run=flow/par/records/20270101T143424Z
+check=flow/par/records/20270101T154353Z
 python flow/par/gds_power.py "$run"/npu_top.def.gz "$run"/npu_top.gds.gz \
-    --pins "$run"/closure.json "$run"/par-response.json.gz | cmp "$run"/gds-power.json -
+    --pins "$run"/par-response.json.gz | cmp "$check"/gds-power.json -
+python flow/par/gds_power.py "$run"/npu_top.def.gz "$run"/npu_top.gds.gz \
+    --pins "$run"/par-response.json.gz \
+    --remove-via VIA_Via1_XY 691680 451500 | cmp "$check"/open.json -
 ```
+
+The second command is the open control. Its probe exits 1.
 
 To repeat the power and timing checks without rerouting, use the recorded
 OpenROAD build, Python 3.10 standard library for its embedded interpreter

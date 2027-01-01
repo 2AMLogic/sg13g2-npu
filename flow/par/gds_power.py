@@ -1,6 +1,10 @@
 """Find signal wires on either extracted supply island in klt's merged GDS.
 
-Usage: python flow/par/gds_power.py npu_top.def[.gz] npu_top.gds[.gz] [--pins REQUEST RESPONSE]
+Usage: python flow/par/gds_power.py npu_top.def[.gz] npu_top.gds[.gz] [--pins RESPONSE]
+
+With --pins, also probe every DEF terminal of each signal that klt's
+stream audit skipped. klt skips a whole net when it cannot locate one
+of its terminals, so the other terminals need the same check.
 """
 import argparse
 import gzip
@@ -15,79 +19,128 @@ import klayout.db as db
 # TopMetal2 with the cut between each pair. Use geometry for connectivity.
 STACK = (8, 19, 10, 29, 30, 49, 50, 66, 67, 125, 126, 133, 134)
 RAILS = {"VDD", "VSS"}
+# DEF orientations of the placed rows and macros.
+ORIENT = {"N": db.Trans.R0, "S": db.Trans.R180, "FN": db.Trans.M90, "FS": db.Trans.M0}
 
 
-def signal_names(path):
-    # OpenROAD writes each NETS entry on a fresh line. klt unescapes
-    # brackets in the property attached to each wire, including pin stubs.
-    names = set()
+def read_def(path):
+    """Return {instance: (master, x, y, orientation)} and {net: [(instance, pin)]}."""
+    # OpenROAD starts each entry on a fresh line and can wrap the terminal
+    # list, which ends at the first "+". klt unescapes brackets in the
+    # property attached to each wire, including pin stubs.
+    entries = {"COMPONENTS": [], "NETS": []}
+    counts = {}
+    section = None
     with (gzip.open if path.suffix == ".gz" else open)(path, "rt") as stream:
-        header = next(line for line in stream if line.startswith("NETS "))
-        count = int(header.split()[1])
         for line in stream:
-            if line.startswith("END NETS"):
-                break
-            if line.lstrip().startswith("- "):
-                names.add(line.split()[1].replace("\\", ""))
-        else:
-            raise ValueError("Incomplete DEF NETS section")
-    if not count or len(names) != count or RAILS & names:
+            words = line.replace("\\", "").split()
+            if not words:
+                continue
+            if section is None:
+                if words[0] in entries:
+                    section = words[0]
+                    counts[section] = int(words[1])
+            elif words[0] == "END":
+                section = None
+            elif words[0] == "-":
+                entries[section].append(words[1:])
+            elif "+" not in entries[section][-1]:
+                entries[section][-1] += words
+    if section or counts.keys() != entries.keys():
+        raise ValueError("Incomplete DEF")
+    components = {}
+    for name, master, *options in entries["COMPONENTS"]:
+        # + PLACED ( x y ) N ;
+        x, y, _, orientation = options[options.index("(") + 1:][:4]
+        components[name] = (master, int(x), int(y), orientation)
+    nets = {}
+    for name, *words in entries["NETS"]:
+        words = words[:words.index("+")]
+        nets[name] = list(zip(words[1::4], words[2::4]))
+        if words != [w for pin in nets[name] for w in ("(", *pin, ")")]:
+            raise ValueError(f"Unexpected DEF terminals on {name}")
+    for section, parsed in (("COMPONENTS", components), ("NETS", nets)):
+        if not parsed or len(parsed) != counts[section]:
+            raise ValueError(f"Unexpected DEF {section} inventory")
+    if RAILS & nets.keys():
         raise ValueError("Unexpected DEF signal inventory")
-    return names
+    return components, nets
 
 
-def sram_access(layout, graph, stack, request, response):
-    """Match klt's unresolved SRAM terminals to the physical nets of their wires."""
+def labels(layout, cell):
+    """Map each pin name to its (metal index, point) labels in a cell."""
+    found = defaultdict(list)
+    for index, number in enumerate(STACK[::2]):
+        for shape in cell.shapes(layout.layer(number, 25)).each():
+            if shape.is_text():
+                # The GDS uses <bit> where the DEF uses [bit].
+                name = shape.text.string.replace("<", "[").replace(">", "]")
+                found[name].append((index, db.Point(shape.text.x, shape.text.y)))
+    return found
+
+
+def skipped_signals(layout, graph, stack, response, components, nets):
+    """Compare every DEF terminal of klt's skipped nets to the nets' wires."""
     top = layout.top_cell()
-    master = layout.cell("RM_IHPSG13_2P_1024x32_c2_bm_bist")
-    # The GDS uses <bit> where the DEF uses [bit]. Anchor each probe on
-    # the actual Metal2 label in the master, transformed into block space.
-    labels = {}
-    for shape in master.shapes(layout.layer(10, 25)).each():
-        if shape.is_text():
-            text = shape.text
-            name = text.string.replace("<", "[").replace(">", "]")
-            if name in labels:
-                raise ValueError(f"Ambiguous SRAM label {name}")
-            labels[name] = db.Point(text.x, text.y)
-    instances = [i.trans for i in top.each_inst() if i.cell == master]
-    transforms = {}
-    for macro in request["macros"]:
-        x = round(macro["x_um"] / layout.dbu)
-        mirror = macro["orientation"] == "MX"
-        transform, = [t for t in instances if t.disp.x == x and t.is_mirror() == mirror]
-        transforms[macro["instance"].replace("\\", "")] = transform
+    metals = stack[::2]
+    audit = response["congestion"]["completeness"]["pin_connectivity"]
+    if audit["open_nets"]:
+        raise ValueError("The stream audit found open nets")
+    skipped = {n["net"]: {(p["instance"], p["pin"]) for p in n["pins"]}
+               for n in audit["unresolved_nets"]}
+    if len(skipped) != len(audit["unresolved_nets"]):
+        raise ValueError("Repeated entry in the unresolved net list")
+    placed = defaultdict(set)
+    for instance in top.each_inst():
+        placed[instance.cell.name].add(str(instance.trans))
+    pins = {None: labels(layout, top)}
 
-    def island(layer, point):
-        net = graph.probe_net(layer, point)
+    def island(metal, point):
+        net = graph.probe_net(metals[metal], point)
         if net is None:
             raise ValueError(f"No conductor at {point}")
         return net.circuit().name, net.cluster_id
 
-    audit = response["congestion"]["completeness"]["pin_connectivity"]
-    if audit["open_nets"]:
-        raise ValueError("The stream audit found open nets")
-    intended = {n["net"]: n["pins"] for n in audit["unresolved_nets"]}
-    if len(intended) != len(audit["unresolved_nets"]):
-        raise ValueError("Repeated entry in the unresolved net list")
+    def terminal(instance, pin):
+        """Return the islands at a terminal's labels in block coordinates."""
+        master, trans = None, db.Trans()
+        if instance != "PIN":
+            master, x, y, orientation = components[instance]
+            # DEF places the corner of the rotated outline (prBoundary).
+            rotation = ORIENT[orientation]
+            cell = layout.cell(master)
+            outline = rotation * cell.bbox(layout.layer(189, 4))
+            trans = db.Trans(db.Vector(x - outline.left, y - outline.bottom)) * rotation
+            if str(trans) not in placed[master]:
+                raise ValueError(f"{instance} is not in the GDS at its DEF location")
+            if master not in pins:
+                pins[master] = labels(layout, cell)
+        if not pins[master][pin]:
+            raise ValueError(f"No label for {instance}/{pin}")
+        return {island(metal, trans * point) for metal, point in pins[master][pin]}
+
     wires = defaultdict(set)
-    for number, metal in zip(STACK[::2], stack[::2]):
+    for index, number in enumerate(STACK[::2]):
         for shape in top.shapes(layout.layer(number, 0)).each():
             name = shape.property(1)
-            if name in intended:
+            if name in skipped:
                 point = next(shape.path.each_point()) if shape.is_path() else shape.bbox().center()
-                wires[name].add(island(metal, point))
-    matched = Counter()
-    for name, pins in intended.items():
-        for pin in pins:
-            inst, port = pin["instance"], pin["pin"]
-            point = transforms[inst] * labels[port]
-            if wires[name] != {island(stack[2], point)}:
-                raise ValueError(f"Disconnected signal {name} at {inst}/{port}")
-            matched[inst] += 1
-    if len(set().union(*wires.values())) != len(intended):
-        raise ValueError("SRAM signals share a conductor")
-    return {"nets": len(intended), "pins_per_instance": dict(matched)}
+                wires[name].add(island(index, point))
+    unresolved, probed, disconnected = Counter(), 0, {}
+    for name, missing in skipped.items():
+        if not missing or not missing <= set(nets[name]):
+            raise ValueError(f"klt and DEF terminals differ on {name}")
+        unresolved.update(instance for instance, _ in missing)
+        probed += len(nets[name])
+        # A split wire disconnects all of its terminals.
+        bad = [f"{instance}/{pin}" for instance, pin in nets[name]
+               if len(wires[name]) != 1 or terminal(instance, pin) != wires[name]]
+        if bad:
+            disconnected[name] = bad
+    if len(set().union(*wires.values())) != sum(map(len, wires.values())):
+        raise ValueError("Skipped signals share a conductor")
+    return {"nets": len(skipped), "terminals": probed,
+            "unresolved_per_instance": dict(unresolved), "disconnected": disconnected}
 
 
 def audit(layout, expected, pins=None):
@@ -157,7 +210,8 @@ def audit(layout, expected, pins=None):
         "passed": not any(shorts.values()),
     }
     if pins is not None:
-        result["sram_access"] = sram_access(layout, graph, stack, *pins)
+        result["skipped_signals"] = skipped_signals(layout, graph, stack, *pins)
+        result["passed"] &= not result["skipped_signals"]["disconnected"]
     return result
 
 
@@ -165,17 +219,23 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("routed_def", type=Path)
     parser.add_argument("gds")
-    parser.add_argument("--pins", type=Path, nargs=2, metavar=("REQUEST", "RESPONSE"),
-                        help="also probe the unresolved SRAM signals in a klt run")
+    parser.add_argument("--pins", type=Path, metavar="RESPONSE",
+                        help="also probe all terminals of the signals skipped in a klt run")
+    parser.add_argument("--remove-via", nargs=3, metavar=("CELL", "X", "Y"),
+                        help="first delete one top-level via in memory (open control)")
     args = parser.parse_args()
-    pins = None
-    if args.pins:
-        pins = []
-        for path in args.pins:
-            with (gzip.open if path.suffix == ".gz" else open)(path, "rt") as stream:
-                pins.append(json.load(stream))
     layout = db.Layout()
     layout.read(args.gds)
-    result = audit(layout, signal_names(args.routed_def), pins)
+    if args.remove_via:
+        via, x, y = args.remove_via
+        match, = [i for i in layout.top_cell().each_inst()
+                  if i.cell.name == via and i.trans.disp == db.Vector(int(x), int(y))]
+        match.delete()
+    components, nets = read_def(args.routed_def)
+    pins = None
+    if args.pins:
+        with (gzip.open if args.pins.suffix == ".gz" else open)(args.pins, "rt") as stream:
+            pins = json.load(stream), components, nets
+    result = audit(layout, set(nets), pins)
     print(json.dumps(result, indent=2))
     sys.exit(0 if result["passed"] else 1)

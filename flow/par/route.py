@@ -4,6 +4,8 @@ Additional Tcl is part of the stage input hash. Keep klt's routing loop,
 checkpoints, exports and measurements intact.
 """
 import gzip
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -13,6 +15,26 @@ import klayout_tools.place_and_route as par
 from klayout_tools.cli import main
 from klayout_tools.place_and_route_script import _stage_script_lines
 
+RECORD = Path(__file__).parent / "records/20270101T143424Z"
+
+
+def guide_repair(checkpoint):
+    """Name the nets with unusable guides after resuming the archived pass 0.
+
+    The failed resume of that database lists them. Another database has
+    other guides, so its own DRT-0218 failures need their own diagnosis.
+    """
+    archived = json.loads((RECORD / "record.json").read_text())["input_sha256"]
+    digest = hashlib.sha256(Path(checkpoint).read_bytes()).hexdigest()
+    if digest != archived["flow/build/pass0/route.odb"]:
+        return []
+    with gzip.open(RECORD / "guide-failure/stdout.log.gz", "rt") as stream:
+        nets = sorted(set(re.findall(r"^\[ERROR DRT-0218\] Guide is not connected to design for net (\S+)$",
+                                     stream.read(), re.M)))
+    if len(nets) != 42 or not all(re.fullmatch(r"[\w.\\\[\]]+", n) for n in nets):
+        raise ValueError("Unexpected local guide diagnostics")
+    return ["repair_local_guides {" + " ".join("{" + n + "}" for n in nets) + "}"]
+
 
 def stage_lines(**kwargs):
     lines = _stage_script_lines(**kwargs)
@@ -21,20 +43,15 @@ def stage_lines(**kwargs):
 
     # Detailed routing can expose more antenna violations. Each repair
     # changes the fanout of the protected net, including on a resumed pass.
-    diagnostic = Path(__file__).parent / "records/20270101T143424Z/guide-failure/stdout.log.gz"
-    with gzip.open(diagnostic, "rt") as stream:
-        nets = sorted(set(re.findall(r"^\[ERROR DRT-0218\] Guide is not connected to design for net (\S+)$",
-                                     stream.read(), re.M)))
-    if len(nets) != 42 or not all(re.fullmatch(r"[\w.\\\[\]]+", n) for n in nets):
-        raise ValueError("Unexpected local guide diagnostics")
-    targets = " ".join("{" + n + "}" for n in nets)
-    for i in reversed(range(len(lines))):
-        if lines[i].startswith("repair_antennas "):
-            lines[i + 1:i + 1] = [
-                "balance_diodes",
-                "global_route -verbose -critical_nets_percentage 5",
-                "repair_local_guides {" + targets + "}",
-            ]
+    repairs = [i for i, line in enumerate(lines) if line.startswith("repair_antennas ")]
+    for i in reversed(repairs):
+        lines[i + 1:i + 1] = [
+            "balance_diodes",
+            "global_route -verbose -critical_nets_percentage 5",
+        ]
+    # The diagnostic describes the guides of the first repair after pass 0.
+    if kwargs["route_from_pass"] == 0:
+        lines[repairs[0] + 3:repairs[0] + 3] = guide_repair(kwargs["checkpoint_in"])
     for helper in ("diode_fanout.tcl", "local_guides.tcl"):
         lines[:0] = Path(__file__).with_name(helper).read_text().splitlines()
     if kwargs["route_from_pass"] is not None:

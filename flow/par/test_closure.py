@@ -2,13 +2,19 @@
 import gzip
 import json
 import re
+import sys
+import tempfile
+import types
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import simulate
 import timing
 from test_baseline import HERE, ROOT, ROUTE, read, sha256, suite_names
 
 RUN = HERE / "records/20270101T143424Z"
+CHECK = HERE / "records/20270101T154353Z"
 RTL = "verification/records/20270101T130043Z-6dc539de/record.json"
 
 
@@ -75,11 +81,13 @@ class Closure(unittest.TestCase):
                          (63186, 0))
         pins = complete["pin_connectivity"]
         self.assertEqual(pins["open_nets"], [])
-        access = read(RUN / "gds-power.json")["sram_access"]
+        access = read(CHECK / "gds-power.json")["skipped_signals"]
         self.assertEqual(access["nets"], len(pins["unresolved_nets"]))
+        self.assertEqual(access["terminals"], 2883)
+        self.assertEqual(access["disconnected"], {})
         self.assertEqual(access["nets"] + pins["checked_net_count"],
                          pins["workload"]["routed_signal_net_count"])
-        self.assertEqual(access["pins_per_instance"],
+        self.assertEqual(access["unresolved_per_instance"],
                          {m["instance"].replace("\\", ""): 360 for m in self.request["macros"]})
         log = report("stages/route.log")
         failures = report("guide-failure/stdout.log")
@@ -115,6 +123,63 @@ class Closure(unittest.TestCase):
         self.assertFalse(broken["passed"])
         self.assertEqual({k: len(v) for k, v in broken["signal_shorts"].items()},
                          {"VDD": 3, "VSS": 2})
+
+    def test_terminal_recheck(self):
+        record = read(CHECK / "record.json")
+        for name, digest in record["artifact_sha256"].items():
+            self.assertEqual(sha256(CHECK / name), digest)
+        for name, digest in record["input_sha256"].items():
+            if name.startswith("flow/par/records/"):
+                self.assertEqual(sha256(ROOT / name), digest)
+        clean = read(CHECK / "gds-power.json")
+        original = read(RUN / "gds-power.json")
+        original.pop("sram_access")
+        self.assertEqual({k: v for k, v in clean.items() if k != "skipped_signals"}, original)
+        # Only the far terminal of this net is open, which klt never checked.
+        broken = read(CHECK / "open.json")
+        self.assertFalse(broken["passed"])
+        self.assertEqual(broken["skipped_signals"].pop("disconnected"),
+                         {"sram_net_24277": ["sram_buf_24277/A"]})
+        clean["skipped_signals"].pop("disconnected")
+        self.assertEqual(dict(broken, passed=True), clean)
+
+    def test_guide_repair_is_bound_to_checkpoint(self):
+        # The scoped repair reproduces the guides used for the final route.
+        dumps = [gzip.decompress((CHECK / f"guides-{name}-script.txt.gz").read_bytes())
+                 for name in ("archived", "checked")]
+        self.assertEqual(*dumps)
+        self.assertEqual(len({line.split()[1] for line in dumps[0].splitlines()}), 42)
+
+        generated = ["read_db pass_0.odb", "repair_antennas sg13g2_antennanp",
+                     "detailed_route", "repair_antennas sg13g2_antennanp", "detailed_route"]
+        scripts = types.SimpleNamespace(_stage_script_lines=lambda **kwargs: list(generated))
+        par = types.SimpleNamespace()
+        stubs = {"klayout_tools": types.SimpleNamespace(place_and_route=par),
+                 "klayout_tools.place_and_route": par,
+                 "klayout_tools.cli": types.SimpleNamespace(main=None),
+                 "klayout_tools.place_and_route_script": scripts}
+        with patch.dict(sys.modules, stubs), tempfile.TemporaryDirectory() as folder:
+            sys.modules.pop("route", None)
+            import route
+            sys.modules.pop("route")
+
+            def repairs(path, start):
+                lines = route.stage_lines(stage="route", route_from_pass=start, checkpoint_in=path)
+                self.assertEqual(lines.count("balance_diodes"), 2)
+                return [(lines[i - 3:i], line) for i, line in enumerate(lines)
+                        if line.startswith("repair_local_guides ")]
+
+            other = Path(folder, "other.odb")
+            other.write_bytes(b"another pass 0")
+            self.assertEqual(repairs(other, 0), [])
+            archived = Path(folder, "archived.odb")
+            archived.write_bytes(gzip.decompress(
+                (RUN / "pass0/npu_top_route_pass_0.odb.gz").read_bytes()))
+            self.assertEqual(repairs(archived, 1), [])
+            (before, command), = repairs(archived, 0)
+            self.assertEqual(before, [generated[1], "balance_diodes",
+                                      "global_route -verbose -critical_nets_percentage 5"])
+            self.assertIn(command, report("stages/pnr_npu_top_route.tcl").splitlines())
 
     def test_power_and_open_control(self):
         intact = read(RUN / "power/endpoints.json")

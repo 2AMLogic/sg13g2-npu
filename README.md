@@ -42,8 +42,8 @@ or inspect the [routed files and reports](flow/par/records/20270101T143424Z/reco
   find zero signal-to-supply shorts and reach all 448 SRAM supply figures.
 - [Extracted timing](flow/par/closure.md#extracted-timing) misses slow
   setup by 2.038569 ns at 100 MHz. All three pairings pass at 50 MHz.
-  [DR-0002](spec/decision-records/DR-0002-routed-clock.md) proposes the
-  fallback subject to independent EE and market review and ratification.
+  [DR-0002](spec/decision-records/DR-0002-routed-clock.md) sets 50 MHz as
+  the fallback signoff clock for this route only.
 - Full IHP layout DRC, LVS, ERC and measured area remain open in #16.
   The [prior partial layout checks](layout/README.md#merged-layout)
   describe the earlier failed route.
@@ -82,7 +82,7 @@ view (sections 3.3 and 4). [Target specification](spec/target-spec.md)
 | Supported operations | Matrix multiply, 2-D convolution (`im2col`), INT32 bias add, per-tensor/channel requantize, ReLU | Depthwise separable convolution |
 | Numerical correctness | Bit-exact against the Python integer golden model across all 14+ RTL and post-synthesis/post-route gate-level suites | Bit-level formal multiplier & requantizer equivalence |
 | Standard-cell library & supply | `sg13g2_stdcell` + SG13G2 1P SRAM macros, 1.2 V ± 10 % (`1.08–1.32 V`), −40 °C to 125 °C | — |
-| Signoff clock (`f_clk`, post-route STA slow corner) | OPEN. Draft target 100 MHz on `sg13g2_stdcell` (fallback 50 MHz matching `sky130-npu`), gated on slow-corner SRAM `.lib` coverage | 150 MHz |
+| Signoff clock (`f_clk`, post-route STA slow corner) | Draft target 100 MHz on `sg13g2_stdcell` (fallback 50 MHz matching `sky130-npu`), gated on slow-corner SRAM `.lib` coverage. 100 MHz not met; 50 MHz fallback set for the #15 route ([DR-0002](spec/decision-records/DR-0002-routed-clock.md)) | 150 MHz |
 | Physical signoff | DRC clean (0 antenna, 0 spacing), gate-level LVS match including SRAM macro pins & power connectivity, `klt erc` clean | — |
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a

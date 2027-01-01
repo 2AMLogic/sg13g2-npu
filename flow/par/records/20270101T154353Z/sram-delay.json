@@ -1,0 +1,24 @@
+{
+  "required_clock_to_output_ns": 5.436289,
+  "RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib": {
+    "cell_rise": 7.474925,
+    "cell_fall": 7.36108,
+    "table_min": 7.2983,
+    "table_max": 7.7139,
+    "estimated_slack_ns": -2.038636
+  },
+  "RM_IHPSG13_1P_512x64_c2_bm_bist_slow_1p08V_125C.lib": {
+    "cell_rise": 6.475669,
+    "cell_fall": 6.361824,
+    "table_min": 6.3067,
+    "table_max": 6.7252,
+    "estimated_slack_ns": -1.03938
+  },
+  "RM_IHPSG13_1P_512x32_c2_bm_bist_slow_1p08V_125C.lib": {
+    "cell_rise": 6.440765,
+    "cell_fall": 6.326785,
+    "table_min": 6.272,
+    "table_max": 6.6876,
+    "estimated_slack_ns": -1.004476
+  }
+}
