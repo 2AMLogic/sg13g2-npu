@@ -22,10 +22,68 @@ fresh report paths. The exit code alone is insufficient for signoff.
 `drc.py` runs the four KLayout decks selected by the PDK's
 `run_drc.py --antenna` at the pinned revision. They cover the main tables
 (including FEOL, BEOL, angle, off-grid, pin, forbidden and recommended
-rules), antenna, density and maximal checks. The native engine emits one
-JSON report per deck and keeps the KLayout marker databases in
+rules), antenna, density and maximal checks. The native engine keeps
+the JSON reports, deck logs and KLayout marker databases under
 `flow/build/drc/`. Check the reported rule categories and coverage.
 `coverage_unknown` leaves a gap even with zero markers.
+
+### Checking native coverage
+
+The [category manifests](categories/) come from running the pinned decks
+on **independent empty layouts** with the same switches. The runner
+requires exact category names. Missing names and additional names,
+including substitutions that preserve the count, fail the check.
+
+| Deck relative to `libs.tech/klayout/tech/drc` | Scope | Categories |
+|---|---|---:|
+| `ihp-sg13g2.drc` | Main tables, FEOL, BEOL, angle, grid, pin, forbidden, recommended and connectivity | 590 |
+| `rule_decks/antenna.drc` | Poly and contact, cumulative metal and via ratios with and without diode protection, diode geometry | 31 |
+| `rule_decks/sg13g2_maximal.drc` | Additional device, well, latch-up, material, filler, pad, slit, seal and via checks | 272 |
+| `rule_decks/density.drc` | Global limits, local windows and metal slits | 37 across two runs |
+
+In the first three decks the expected output calls run even when they
+produce no markers. The main deck additionally tests MIM area and the
+edge seal, emitting `MIM.gR` only over the limit and `Seal.l` only with
+an interacting seal boundary. This block has no MIM or edge seal.
+Review the switches and geometry-dependent branches again if either
+the PDK or the design changes. To reproduce the inventories without
+reading the layout under test, run from the repository root after the
+toolchain check.
+
+```sh
+pdk=$PWD/flow/build/pdk
+base=$pdk/ihp-sg13g2/libs.tech/klayout/tech/drc
+mkdir flow/build/inventory
+for name in main antenna maximal; do
+    case "$name" in
+        main) deck=ihp-sg13g2.drc ;;
+        antenna) deck=rule_decks/antenna.drc ;;
+        maximal) deck=rule_decks/sg13g2_maximal.drc ;;
+    esac
+    klt drc --engine klayout --list-rule-categories --format json \
+        --pdk ihp-sg13g2 --pdk-root "$pdk" --deck-file "$base/$deck" \
+        --deck-var "log=$PWD/flow/build/inventory/$name.log" \
+        --deck-var threads=4 --deck-var run_mode=deep --deck-var density=true \
+        > "flow/build/inventory/$name.json" || exit 1
+    jq -er 'select(.basis=="empty_layout_run") | .rule_categories[]' \
+        "flow/build/inventory/$name.json" | cmp "layout/categories/$name.txt" - || exit 1
+done
+```
+
+Density emits 30 categories **only on violations**. An empty input
+cannot establish their execution. The [runner](drc.py) creates two
+2 mm square negative controls with no GatPoly and full LBE. For Activ
+and all seven metals, one control fills an 820 µm square in a corner,
+exercising the lower global limits and both extremes of the 800 µm
+windows. The other fills the die to exercise the upper global limits.
+The same deck must flag all requested categories on each control before
+checking the real layout. Both runs also require the seven unconditional
+`Slt.i` categories. Require clean reports under **both** `low/` and `high/`
+for the same input hash, with 29 and 23 checked categories respectively
+(37 distinct). A failed first run stops the density check. Inspect the
+retained database for unexpected categories even if the assertion fails.
+
+### Curated diagnostic
 
 The fifth run uses klt's curated `sg13g2` subset. It cannot certify the
 full IHP rule set. The JSON summary counts every hit and shows up to 100 examples.
@@ -33,7 +91,45 @@ The per-rule checkpoint in `curated.ndjson` retains all markers. To rerun one de
 `density`, `maximal` or `curated` with a fresh `--out` directory.
 Never subtract a standalone SRAM result from the routed count.
 
+### Four-bank fill experiment
+
+Use a separate output directory. The scripts require the exact uncompressed
+#15 GDS and OpenDB database and refuse to overwrite the originals.
+With the [route tools](../flow/par/README.md) on `PATH`, including OpenROAD
+with its Python standard library, run these commands from the repository root.
+
+```sh
+run=flow/par/records/20270101T143424Z
+mkdir -p flow/build/par
+for file in npu_top.gds npu_top.def npu_top.v npu_top.spef npu_top_route.odb; do
+    gzip -dc "$run/$file.gz" > "flow/build/par/$file" || exit 1
+done
+python layout/fill.py flow/build/filled
+openroad -python layout/fill_odb.py flow/build/filled
+python layout/drc.py flow/build/filled/npu_top.gds --deck density --out flow/build/filled/drc
+```
+
+The PDK fill macros use `EdgeSeal.holes`. This block has no EdgeSeal.
+[fill.py](fill.py) uses the block outline, keeps Activ fill outside
+all cells and excludes the complete SRAM boxes from Metal1–3 fill.
+On Metal4 and above it excludes the conductors themselves, including
+the macro pin shapes. The Metal1 pitch follows the 3.78 µm standard-cell
+rows. Metal2 and Metal3 use rectangles clipped around the dense wiring.
+The higher levels use regular arrays. All fill uses datatype 22.
+
+The readback check removes only the added fill from an in-memory copy
+and compares the resulting hierarchy, geometry and properties with the
+original at zero tolerance. [fill_odb.py](fill_odb.py) transfers all seven
+metal layers to OpenDB as `FILLS`. Activ has no routing technology layer
+in the LEF and remains in the GDS. Run [check_route.tcl](check_route.tcl)
+with the filled database at `flow/build/par/npu_top_route.odb` in a fresh
+build to recheck routing and antenna and export matching Verilog and DEF.
+Revalidate every gate on that implementation. The §5.2 decision for the
+original route does not transfer.
+
 ### Merged layout
+
+This section describes the first route, before #15.
 
 The [merged verification record](../flow/par/records/20270101T085543Z/record.json)
 uses the same GDS hash as the routed record. The klt floorplan supply
