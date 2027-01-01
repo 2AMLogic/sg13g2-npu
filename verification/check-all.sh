@@ -47,6 +47,8 @@ step() {
 }
 
 step "upstream pin" "${PY}" verification/check_upstream.py
+step "four-SRAM archive and extracted timing" "${PY}" -m unittest discover -s flow/par
+step "layout preflight unit tests" "${PY}" -m unittest discover -s layout
 step "PDK views" "${PY}" flow/pdk/fetch.py
 for t in test_runner_count.py test_runner_skips.py test_runner_env.py test_source_list.py \
   test_golden.py; do
@@ -65,8 +67,11 @@ MACRO=(--define NPU_SRAM_MACRO --define FUNCTIONAL)
 # test_shared_bank_boundary is ARRAY_N = 4 only.
 for n in 8 4; do
   case "${n}" in
-    8) SUITE=(--require-tests 27 --allow-skip test_shared_bank_boundary) ;;
-    4) SUITE=(--require-tests 31) ;;
+    8) SUITE=(--require-tests 27 --exact-skips)
+       for boundary in shared={A,B}/side={below,above}; do
+         SUITE+=(--allow-skip "test_shared_bank_boundary/${boundary}")
+       done ;;
+    4) SUITE=(--require-tests 31 --exact-skips) ;;
   esac
   step "bitexact N=${n}, behavioural banks" "${RUN[@]}" --param "ARRAY_N=${n}" \
     "${SUITE[@]}"

@@ -57,10 +57,11 @@ windows comprise 12 `M2Fil.h`, seven `M3Fil.h`, 16 `M4Fil.h` and 16
 `M5Fil.h`. These windows include geometry outside the SRAMs.
 
 The density run produced the KLayout database before the klt JSON
-summary was interrupted. The IHP main, antenna and maximal checks
-were stopped before completion. The post-route pin audit, ERC and LVS
-extraction also ran out of time. The gate-level comparison was never
-reached. No findings were waived.
+summary was interrupted. The IHP main, antenna and maximal decks are
+incomplete. The [post-route pin audit](../flow/par/records/20270101T085543Z/npu_top_post_route_progress.json.gz),
+[ERC](../flow/par/records/20270101T085543Z/erc-run.log.gz) and
+[layout extraction](../flow/par/records/20270101T085543Z/lvs-run.log.gz)
+are incomplete too. LVS comparison never ran. No findings were waived.
 
 ### Isolated SRAM control
 

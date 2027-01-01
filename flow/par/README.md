@@ -1,25 +1,67 @@
 # Four-bank NPU place and route
 
-The request places four `RM_IHPSG13_2P_1024x32_c2_bm_bist` instances in a
-1,800 × 1,700 µm die. The lower banks are mirrored about X. Each bank has
-a 12 µm keepout. `floorplan.py` clips the CoreSite rows before PDN generation
+The [distributed-tie request](records/20270101T074806Z/distributed.json)
+places four `RM_IHPSG13_2P_1024x32_c2_bm_bist` instances on a
+1,800 × 1,700 µm die. These are the lower-left coordinates in µm.
+
+| Bank | X | Y | Orientation | Keepout (µm) |
+|---|---:|---:|---|---:|
+| 0 | 75.84 | 39.69 | MX | 12 |
+| 1 | 1034.88 | 39.69 | MX | 12 |
+| 2 | 75.84 | 1271.97 | R0 | 12 |
+| 3 | 1034.88 | 1271.97 | R0 | 12 |
+
+`floorplan.py` clips the CoreSite rows before PDN generation
 so that no Metal1 row rails cross an SRAM. Via stacks connect Metal1 to
 Metal4. Metal5 straps cross the SRAM's vertical Metal4 supply pins and
 connect to both TopMetal layers. The block terminals are on TopMetal2.
-This library has built-in taps and no tapcell or endcap masters.
+The pinned standard-cell LEF has no tapcell or endcap master. Both
+[well and substrate tie checks](../../layout/README.md#supply-erc) remain required.
+
+## Check the archive offline
+
+From a clean checkout, run the following with Python 3.12. These checks
+use only the standard library and need no PDK, build tree or EDA tools.
+
+```sh
+python3 -m unittest discover -s flow/par -v
+```
+
+The [index](baseline.json) pins the original records from
+`bca628f75274ede32237883a1a5c4ea50631ce6b`, files without an artifact
+manifest, and the decompressed contents of every gzip file. Each
+`artifact_sha256` covers the bytes as stored. The tests read every listed
+file, link the [synthesis](records/20270101T074806Z/synthesis.json) and
+request to the route, and check the [layout record](records/20270101T085543Z/record.json)
+against the route record and all four decompressed exports. The tests
+also reparse the three STA logs and check the four simulation receipts
+against the pinned test suite and the exported Verilog.
+
+An `OK` result means the evidence agrees, including the failures below.
+The original `input_sha256` entries describe the run at that revision.
+Scratch files such as OpenDB databases need a rebuild. Log paths refer to
+the original workspace. Leave these records intact and give subsequent
+attempts new record directories.
 
 ## Detailed-route result
 
 The [routed record](records/20270101T083330Z/record.json) includes the
 [DEF](records/20270101T083330Z/npu_top.def.gz),
-[merged GDS](records/20270101T083330Z/npu_top.gds.gz), Verilog, extracted
-SPEF and reports. It is a **failed implementation target**. Do not use
+[merged GDS](records/20270101T083330Z/npu_top.gds.gz),
+[Verilog](records/20270101T083330Z/npu_top.v.gz),
+[extracted SPEF](records/20270101T083330Z/npu_top.spef.gz) and reports.
+The [merged hierarchy](records/20270101T083330Z/routed-hierarchy.json)
+contains all four SRAM instances and 174 descendant cell names.
+It is a **failed implementation target**. Do not use
 this layout for fabrication or report it as the measured area.
 
 OpenROAD routed all 78,890 multi-terminal signal nets. Its detailed
 [report](records/20270101T083330Z/npu_top_route_drc.rpt.gz) has 762 markers.
-The iteration log agrees. OpenROAD's final metric and klt's route-stage
-count report 761. Both counts fail the zero-violation gate. The log also
+The [iteration log](records/20270101T083330Z/route.log.gz) agrees.
+OpenROAD's [final metric](records/20270101T083330Z/npu_top_route_metrics.json.gz)
+and [klt route stage](records/20270101T083330Z/npu_top_route.commit.json.gz)
+report 761. The one-marker discrepancy is unresolved. Both counts fail
+the zero-violation gate. The log also
 records skipped LEF58 enclosure rules without a CUTCLASS.
 
 | Router finding | Metal2 | Metal3 | Metal5 | Via2 |
@@ -33,15 +75,20 @@ The [SRAM marker index](records/20270101T083330Z/route-macro-markers.json)
 identifies six markers overlapping bank 0, four overlapping bank 1 and three
 touching the boundary of bank 3. It distinguishes location from attribution.
 The [antenna report](records/20270101T083330Z/npu_top_route_antenna.rpt.gz)
-lists 182 violating nets and 198 violating pins.
+has 238 `(VIOLATED)` entries across 182 nets and 198 pins. A pin can
+violate more than one ratio.
 
 Both named grids passed OpenROAD's connectivity check. The DEF declares
 VDD on `VDD`, `VDD!` and `VDDARRAY!`, and VSS on `VSS` and `VSS!`.
 The [routed pin audit](records/20270101T083330Z/power/endpoints.json)
-reaches all 448 figures. The [open control](records/20270101T083330Z/power/open.json)
-isolates only bank 0's array supply and produces PSM-0039 and PSM-0069.
-These checks cover the intended special wiring. The signal router still
-reports five short markers involving VDD and four involving VSS.
+reaches all 448 Metal4 figures across 12 terminals. Removing 288 Via4 drops
+in the [open control](records/20270101T083330Z/power/open.json) isolates
+32 figures on bank 0's `VDDARRAY!`. [OpenROAD](records/20270101T083330Z/power/open-VDD.log)
+names the same pin in PSM-0039 and fails VDD with PSM-0069. VSS stays connected.
+The [intact](records/20270101T085543Z/intact-bindings.log) and
+[broken](records/20270101T085543Z/open-bindings.log) logical binding checks
+both count zero opens and zero crossings. The router still reports 387
+`Short` markers, including five involving VDD and four involving VSS.
 
 ### Signal shorts at the power grid
 
@@ -68,6 +115,12 @@ Full extraction and LVS are still required.
 
 ### Extracted timing at 100 MHz
 
+The [router metrics](records/20270101T083330Z/npu_top_route_metrics.json.gz)
+give setup slack −5.39362 ns, setup TNS −776.898 ns and hold slack
++0.129435 ns. The [klt corner sweep](records/20270101T083330Z/npu_top_route.commit.json.gz)
+reports worst setup −5.40534 ns and worst hold +0.07319 ns. The table
+below comes from the separate OpenRCX SPEF and propagated-clock STA run.
+
 The [timing summary](records/20270101T083330Z/timing/summary.json) and
 three logs use the constraints and clock coverage checks in [sta.tcl](sta.tcl).
 All 4,471 active clock pins received both edges at every pairing. The only
@@ -76,9 +129,9 @@ with no receivers in the DEF. No driver had partial annotation.
 
 | Pairing | Setup slack (ns) | Setup TNS (ns) | Hold slack (ns) | Slew violations | Capacitance violations |
 |---|---:|---:|---:|---:|---:|
-| Slow | −4.382179 | −290.716492 | +0.101434 | 12 | 21 |
-| Typical | +0.862832 | 0 | +0.132865 | 1 | 23 |
-| Fast | +3.816132 | 0 | +0.071059 | 0 | 24 |
+| [Slow](records/20270101T083330Z/timing/slow.log.gz) | −4.382179 | −290.716492 | +0.101434 | 12 | 21 |
+| [Typical](records/20270101T083330Z/timing/typ.log.gz) | +0.862832 | 0 | +0.132865 | 1 | 23 |
+| [Fast](records/20270101T083330Z/timing/fast.log.gz) | +3.816132 | 0 | +0.071059 | 0 | 24 |
 
 The limiting setup path is from `_124140_` to `_121995_/D` at slow.
 The [slow log](records/20270101T083330Z/timing/slow.log.gz) lists all
@@ -91,33 +144,76 @@ with `python -m unittest discover -s flow/par -p 'test_timing.py'`.
 
 ## Reproduce the distributed-tie route
 
-Use an empty `flow/build`, Yosys 0.67, Icarus 13.0, KLayout and OpenROAD
-`26Q3-1510-g6cb3f2b704` with Python support. Run from the repository root.
-The full PDK is required for the GDS, CDL, OpenRCX, KLayout and cell models.
+Start at the repository root with an empty `flow/build`. The
+[route record](records/20270101T083330Z/record.json) lists the tool builds,
+input hashes and Linux amd64 OpenROAD image digest. Put these executables
+on `PATH` before starting. Use Python 3.12.3, Git, jq and uv for setup.
+
+| Tool | Recorded version |
+|---|---|
+| Yosys | 0.67+post, `b8e7da6f40ae8f552c116bf6c359b07c6533e159` |
+| OpenROAD with Python support | `26Q3-1510-g6cb3f2b704` |
+| KLayout native | 0.30.12 |
+| Icarus Verilog | 13.0 |
+
+The [toolchain pin](../../layout/toolchain.json) selects klt
+`d79d5c84985be308aac0a1566ada70478f8441ae`. The full IHP v0.3.0 checkout
+at `5cccb161f7492697cfa52eb14dc03beb00bdca9e` supplies GDS, CDL, OpenRCX,
+KLayout and cell models. The preflight checks both revisions and requires
+`place-and-route`, `drc`, `extract`, `lvs` and `erc`. Run it before
+synthesis. The smaller download from `fetch.py` alone lacks layout views.
 
 ```sh
+set -e
+unset NPU_SG13G2_PDK
+for tool in git jq uv gzip sha256sum yosys openroad klayout iverilog vvp; do
+    command -v "$tool" || { echo "Missing $tool" >&2; exit 1; }
+done
 uv venv --python 3.12 .venv
 . .venv/bin/activate
-uv pip install -r verification/requirements.txt "$(jq -r .klt_install layout/toolchain.json)"
+uv pip install -r verification/requirements.txt klayout==0.30.14 \
+    "$(jq -r .klt_install layout/toolchain.json)"
 git clone --branch v0.3.0 --depth 1 https://github.com/IHP-GmbH/IHP-Open-PDK flow/build/pdk
 python layout/toolchain_pin.py
 python flow/pdk/fetch.py
-python flow/par/replay.py
-python flow/synth/run.py --distribute-ties
+python verification/check_upstream.py
+python -m unittest discover -s flow/par
+```
+
+Build the pinned `npu_top` with `ARRAY_N=8` and `NPU_SRAM_MACRO`.
+Set `TERM=xterm` for synthesis. With this Yosys build and `TERM=dumb`
+or unset, ABC can finish writing its output while Yosys waits indefinitely.
+Copy the request into `flow/build` so its relative paths resolve correctly.
+Use the eight threads and seed 1 recorded in the request.
+
+```sh
+TERM=xterm python flow/synth/run.py --distribute-ties
 python flow/par/floorplan.py
 cp flow/par/records/20270101T074806Z/distributed.json flow/build/distributed.json
+jq -r '.input_sha256 | to_entries[] |
+    select(.key == "flow/build/synth/npu_top.v" or .key == "flow/build/floorplan/rows.def") |
+    "\(.value)  \(.key)"' flow/par/records/20270101T074806Z/record.json | sha256sum --check
 klt place-and-route flow/build/distributed.json --pdk ihp-sg13g2 \
     --pdk-root flow/build/pdk --format json > flow/build/par-response.json
 ```
 
+The hash check compares the synthesized netlist and clipped rows with the
+[recorded inputs](records/20270101T074806Z/record.json) before routing.
+klt writes the routed DEF, Verilog, OpenDB database and merged GDS to
+`flow/build/par/`. The archived run [wrote the GDS](records/20270101T085543Z/npu_top_post_route_progress.json.gz)
+before the post-route pin audit was interrupted. There is no successful
+final P&R response. Collect the reports even if the command fails.
+Run the checks below separately to extract SPEF and assess the result.
+
+## Implementation attempts
+
 The [first checkpoint](records/20270101T0249Z/record.json) reproduced
 [klayout-tools#12389](https://github.com/2AMLogic/klayout-tools/issues/12389).
-The saved DEF includes unplaced logic. The replay checks its hash and
+The saved DEF includes unplaced logic. After setup, the optional command
+`python flow/par/replay.py` checks its hash and
 merges it in a separate output directory. At `d79d5c84`, KLayout reads
 back [four placed SRAMs](records/20270101T062559Z/record.json) with all
 174 descendant cell names, including the eight defined empty leaves. The replay only tests stream-out.
-
-## Implementation attempts
 
 The [first route](records/20270101T072202Z/record.json) used the original
 synthesis mapping with one tie-high and one tie-low driver. Global routing
@@ -148,21 +244,61 @@ Removing the 288 Via4 drops to bank 0's `VDDARRAY!` isolated all 32 figures
 on that terminal. Both the pin audit and OpenROAD flagged the fault.
 
 The second clock-tree [netlist replay](records/20270101T074806Z/simulation/summary.json)
-passed 23 cases with the eight skips described below. To repeat that run,
-decompress `npu_top.cts.v.gz` into `flow/build/distributed-cts/npu_top.v`
-and invoke `simulate.py` on it. The routed Verilog was identical
-byte for byte. Its SHA-256 is
+passed 23 cases with zero failures and the eight skips described below.
+The clock-tree and routed Verilog have the same decompressed SHA-256,
 `a8c3e978aa346e2c10ae939284bebce4e65d7f74623b7a8085eeda7d6b2d2a7d`.
 The power and timing runs used the final routed database.
 
+To run the functional comparison directly on the archived routed export
+after setup, use a fresh scratch directory and the pinned cocotb 2.0.1.
+
+```sh
+mkdir flow/build/archived
+gzip -dc flow/par/records/20270101T083330Z/npu_top.v.gz > flow/build/archived/npu_top.v
+python flow/par/simulate.py flow/build/archived/npu_top.v
+cat flow/build/sim-archived/summary.json
+```
+
+## Recheck power and timing from the routed DEF
+
+For an independent check without rerouting, stop after the tool and PDK
+setup above. In a separate clean build, recreate the database from the
+archived DEF. OpenROAD's embedded Python needs its matching standard
+library for `power.sh` (Python 3.10 in the recorded image).
+
+```sh
+mkdir flow/build/par
+gzip -dc flow/par/records/20270101T083330Z/npu_top.def.gz > flow/build/par/npu_top.def
+cat > flow/build/from_def.tcl <<'TCL'
+set ref flow/build/pdk/ihp-sg13g2/libs.ref
+read_lef $ref/sg13g2_stdcell/lef/sg13g2_tech.lef
+read_lef $ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef
+read_lef $ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef
+read_def flow/build/par/npu_top.def
+write_db flow/build/par/npu_top_route.odb
+TCL
+openroad -no_init -exit flow/build/from_def.tcl
+```
+
+Run the power, binding and timing commands below. Both power JSON files
+matched the archived reports byte for byte. STA with the archived SPEF
+reproduced every field of the timing summary. Re-extracting with
+`timing.py` from the DEF rebuild changed SPEF name indices and two
+reported values. Slow setup TNS was −290.716431 ns and typical setup
+slack was +0.862831 ns. The worst setup slack, electrical counts and
+failing verdict were unchanged. Use the original logs for comparisons.
+
 ## Check the implementation
 
-Run the following independently after detailed routing. Keep the reports
+Run the following independently after detailed routing. Use a shell
+without `set -e` here because timing is expected to fail. Keep the reports
 even when a check fails. Only the full set in sections 5 and 6 of the
 [target specification](../../spec/target-spec.md) can establish closure.
 
 ```sh
 flow/par/power.sh
+openroad -no_init -exit flow/par/records/20270101T085543Z/intact-bindings.tcl
+openroad -no_init -exit flow/par/records/20270101T085543Z/open-bindings.tcl
 python flow/par/timing.py
 python flow/par/simulate.py flow/build/par/npu_top.v
 ```
@@ -191,8 +327,9 @@ python flow/par/simulate.py flow/build/par/npu_top.v
   Four Icarus processes run disjoint case lists. Each process records the
   unselected cases as skipped in its own XML. The combined summary checks
   the executed names for omissions and duplicates and reports only cases
-  skipped by every process. It requires 23 runs and the eight skips in
-  section 2.4. Four are 4×4 bank-boundary cases. The four RTL
+  skipped by every process. It requires 23 unique passes and the eight
+  exact skips in [section 2.4](../../spec/target-spec.md#24-golden-model-and-checks-r4).
+  Four are 4×4 bank-boundary cases. The four RTL
   hierarchy checks for same-cycle STATUS precedence and drain/requantizer
   latency do not run on a netlist. This does not verify timing.
 - **Physical verification.** Follow [the layout checks](../../layout/README.md)

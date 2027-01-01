@@ -15,3 +15,13 @@ class ExactSkips(unittest.TestCase):
         self.assertEqual(suite_problems(path, 1, ["bank/b", "bank/a"], exact=True), [])
         for wrong in (["bank"], ["bank/a", "bank/a"], ["bank/a", "bank/b", "missing"]):
             self.assertTrue(suite_problems(path, 1, wrong, exact=True))
+
+    def test_duplicate_executed_case_cannot_replace_a_missing_one(self):
+        path = write_xml(case("pass") + case("pass"))
+        self.addCleanup(Path(path).unlink, True)
+        self.assertTrue(suite_problems(path, 2, [], exact=True))
+
+    def test_case_cannot_both_pass_and_skip(self):
+        path = write_xml(case("bank/a") + case("bank/a", "skipped"))
+        self.addCleanup(Path(path).unlink, True)
+        self.assertTrue(suite_problems(path, 1, ["bank/a"], exact=True))

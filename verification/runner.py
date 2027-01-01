@@ -171,36 +171,42 @@ def icarus_version():
     return m.group(0) if m else out.splitlines()[0] if out else "unknown"
 
 
-def count_results(xml_path):
-    """Executed cases and failures among them.
+def read_results(xml_path):
+    """Executed and skipped case names and the number of failures.
 
     A ``--testcase`` filter leaves the unselected tests in the XML as
     ``<testcase>`` elements with a ``<skipped>`` child; they never ran, so
     they are not counted (see verification/records/README.md).
     """
-    tests = failures = 0
+    executed, skipped = [], []
+    failures = 0
     for case in ET.parse(xml_path).getroot().iter("testcase"):
+        name = case.get("name", "")
         if case.find("skipped") is not None:
+            skipped.append(name)
             continue
-        tests += 1
+        executed.append(name)
         if case.find("failure") is not None or case.find("error") is not None:
             failures += 1
-    return tests, failures
+    return executed, skipped, failures
 
 
-def skipped_cases(xml_path):
-    return [c.get("name", "") for c in ET.parse(xml_path).iter("testcase")
-            if c.find("skipped") is not None]
+def count_results(xml_path):
+    """Count executed cases and failures among them."""
+    executed, _, failures = read_results(xml_path)
+    return len(executed), failures
 
 
 def suite_problems(xml_path, required, allowed_skips, exact=False):
     """Why the run in ``xml_path`` is not the required suite; empty if it is."""
     problems = []
-    tests, _ = count_results(xml_path)
-    if tests != required:
-        problems.append(f"{tests} cases executed, {required} required")
-    skipped = skipped_cases(xml_path)
+    executed, skipped, _ = read_results(xml_path)
+    if len(executed) != required:
+        problems.append(f"{len(executed)} cases executed, {required} required")
     if exact:
+        names = executed + skipped
+        if "" in names or len(names) != len(set(names)):
+            problems.append("missing or duplicate case name")
         if sorted(skipped) != sorted(allowed_skips):
             problems.append(f"expected skips {allowed_skips}, got {skipped}")
     else:
@@ -322,7 +328,8 @@ def main(argv=None):
                 test_filter=args.testcase or None,
                 extra_env=sim_settings,
             )
-    tests, failures = count_results(xunit_file)
+    executed, skipped, failures = read_results(xunit_file)
+    tests = len(executed)
     passed = tests > 0 and failures == 0
     suite = {}
     if args.require_tests is not None:
@@ -336,9 +343,6 @@ def main(argv=None):
             "allowed_skips": args.allow_skip,
             "suite_problems": problems,
         }
-    skipped = skipped_cases(xunit_file)
-    executed = [c.get("name", "") for c in ET.parse(xunit_file).iter("testcase")
-                if c.find("skipped") is None]
     results = json.loads(results_file.read_text()) if results_file.exists() else {}
     results_file.unlink(missing_ok=True)
     xunit_file.unlink()

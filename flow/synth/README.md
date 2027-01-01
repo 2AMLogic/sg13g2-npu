@@ -2,12 +2,17 @@
 
 ```
 python3 flow/pdk/fetch.py     # pinned PDK views (flow/pdk/pins.json), sha256-checked
-python3 flow/synth/run.py     # Yosys + OpenSTA (in openroad); adds records/<run>/
+TERM=xterm python3 flow/synth/run.py  # Yosys + OpenSTA (in openroad); adds records/<run>/
 ```
 
 `npu_top` at `ARRAY_N = 8` is mapped onto `sg13g2_stdcell` (typ Liberty), with
 the four SRAM macros as blackboxes. `records/` is append-only; scratch output,
 including the netlist, goes to `flow/build/synth/` (not committed).
+
+The default mapping uses one tie-high and one tie-low cell.
+For the [four-SRAM route](../par/README.md#reproduce-the-distributed-tie-route),
+use `TERM=xterm python3 flow/synth/run.py --distribute-ties`. This omits `-singleton`
+from `hilomap` to give each constant load its own tie driver.
 
 Read the timing numbers for what they are. The netlist is unplaced and
 unbuffered, the clock is ideal and there are no wires, so high-fanout nets

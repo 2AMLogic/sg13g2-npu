@@ -34,15 +34,25 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-The [pinned RTL](upstream.lock.json) passes integer-golden cocotb simulation
-with behavioural banks and the PDK SRAM models. The [four-SRAM implementation](flow/par/README.md#detailed-route-result)
-reached detailed route. The synthesized and routed netlists each passed
-23 applicable gate-level cases. Routing shorts, spacing, antenna and
-electrical violations remain. Slow-corner setup slack is −4.382 ns
-at 100 MHz with extracted parasitics.
-The clock and physical signoff targets remain deferred under
-[sections 5 and 6 of the target specification](spec/target-spec.md).
-The area field requires a DRC-clean, LVS-matched layout.
+**The four-SRAM route failed timing and physical checks.** [Check the archive
+offline](flow/par/README.md#check-the-archive-offline) or inspect the
+[routed files and reports](flow/par/records/20270101T083330Z/record.json).
+
+- The [router](flow/par/README.md#detailed-route-result) recorded 762 DRC
+  markers in its report and 761 in its final metric. Nine supply-short
+  markers cover five signal crossings. Antenna violations remain.
+- [Extracted timing](flow/par/README.md#extracted-timing-at-100-mhz) misses
+  setup by 4.382179 ns at 100 MHz. Slew and capacitance checks also fail.
+- [Layout verification](layout/README.md#merged-layout) is incomplete.
+  Partial DRC found SRAM enclosure and density violations. LVS comparison
+  never ran.
+- The [pinned RTL](upstream.lock.json) passes with behavioural banks and
+  PDK SRAM models. The [functional replay](verification/README.md#gate-level-replay)
+  covers 23 byte-exact cases with eight specified skips at each netlist level.
+
+This baseline grants no waiver, frequency fallback, signoff or release.
+Measured area requires a DRC-clean, LVS-matched layout under the
+[target specification](spec/target-spec.md).
 
 ## Built agent-native
 

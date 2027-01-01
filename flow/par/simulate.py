@@ -41,10 +41,46 @@ def functional_cells(source):
     # Icarus leaves the delayed outputs of $setuphold/$recrem undriven.
     # Keep the PDK's UDP and combinational logic, with zero delay on the
     # corresponding inputs. Do not modify the PDK tree or the DUT.
-    text = re.sub(r"\bspecify\b.*?\bendspecify\b", "", source, flags=re.S)
+    text = re.sub(r"\bspecify\b.*?\bendspecify\b", "", source, flags=re.DOTALL)
     return re.sub(r"\bwire (delayed_\w+(?:, delayed_\w+)*);",
                   lambda m: "\n".join(f"wire {pin} = {pin.removeprefix('delayed_')};"
                                       for pin in m[1].split(", ")), text)
+
+
+def suite_names():
+    cases = [case for group in GROUPS for case in group]
+    suite = sorted(cases + SKIPS)
+    if len(cases) != 23 or len(suite) != 31 or len(set(suite)) != 31:
+        raise ValueError("expected 23 distinct netlist cases and eight distinct skips")
+    return suite
+
+
+def summarize(runs):
+    """Verify both fresh and archived receipts, including filtered-out cases."""
+    suite = suite_names()
+    if len(runs) != len(GROUPS) or len({r["id"] for r in runs}) != len(runs):
+        raise ValueError("missing or duplicate simulation run")
+    sources = runs[0]["source_sha256"]
+    for run, group in zip(runs, GROUPS):
+        if (not run["passed"] or run["failures"] or run["suite_problems"]
+                or run["tests"] != len(group) or sorted(run["executed"]) != sorted(group)):
+            raise ValueError(f'{run["id"]}: failed, missing or duplicate cases')
+        if not run["exact_skips"] or sorted(run["skipped"] + group) != suite:
+            raise ValueError(f'{run["id"]}: unexpected or missing skips')
+        if run["source_sha256"] != sources:
+            raise ValueError(f'{run["id"]}: simulation sources changed during replay')
+        for name, result in run["results"].items():
+            if isinstance(result, dict) and result["mismatches"] != 0:
+                raise ValueError(f'{run["id"]}: byte mismatch in {name}')
+    executed = sorted(case for run in runs for case in run["executed"])
+    return {
+        "executed": executed,
+        "skipped": sorted(set(suite) - set(executed)),
+        "tests": len(executed),
+        "failures": sum(r["failures"] for r in runs),
+        "runs": [r["id"] for r in runs],
+        "source_sha256": sources,
+    }
 
 
 def main(netlist):
@@ -59,16 +95,14 @@ def main(netlist):
                memory / "RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v"]
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("NPU_", "HDL_", "TEST", "COCOTB_"))}
-    required = {case for group in GROUPS for case in group}
-    if len(required) != 23 or len(required.union(SKIPS)) != 31:
-        raise ValueError("expected 23 netlist cases and eight skips")
+    suite = set(suite_names())
 
     def simulate(index):
         group = GROUPS[index]
         run = work / str(index)
         run.mkdir()
         selector = r"^test_bitexact\.(?:" + "|".join(map(re.escape, group)) + ")$"
-        omitted = sorted(required.union(SKIPS).difference(group))
+        omitted = sorted(suite.difference(group))
         with (run / "sim.log").open("x") as fp:
             subprocess.run([
                 sys.executable, "verification/runner.py", "--netlist", "--baked-param", "ARRAY_N=8",
@@ -80,22 +114,12 @@ def main(netlist):
             ], cwd=ROOT, env=env, stdout=fp, stderr=subprocess.STDOUT, check=True)
         record, = (run / "records").glob("*/record.json")
         data = json.loads(record.read_text())
-        if sorted(data["executed"]) != sorted(group) or not data["passed"]:
-            raise ValueError(f"wrong executed cases in {record}")
         print(record, data["tests"], flush=True)
         return data
 
     with ThreadPoolExecutor(max_workers=len(GROUPS)) as pool:
         runs = list(pool.map(simulate, range(len(GROUPS))))
-    executed = sorted(case for run in runs for case in run["executed"])
-    skipped = sorted(set.intersection(*(set(run["skipped"]) for run in runs)))
-    if executed != sorted(required) or skipped != sorted(SKIPS):
-        raise ValueError("missing or duplicate cases")
-    if any(run["source_sha256"] != runs[0]["source_sha256"] for run in runs):
-        raise ValueError("simulation sources changed during replay")
-    summary = dict(executed=executed, skipped=skipped, tests=len(executed),
-                   failures=sum(r["failures"] for r in runs), runs=[r["id"] for r in runs],
-                   source_sha256=runs[0]["source_sha256"])
+    summary = summarize(runs)
     (work / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
