@@ -101,6 +101,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--distribute-ties", action="store_true",
                         help="give each constant load its own tie cell for physical design")
+    parser.add_argument("--booth-map", action="store_true",
+                        help="use Booth multipliers and one slow-corner ABC mapping pass")
     args = parser.parse_args()
     tie_map = "hilomap" if args.distribute_ties else "hilomap -singleton"
     pdk = fetch.root() / "ihp-sg13g2" / "libs.ref"
@@ -119,23 +121,28 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     netlist = build / f"{TOP}.v"
     stat_json = build / "stat.json"
-    typ = std_lib("typ_1p20V_25C")
+    corner = "slow_1p08V_125C" if args.booth_map else "typ_1p20V_25C"
+    cells = std_lib(corner)
+    # Avoid rewriting the requantizer's wide prefix adders into carry chains
+    # in the generic ABC pass before mapping to SG13G2.
+    synth_flags = " -booth -noabc" if args.booth_map else ""
+    abc_flags = " -script +strash;&get,-n;&nf;&put" if args.booth_map else ""
     ys = build / "synth.ys"
     ys.write_text("\n".join([
-        f"read_liberty -lib {ys_quote(typ)}",
-        f"read_liberty -lib {ys_quote(sram_lib('typ_1p20V_25C'))}",
+        f"read_liberty -lib {ys_quote(cells)}",
+        f"read_liberty -lib {ys_quote(sram_lib(corner))}",
         f"read_verilog -sv -DNPU_SRAM_MACRO {' '.join(map(ys_quote, RTL))}",
         f"chparam -set ARRAY_N {ARRAY_N} {TOP}",
-        f"synth -top {TOP} -flatten",
-        f"dfflibmap -liberty {ys_quote(typ)}",
-        f"abc -liberty {ys_quote(typ)}",
+        f"synth -top {TOP} -flatten{synth_flags}",
+        f"dfflibmap -liberty {ys_quote(cells)}",
+        f"abc -liberty {ys_quote(cells)}{abc_flags}",
         "setundef -zero",
         f"{tie_map} -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO",
         "splitnets",
         "opt_clean -purge",
         "check -assert",
-        f"tee -q -o {ys_quote(stat_json)} stat -json -liberty {ys_quote(typ)} "
-        f"-liberty {ys_quote(sram_lib('typ_1p20V_25C'))}",
+        f"tee -q -o {ys_quote(stat_json)} stat -json -liberty {ys_quote(cells)} "
+        f"-liberty {ys_quote(sram_lib(corner))}",
         f"write_verilog -noattr -noexpr -nohex -nodec {ys_quote(netlist)}",
     ]) + "\n")
     run(["yosys", "-q", "-l", str(build / "yosys.log"), "-s", str(ys)],
@@ -218,7 +225,8 @@ def main():
         "top": TOP,
         "parameters": {"ARRAY_N": ARRAY_N},
         "synthesis": {
-            "mapping_lib": typ.name,
+            "mapping_lib": cells.name,
+            "booth_map": args.booth_map,
             "distributed_ties": args.distribute_ties,
             "cell_count_total": stat["num_cells"],
             "stdcell_count": stat["num_cells"] - macros,

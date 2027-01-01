@@ -3,6 +3,9 @@
 set pdk flow/build/pdk/ihp-sg13g2
 set route flow/build/par
 set view $::env(CORNER)
+set period 10
+if {[info exists ::env(PERIOD_NS)]} {set period $::env(PERIOD_NS)}
+if {$period ni {10 20}} {error "Expected a 10 or 20 ns clock"}
 lassign [dict get {
     slow {slow_1p08V_125C slow_1p08V_125C}
     typ  {typ_1p20V_25C   typ_1p20V_25C}
@@ -13,19 +16,30 @@ read_liberty $pdk/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_${ra
 read_db $route/npu_top_route.odb
 
 # Use the PDK's default nominal interconnect model for all device corners.
-if {$view eq "slow"} {
+if {$view eq "slow" && $period == 10} {
     define_process_corner -ext_model_index 0 X
     extract_parasitics -ext_model_file $pdk/libs.tech/librelane/openrcx/IHP_rcx_patterns.rules
     write_spef $route/npu_top.spef
 }
 read_spef $route/npu_top.spef
 report_parasitic_annotation -report_unannotated
-create_clock -name clk -period 10 [get_ports clk]
+create_clock -name clk -period $period [get_ports clk]
 set_clock_uncertainty 0 [get_clocks clk]
 set_input_delay 2 -clock clk [all_inputs -no_clocks]
 set_output_delay 2 -clock clk [all_outputs]
 set_propagated_clock [get_clocks clk]
-check_setup -verbose
+if {![check_setup -verbose] || ![get_property [get_clocks clk] is_propagated]} {
+    error "Incomplete timing constraints or ideal clock"
+}
+set data [all_registers -data_pins]
+if {![llength $data] || [lsort $data] ne [lsort [all_registers -clock clk -data_pins]]} {
+    error "Unclocked register or macro data pins"
+}
+puts "Constrained register/macro data pins: [llength $data]"
+puts "Propagated period: $period ns"
+if {[info exists ::env(STA_OUT)]} {
+    write_sdc -no_timestamp $::env(STA_OUT)/$view.sdc
+}
 report_clock_latency -digits 6
 
 # all_registers includes both active clock inputs of every SRAM. Compare
@@ -44,6 +58,7 @@ foreach side {max min} {
     report_worst_slack -$side -digits 6
     report_tns -$side -digits 6
     report_checks -path_delay $side -format full_clock_expanded -digits 6 -fields {slew cap fanout}
+    report_checks -path_delay $side -to $data -format full_clock_expanded -digits 6 -fields {slew cap fanout}
     report_check_types -${side}_delay -violators -format end -digits 6 -no_line_splits
 }
 foreach limit {max_slew max_capacitance max_fanout} {

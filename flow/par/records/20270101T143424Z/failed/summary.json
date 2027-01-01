@@ -1,0 +1,86 @@
+{
+  "slow": {
+    "setup_slack_ns": -2.02107,
+    "setup_tns_ns": -59.493637,
+    "hold_slack_ns": 0.033639,
+    "hold_tns_ns": 0.0,
+    "clock_pins": 4475,
+    "sram_clock_pins": [
+      "u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro/B_CLK",
+      "u_banks.g_bank[1].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[1].u_bank.genblk1.g_macro.u_macro/B_CLK",
+      "u_banks.g_bank[2].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[2].u_bank.genblk1.g_macro.u_macro/B_CLK",
+      "u_banks.g_bank[3].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[3].u_bank.genblk1.g_macro.u_macro/B_CLK"
+    ],
+    "missing_propagation": [],
+    "pulse_checks": {
+      "high": 4475,
+      "low": 4467
+    },
+    "violations": {
+      "max_slew": 0,
+      "max_capacitance": 0,
+      "max_fanout": 19,
+      "min_pulse_width": 0
+    }
+  },
+  "typ": {
+    "setup_slack_ns": 1.880364,
+    "setup_tns_ns": 0.0,
+    "hold_slack_ns": 0.092061,
+    "hold_tns_ns": 0.0,
+    "clock_pins": 4475,
+    "sram_clock_pins": [
+      "u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro/B_CLK",
+      "u_banks.g_bank[1].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[1].u_bank.genblk1.g_macro.u_macro/B_CLK",
+      "u_banks.g_bank[2].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[2].u_bank.genblk1.g_macro.u_macro/B_CLK",
+      "u_banks.g_bank[3].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[3].u_bank.genblk1.g_macro.u_macro/B_CLK"
+    ],
+    "missing_propagation": [],
+    "pulse_checks": {
+      "high": 4475,
+      "low": 4467
+    },
+    "violations": {
+      "max_slew": 0,
+      "max_capacitance": 0,
+      "max_fanout": 19,
+      "min_pulse_width": 0
+    }
+  },
+  "fast": {
+    "setup_slack_ns": 4.084967,
+    "setup_tns_ns": 0.0,
+    "hold_slack_ns": 0.056664,
+    "hold_tns_ns": 0.0,
+    "clock_pins": 4475,
+    "sram_clock_pins": [
+      "u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro/B_CLK",
+      "u_banks.g_bank[1].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[1].u_bank.genblk1.g_macro.u_macro/B_CLK",
+      "u_banks.g_bank[2].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[2].u_bank.genblk1.g_macro.u_macro/B_CLK",
+      "u_banks.g_bank[3].u_bank.genblk1.g_macro.u_macro/A_CLK",
+      "u_banks.g_bank[3].u_bank.genblk1.g_macro.u_macro/B_CLK"
+    ],
+    "missing_propagation": [],
+    "pulse_checks": {
+      "high": 4475,
+      "low": 4467
+    },
+    "violations": {
+      "max_slew": 0,
+      "max_capacitance": 0,
+      "max_fanout": 19,
+      "min_pulse_width": 0
+    }
+  }
+}
