@@ -45,8 +45,8 @@ first repair pass left 25,513. The second pass still reported 24,720 at
 60% when this attempt was stopped to give the second implementation time
 to finish. Those are intermediate counts. No final route was written.
 
-The other implementation distributes the constant loads across individual
-tie cells. It bounds the initial detailed route to three repair iterations
+The [second build](records/20270101T074806Z/record.json) distributes the
+constant loads across 4,475 tie-high and 892 tie-low cells. It bounds the initial detailed route to three repair iterations
 and measures antenna violations without a further route pass. All DRC
 and antenna checks still apply. Use a fresh build directory with the same
 PDK and tool setup. The request differs in just these two limits.
@@ -62,7 +62,16 @@ klt place-and-route flow/build/distributed.json --pdk ihp-sg13g2 \
 
 To test power on the clock-tree checkpoint alone, run
 `flow/par/power.sh --cts`. Its reports go to `flow/build/power-cts/`.
-This control supplies no routed verification credit.
+For both builds all 448 Metal4 figures connected, and zero crossed.
+Removing the 288 Via4 drops to bank 0's `VDDARRAY!` isolated all 32 figures
+on that terminal. Both the pin audit and OpenROAD flagged the fault.
+
+The second clock-tree [netlist replay](records/20270101T074806Z/simulation/summary.json)
+passed 23 cases with the eight skips described below. To repeat that run,
+decompress `npu_top.cts.v.gz` into `flow/build/distributed-cts/npu_top.v`
+and invoke `simulate.py` on it. A clock-tree result is only applicable to
+the routed Verilog if both files are byte-identical. Power connectivity
+and extracted timing still need separate checks on the final database.
 
 ## Check the implementation
 
