@@ -32,7 +32,8 @@ The [first checkpoint](records/20270101T0249Z/record.json) reproduced
 [klayout-tools#12389](https://github.com/2AMLogic/klayout-tools/issues/12389).
 The saved DEF includes unplaced logic. The replay checks its hash and
 merges it in a separate output directory. At `d79d5c84`, KLayout reads
-back four placed SRAMs with all 174 descendant cell names, including the
+back [four placed SRAMs](records/20270101T062559Z/record.json) with all
+174 descendant cell names, including the
 eight defined empty leaves. The replay only tests stream-out.
 
 ## Check the implementation

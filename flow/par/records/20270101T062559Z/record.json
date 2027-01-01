@@ -1,0 +1,56 @@
+{
+  "stage": "Stream-out of the saved floorplan DEF with unplaced standard cells",
+  "status": "merge passed",
+  "scope": "Regression check for klayout-tools#12389 only. No routing or signoff credit.",
+  "command": "python flow/par/replay.py",
+  "tools": {
+    "klt": "0.10.19.dev24+gd79d5c84985b",
+    "klt_commit": "d79d5c84985be308aac0a1566ada70478f8441ae",
+    "klayout_python": "0.30.14",
+    "Python": "3.12.3"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "pdk_view_sha256": {
+    "libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080",
+    "libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+    "libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds": "6ee92931ad70eeb8f79ca89fe0d4f38892d9e7e14d1a1b21bfb7118e55bf232f",
+    "libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef": "70f60e5e08d667d40c62da2c449730bcac1b9816874bf9267569d4ad02d95b83",
+    "libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds": "65f418e69031f0772e5254953f7540dc8fb70c2d1a09d0ef4bbd09e7fd2aea6e",
+    "libs.tech/klayout/tech/sg13g2.lyt": "e81e6e797a281bb5d3da5869424c1a24e6868764a6c1556b10c02d4aec39c584",
+    "libs.tech/klayout/tech/sg13g2.map": "7a359ddacd8f4517b5986e6cc46c436ba2232aaf6951f7d0f2849c920f338207"
+  },
+  "input_sha256": {
+    "flow/par/records/20270101T0249Z/npu_top.floorplan.def.gz": "9949945d5f07b6d6f7e362696b571800c5e75a46b6d317f0b010492f7756f43d",
+    "flow/build/replay.def": "e45cc47fe17e90dee54e7a7e8d3e9ccfa3fb77ef68e5400f20da221b22744cfa",
+    "flow/par/place-and-route.json": "394678711a4131b38e082bdf181903f184d6958938c2360a1b71f241c72a2216",
+    "flow/par/replay.py": "0ab128292e401c5d8da365889fbfd5f8658c33300d1fc25650f99b463b33f8ea",
+    "flow/build/replay-request.json": "74989d65fb545965f155aea171fcfb5e0a5eff3ef70e57f2da4c664857647a72"
+  },
+  "output_sha256": {
+    "flow/par/records/20270101T062559Z/merge.json": "bb8ff1c671fe3d9a3180dd2da0d33307b46de646a371aa058276e53637999efa",
+    "flow/build/replay/npu_top_from_def.gds": "6c29b5c65dddaee5ca144ffe4f4085b3c7eb5adca3d11c8dbd747e41858e0543"
+  },
+  "sram_hierarchy": {
+    "instances": [
+      "m0 1034880,425060",
+      "m0 75840,425060",
+      "r0 1034880,1271970",
+      "r0 75840,1271970"
+    ],
+    "descendants": 174,
+    "empty_leaves": [
+      "RM_IHPSG13_2P_BITKIT_16x2_CORNER",
+      "RM_IHPSG13_2P_BITKIT_16x2_EDGE_TB",
+      "RM_IHPSG13_2P_BITKIT_16x2_LE_con_corner",
+      "RM_IHPSG13_2P_BITKIT_16x2_LE_con_edge_lr",
+      "RM_IHPSG13_2P_BITKIT_16x2_LE_con_tap_lr",
+      "RM_IHPSG13_2P_BITKIT_16x2_POWER_ramtap",
+      "RM_IHPSG13_2P_BITKIT_16x2_TAP",
+      "RM_IHPSG13_2P_BITKIT_16x2_TAP_LR"
+    ]
+  }
+}
