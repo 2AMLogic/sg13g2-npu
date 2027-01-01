@@ -20,6 +20,45 @@ fresh report paths. The exit code alone is insufficient for signoff.
 See [four-bank verification](four-bank.md) for the #15 route, the fill
 change and separate results on the filled layout.
 
+## Batch runs
+
+The full-chip decks, extraction and ERC need more memory than a shared
+worker provides. [batch.py](batch.py) runs one check per job from the
+committed exports. It decompresses the filled GDS and DEF and the routed
+Verilog and refuses any hash that differs from the
+[implementation record](../flow/par/records/20270101T191111Z/record.json).
+It clones the pinned PDK release, verifies the toolchain pin and calls
+the same runners as the commands above.
+[batch-requirements.txt](batch-requirements.txt) installs the pinned klt
+and KLayout Python module. The instance must provide native KLayout.
+
+```sh
+python layout/batch.py antenna --timeout-s 6000
+```
+
+The first argument is `main`, `density`, `antenna`, `maximal`, `lvs` or
+`erc`. Each job writes `flow/build/batch/<check>/` and starts from an
+empty `flow/build`. `summary.json` records the tool versions, the staged
+hashes, each command with its exit status and run time, and the largest
+resident set of any child process. A timeout stops the whole process
+group and is recorded as `timeout`.
+
+Submit one check per job with the fleet's `repo-script` submitter. Name
+`layout/batch.py` as the script, `layout/batch-requirements.txt` as the
+requirements file and `flow/build/batch` as the output. The recorded
+runs used 64 GiB instances for the decks and 128 GiB for LVS and ERC.
+Archive the collected shards afterwards.
+
+```sh
+python layout/receipt.py flow/par/records/<stamp> antenna=<shard> maximal=<shard> \
+    lvs=<shard> erc=<shard>
+```
+
+[receipt.py](receipt.py) compresses the reports, recomputes each verdict
+from the archived report and hashes every file. A check passes only
+under the conditions its runner applies. An unfinished job has no report
+and stays open.
+
 ## DRC
 
 `drc.py` runs the four KLayout decks selected by the PDK's
@@ -207,7 +246,9 @@ The `same_net_as` entries require the macro labels to share their intended
 grid. In NWell the tap uses Activ excluding pSD. In its complement the
 substrate tap uses Activ with pSD. Each requires Cont to Metal1.
 The findings-only run checks connections and ties. Antenna checks use
-the dedicated native deck above.
+the dedicated native deck above. Without findings klt exits 4 and
+reports `status: not_checked`, because no antenna level was graded. Any
+finding exits 3. Apply the check below to the report in both cases.
 
 ```sh
 jq -e '

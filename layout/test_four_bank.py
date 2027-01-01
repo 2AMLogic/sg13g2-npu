@@ -7,7 +7,10 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
+import batch
 import drc
+import receipt
+import well_ties
 
 from flow.par import simulate, timing
 
@@ -17,6 +20,8 @@ ROUTE = RECORDS / "20270101T143424Z"
 ORIGINAL = RECORDS / "20270101T184906Z"
 FILLED = RECORDS / "20270101T191111Z"
 FOLLOW_UP = RECORDS / "20270101T213035Z"
+BATCH = RECORDS / "20270101T221140Z"
+SITES = {(x, y) for x in (64.08, 773.52, 1023.12, 1732.56) for y in (438.09, 1670.37)}
 
 
 def read(path):
@@ -33,9 +38,9 @@ def digest(path, opener=open):
 
 class FourBank(unittest.TestCase):
     def test_artifacts(self):
-        for root in (ORIGINAL, FILLED, FOLLOW_UP):
+        for root in (ORIGINAL, FILLED, FOLLOW_UP, BATCH):
             record = read(root / "record.json")
-            if root == FOLLOW_UP:
+            if root in (FOLLOW_UP, BATCH):
                 parent = FILLED / "record.json"
                 self.assertEqual(ROOT / record["implementation"], parent)
                 self.assertEqual(record["implementation_sha256"], digest(parent))
@@ -173,3 +178,54 @@ class FourBank(unittest.TestCase):
         self.assertEqual(audit(report), audit(read(ROUTE / "par-response.json.gz")))
         for name in ("gds-power.json", "open.json"):
             self.assertEqual(read(FILLED / name), read(RECORDS / "20270101T154353Z" / name))
+
+    def test_batch_checks(self):
+        record = read(BATCH / "record.json")
+        klt = read(ROOT / "layout/toolchain.json")["klt_last_verified_commit"]
+        pdk = read(ROOT / "flow/pdk/pins.json")["commit"]
+        self.assertEqual(set(record["jobs"]), {"antenna", "maximal", "lvs", "erc"})
+        for name, job in record["jobs"].items():
+            with self.subTest(check=name):
+                result = receipt.verdict(BATCH, name)
+                self.assertEqual(record["checks"][name],
+                                 {"passed": receipt.passed(name, result), "result": result})
+                if job["check_status"] is None:
+                    # Nothing was collected from this job. The check stays open.
+                    self.assertEqual(record["checks"][name], {"passed": False, "result": None})
+                    continue
+                # Every job staged the recorded exports with the pinned tools.
+                self.assertEqual(job["exports"], {key: record["exports"][key] for key in batch.EXPORTS})
+                self.assertTrue(job["tools"]["klt"].endswith("+g" + klt[:12]))
+                self.assertEqual(job["tools"]["pdk_commit"], pdk)
+                self.assertEqual(job["tools"]["klayout_native"], "KLayout 0.30.12")
+
+    def test_batch_antenna(self):
+        record = read(BATCH / "record.json")
+        data = self.deck(BATCH / "drc", "antenna", record["exports"]["npu_top.gds"])
+        self.assertTrue(drc.covered(data))
+        self.assertEqual((data["status"], data["violation_count"], data["violations"]), ("clean", 0, []))
+        self.assertEqual(len(data["coverage"]["checked"]), 31)
+        self.assertEqual(record["jobs"]["antenna"]["state"], "done")
+        self.assertTrue(record["checks"]["antenna"]["passed"])
+
+    def test_well_tie_markers(self):
+        report = read(BATCH / "nwd/sites.json")
+        self.assertEqual(report["markers"], 8)
+        self.assertEqual({tuple(site["nwell_corner_um"]) for site in report["sites"]}, SITES)
+        for site in report["sites"]:
+            # An N-well tie inside the well at the NW.e enclosure. The
+            # deck measures from the well corner across well area.
+            self.assertEqual((site["corner_to_nactiv_um"], site["min_nwell_enclosure_of_strip_um"]),
+                             (0.24, 0.24))
+            self.assertEqual((site["nactiv_strips"], site["nactiv_area_outside_nwell_um2"]), (1, 0))
+            self.assertEqual((site["thick_gate_oxide_shapes"], site["sram_marker_shapes"]), (0, 0))
+        # One site, clipped. Only NW.d differs after the NWell extension.
+        counts = {}
+        for name in ("clip-maximal", "patched-maximal", "clip-main", "patched-main"):
+            data = read(BATCH / f"nwd/{name}.json.gz")
+            self.assertTrue(drc.covered(data))
+            counts[name] = data["rule_counts"]
+        self.assertEqual(counts["clip-maximal"].pop("NW.d"), 1)
+        self.assertEqual(counts["clip-maximal"], counts["patched-maximal"])
+        self.assertNotIn("NW.d", (drc.HERE / "categories/main.txt").read_text().splitlines())
+        self.assertEqual(counts["clip-main"], counts["patched-main"])

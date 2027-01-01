@@ -1,0 +1,260 @@
+{
+  "implementation": "flow/par/records/20270101T191111Z/record.json",
+  "implementation_sha256": "561b294c7fc6fd4654731194bf55e7b130b32f50d184392d2beb3c2150ee05bc",
+  "exports": {
+    "npu_top.gds": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+    "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+    "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82",
+    "npu_top.spef": "971847e5165c1f32a5703e1411f8a2d13bc159fa54c71112287bced4bdd639bf",
+    "npu_top_route.odb": "ffbc63949271cf30d5a44611f7bb9c44f8516ddcab19c59df672077ac4b35369"
+  },
+  "jobs": {
+    "antenna": {
+      "job": "rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s00",
+      "state": "done",
+      "partial": false,
+      "exit_code": 0,
+      "wall_seconds": 650,
+      "instance_type": "m6i.4xlarge",
+      "image_id": "ami-0b9d55da80622d603",
+      "source_commit": "cb00b1deb131b1aa9af30c81a421adb457a3b0c3",
+      "source_tarball_sha256": "2913fe66033afce823fe0ed0a14524a1ae6bfd0cba57667eabdf8d53668fe559",
+      "check_status": "passed",
+      "runs": [
+        {
+          "command": [
+            "/var/tmp/eda-job-rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s00/venv/bin/python",
+            "/var/tmp/eda-job-rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s00/src/layout/drc.py",
+            "/var/tmp/eda-job-rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s00/src/flow/build/par/npu_top.gds",
+            "--deck",
+            "antenna",
+            "--out",
+            "/var/tmp/eda-job-rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s00/src/flow/build/batch/antenna/drc",
+            "--timeout-s",
+            "6000"
+          ],
+          "exit": 0,
+          "seconds": 593.6
+        }
+      ],
+      "peak_child_rss_kib": 6055420,
+      "exports": {
+        "npu_top.gds": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 16,
+        "memory_kib": 64771464
+      }
+    },
+    "maximal": {
+      "job": "rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s01",
+      "state": "running",
+      "partial": false,
+      "exit_code": null,
+      "wall_seconds": null,
+      "instance_type": null,
+      "image_id": null,
+      "source_commit": null,
+      "source_tarball_sha256": null,
+      "check_status": null,
+      "runs": null,
+      "peak_child_rss_kib": null,
+      "exports": null,
+      "tools": {
+        "klt": null,
+        "klayout_native": null,
+        "klayout_python": null,
+        "pdk_commit": null,
+        "cpus": null,
+        "memory_kib": null
+      }
+    },
+    "lvs": {
+      "job": "rs-20270101T222138Z-cb00b1de-cb743d912d5278e2e3ccd1c02a943c4c-s00",
+      "state": "running",
+      "partial": false,
+      "exit_code": null,
+      "wall_seconds": null,
+      "instance_type": null,
+      "image_id": null,
+      "source_commit": null,
+      "source_tarball_sha256": null,
+      "check_status": null,
+      "runs": null,
+      "peak_child_rss_kib": null,
+      "exports": null,
+      "tools": {
+        "klt": null,
+        "klayout_native": null,
+        "klayout_python": null,
+        "pdk_commit": null,
+        "cpus": null,
+        "memory_kib": null
+      }
+    },
+    "erc": {
+      "job": "rs-20270101T222138Z-cb00b1de-cb743d912d5278e2e3ccd1c02a943c4c-s01",
+      "state": "failed",
+      "partial": false,
+      "exit_code": 1,
+      "wall_seconds": 1587,
+      "instance_type": "m6i.8xlarge",
+      "image_id": "ami-0b9d55da80622d603",
+      "source_commit": "cb00b1deb131b1aa9af30c81a421adb457a3b0c3",
+      "source_tarball_sha256": "2913fe66033afce823fe0ed0a14524a1ae6bfd0cba57667eabdf8d53668fe559",
+      "check_status": "failed",
+      "runs": [
+        {
+          "command": [
+            "klt",
+            "erc",
+            "/var/tmp/eda-job-rs-20270101T222138Z-cb00b1de-cb743d912d5278e2e3ccd1c02a943c4c-s01/src/flow/build/par/npu_top.gds",
+            "/var/tmp/eda-job-rs-20270101T222138Z-cb00b1de-cb743d912d5278e2e3ccd1c02a943c4c-s01/src/layout/erc.json",
+            "--findings-only",
+            "--compact",
+            "--progress",
+            "--format",
+            "json",
+            "-o",
+            "/var/tmp/eda-job-rs-20270101T222138Z-cb00b1de-cb743d912d5278e2e3ccd1c02a943c4c-s01/src/flow/build/batch/erc/erc.json"
+          ],
+          "exit": 4,
+          "seconds": 1549.3
+        }
+      ],
+      "peak_child_rss_kib": 11397892,
+      "exports": {
+        "npu_top.gds": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 32,
+        "memory_kib": 129793940
+      }
+    }
+  },
+  "checks": {
+    "antenna": {
+      "passed": true,
+      "result": {
+        "status": "clean",
+        "violation_count": 0,
+        "rule_counts": {},
+        "covered": true,
+        "categories_checked": 31,
+        "input": "sha256:6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299"
+      }
+    },
+    "maximal": {
+      "passed": false,
+      "result": null
+    },
+    "lvs": {
+      "passed": false,
+      "result": null
+    },
+    "erc": {
+      "passed": true,
+      "result": {
+        "status": "clean",
+        "findings": 0,
+        "accepted": true,
+        "missing_tie_checked": true,
+        "tie_classes_checked": [
+          "erc.missing_tie:[\"nwell_tap\"]",
+          "erc.missing_tie:[\"substrate_tap\"]"
+        ],
+        "tie_classes_by_well_assertion": [
+          "erc.missing_tie:[\"substrate_tap\"]"
+        ],
+        "inapplicable": [
+          "erc.supply_short"
+        ],
+        "matched_islands": {
+          "VDD": 1,
+          "VDD!": 1,
+          "VDDARRAY!": 1,
+          "VSS": 1,
+          "VSS!": 1
+        },
+        "antenna_status": "not_checked",
+        "error": null
+      }
+    }
+  },
+  "notes": {
+    "scope": "Same filled four-bank GDS, DEF and routed Verilog as the implementation record, with the same PDK, klt, KLayout and scripts. Each check ran as one batch job from the committed exports. No waivers. 100 MHz target not met.",
+    "source": "Jobs ran layout/batch.py from commit cb00b1deb131b1aa9af30c81a421adb457a3b0c3. Each job's summary.json records the source tarball hash and the staged export hashes.",
+    "commands": [
+      "repo-script-submit.py --source-dir . --script layout/batch.py --requirements layout/batch-requirements.txt --repo 2AMLogic/sg13g2-npu --issue 16 --shard 'antenna --timeout-s 6000' --shard 'maximal --timeout-s 6000' --output flow/build/batch --image-profile heavy --timeout 7200 --wait-for-capacity 600 --max-launch-attempts 2 --no-wait",
+      "repo-script-submit.py --source-dir . --script layout/batch.py --requirements layout/batch-requirements.txt --repo 2AMLogic/sg13g2-npu --issue 16 --shard 'lvs --timeout-s 6900' --shard 'erc --timeout-s 6900' --output flow/build/batch --image-profile heavylong --timeout 7500 --wait-for-capacity 600 --max-launch-attempts 2 --no-wait",
+      "repo-script-submit.py --collect <group> --allow-partial --wait 0 --out <dir>",
+      "python layout/receipt.py flow/par/records/20270101T221140Z antenna=<drc>/s00 maximal=<drc>/s01 lvs=<connectivity>/s00 erc=<connectivity>/s01",
+      "python layout/well_ties.py flow/build/par/npu_top.gds <maximal report.lyrdb> > nwd/sites.json",
+      "python nwd/clip.py flow/build/par/npu_top.gds clip.gds patched.gds",
+      "python layout/drc.py <clip or patched>.gds --deck maximal --out <dir>",
+      "python layout/drc.py <clip or patched>.gds --deck main --out <dir>"
+    ],
+    "erc_exit": "klt erc --findings-only exits 4 with status not_checked when there are no findings, because no antenna level is graded. batch.py at the submitted commit counted that as a failure, so the job summary and fleet state say failed. The verdict here is recomputed from erc.json with the conditions of layout/README.md.",
+    "erc_launch": "The submitter was stopped while waiting for fleet capacity, before the ERC shard launched. The shard had no launch ledger entry, no status and no instance. It was launched once on its staged job id.",
+    "nwd": {
+      "clip_window_um": [
+        44.0,
+        418.0,
+        84.0,
+        458.0
+      ],
+      "clip_sha256": "2ce848ba13bb05c1ea5ed4b47ad89860dd910cf77edad8e3fc89ac52f904cd18",
+      "patched_sha256": "cab8f6947305249d16b478a2f323912403c7ddf9ca972a860b814a940614d06b",
+      "nwell_extension_um": [
+        64.08,
+        438.02,
+        84.0,
+        438.09
+      ],
+      "host": "Clip runs used the same klt, PDK and native KLayout 0.30.12 on a worker, one site only. Clip-edge markers carry no verdict for the chip.",
+      "status": "Candidate only. Absent from the GDS under test. No waiver."
+    }
+  },
+  "artifact_sha256": {
+    "drc/antenna/deck-stdout.log.gz": "7cc67c74c754634f3242d0b11535c61ca769b118eaf345acbcfc061d9fa596e5",
+    "drc/antenna/report.lyrdb.gz": "dcde284da2dfbe1c0e167475921a12302cdcd50a50aa72df4feb5b221a54ebb6",
+    "drc/antenna.json.gz": "ddf974274d63cfb1069954b8d9d6eca0ddd1389164d54a1b0561fa8055caaeea",
+    "drc/antenna.log.gz": "2830ef3d033f6d4954dde732d9ac2a91470fa26427614d655a2a502b95e54ce7",
+    "erc/erc.json.gz": "1a497d0e8a4ee12ee8633e3447188310c9fd1624cb2ed44f39ced4963991bb09",
+    "jobs/antenna/run.log.gz": "e183ab17a69ffb9b4e4ce239cd244c8293d10e1d26bd8ca8bd10b4a26d9e3401",
+    "jobs/antenna/summary.json": "ac2c21236cb604aa3b0ff2602c5b556c6e433ed37965ac10d4ec85584ef23a69",
+    "jobs/erc/run.log.gz": "8835bb1c61eb3e69173d637ff8f94d8f6934dcae5921cd620b9c971c2a5b151d",
+    "jobs/erc/summary.json": "b714c869eae5b34f7e43f7b94a809d240d58af2ae46fcd82c9ed619a144466ab",
+    "nwd/clip-main.json.gz": "6fdae18b82fdf13c8b40d76372d52323a00fb5e8cf328b13f6abeb97b9c5d72f",
+    "nwd/clip-maximal.json.gz": "3e2d9339073605a0726f33b0b879d48b8e88bb1d6ae6402170091d4b0f3656e9",
+    "nwd/clip.py": "a593e5eec3e9c71a028b27b264b56184814219e38303a05d599c3d5b88d674c9",
+    "nwd/patched-main.json.gz": "e0d6d95bdefb835530b3db7eb7a9c112a79e9c5f4fc92867cc5f1f0270515430",
+    "nwd/patched-maximal.json.gz": "218ca6d05ff2065a9ee062514cb8430f57817ead295b6d3da273c22e3d3fdcdd",
+    "nwd/sites.json": "bc55c15616340982ba228b1791194de0afed75cbbcb4e575ed1918764d160c69"
+  },
+  "uncompressed_sha256": {
+    "drc/antenna/deck-stdout.log.gz": "22e173033847aa5914a592d0839a87f852a16f6386a29dce3d6967af45a62a4c",
+    "drc/antenna/report.lyrdb.gz": "590329ec2a15abad1950c6c04d549345156827e5ca2901226130f71068dad99f",
+    "drc/antenna.json.gz": "cff6226dbc725f7d9ab03e84c49642badb24c478fc844481c03e2c9c6e208112",
+    "drc/antenna.log.gz": "cd55bb8ace7f4cc8a392925148d97aa39c219b13c61b12bf768d51455a07ec58",
+    "erc/erc.json.gz": "518a3eb5878cce83e49d87e4b63e93102523d3f2697e083f85e34d14d8f44908",
+    "jobs/antenna/run.log.gz": "d5b647a9dcdeef7be5caef1b228db781fadf26a76bc4688dff04147bec604c1a",
+    "jobs/erc/run.log.gz": "884f6546bcdfedc8c738cf10e4e77f7dd28e6b9f195b06061cb634bc743b921c",
+    "nwd/clip-main.json.gz": "87b9f9bb1ce73dd977b9b2636d2652a8e09a51b48366d81745c3e73e2a5e4fc8",
+    "nwd/clip-maximal.json.gz": "d446b8e2c259da85ed372793b067a029e278abf31cb7efa1f4594bfaef8c3db7",
+    "nwd/patched-main.json.gz": "f8a3a830f57563fbf849044fddaa9c1b0c19b48e413260378402faa14f747a0a",
+    "nwd/patched-maximal.json.gz": "33b140cab6e7ad6d3166719c986e771405a1483d6b1e305b6ff0796a0fb085cf"
+  }
+}

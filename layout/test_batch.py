@@ -69,6 +69,31 @@ class Commands(unittest.TestCase):
                                            batch.HERE / "erc.json"])
                 self.assertIn("--findings-only", cmd)
 
+    def test_erc_is_decided_by_the_report(self):
+        report = {"erc_status": "clean", "erc_findings": [],
+                  "erc_coverage": {"missing_tie_checked": True, "checked": list(batch.ERC_TIES)},
+                  "nets": [{"name": name, "matched_islands": 1} for name in batch.ERC_NETS]}
+        self.assertTrue(batch.erc_clean(report))
+        changes = [{"erc_status": "violations"}, {"erc_findings": [{"rule": "erc.missing_tie"}]},
+                   {"erc_coverage": {"missing_tie_checked": False, "checked": list(batch.ERC_TIES)}},
+                   {"erc_coverage": {"missing_tie_checked": True, "checked": batch.ERC_TIES[:1]}},
+                   {"nets": report["nets"][1:]},
+                   {"nets": [dict(report["nets"][0], matched_islands=2)] + report["nets"][1:]}]
+        for change in changes:
+            self.assertFalse(batch.erc_clean(dict(report, **change)), change)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            # A findings-only run without findings exits 4. Require the report too.
+            self.assertFalse(batch.succeeded("erc", out, [{"exit": 4}]))
+            (out / "erc.json").write_text(json.dumps(report))
+            self.assertTrue(batch.succeeded("erc", out, [{"exit": 4}]))
+            for status in (0, 3, "timeout"):
+                self.assertFalse(batch.succeeded("erc", out, [{"exit": status}]))
+            (out / "erc.json").write_text(json.dumps(dict(report, erc_status="violations")))
+            self.assertFalse(batch.succeeded("erc", out, [{"exit": 4}]))
+            self.assertTrue(batch.succeeded("lvs", out, [{"exit": 0}]))
+            self.assertFalse(batch.succeeded("lvs", out, [{"exit": 4}]))
+
     def test_timeout_stops_the_whole_group(self):
         with tempfile.TemporaryDirectory() as tmp:
             marker = Path(tmp) / "late"

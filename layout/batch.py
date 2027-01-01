@@ -22,6 +22,11 @@ EXPORTS = {"npu_top.gds": IMPLEMENTATION, "npu_top.def": IMPLEMENTATION,
            "npu_top.v": RECORDS / "20270101T143424Z"}
 DECKS = ("main", "antenna", "density", "maximal")
 CHECKS = DECKS + ("lvs", "erc")
+ERC_NETS = ["VDD", "VDD!", "VDDARRAY!", "VSS", "VSS!"]
+ERC_TIES = ['erc.missing_tie:["nwell_tap"]', 'erc.missing_tie:["substrate_tap"]']
+# A findings-only run grades no antenna level. Without findings klt
+# reports status not_checked and exits 4. Any finding exits 3.
+ERC_EXIT = 4
 
 
 def stage(route=ROUTE):
@@ -58,6 +63,26 @@ def commands(name, out, timeout_s):
         return [[sys.executable, HERE / "lvs.py"]]
     return [["klt", "erc", gds, HERE / "erc.json", "--findings-only", "--compact",
              "--progress", "--format", "json", "-o", out / "erc.json"]]
+
+
+def erc_clean(report):
+    """Apply the supply ERC conditions of layout/README.md to a report."""
+    coverage = report.get("erc_coverage") or {}
+    checked = coverage.get("checked") or []
+    islands = {net.get("name"): net.get("matched_islands") for net in report.get("nets") or []}
+    return (report.get("erc_status") == "clean" and report.get("erc_findings") == []
+            and coverage.get("missing_tie_checked") is True
+            and all(name in checked for name in ERC_TIES)
+            and all(islands.get(name) == 1 for name in ERC_NETS))
+
+
+def succeeded(name, out, runs):
+    """Decide one check from its exit status and, for ERC, its report."""
+    if name != "erc":
+        return all(run["exit"] == 0 for run in runs)
+    report = out / "erc.json"
+    return ([run["exit"] for run in runs] == [ERC_EXIT] and report.exists()
+            and erc_clean(json.loads(report.read_text())))
 
 
 def text(*args):
@@ -154,7 +179,7 @@ def main():
                                         "seconds": round(time.monotonic() - start, 1)})
         # Largest resident set of any finished descendant, in KiB.
         summary["peak_child_rss_kib"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
-        passed = all(run["exit"] == 0 for run in summary["runs"])
+        passed = succeeded(args.check, out, summary["runs"])
         summary["status"] = "passed" if passed else "failed"
     except SystemExit as exc:
         summary["status"], summary["error"] = "error", str(exc.code)

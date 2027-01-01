@@ -1,0 +1,111 @@
+{
+  "rule": "NW.d",
+  "limit_um": 0.31,
+  "markers": 8,
+  "sites": [
+    {
+      "nwell_corner_um": [
+        64.08,
+        438.09
+      ],
+      "nactiv_edge_y_um": 438.33,
+      "corner_to_nactiv_um": 0.24,
+      "nactiv_strips": 1,
+      "nactiv_area_outside_nwell_um2": 0.0,
+      "min_nwell_enclosure_of_strip_um": 0.24,
+      "thick_gate_oxide_shapes": 0,
+      "sram_marker_shapes": 0
+    },
+    {
+      "nwell_corner_um": [
+        773.52,
+        438.09
+      ],
+      "nactiv_edge_y_um": 438.33,
+      "corner_to_nactiv_um": 0.24,
+      "nactiv_strips": 1,
+      "nactiv_area_outside_nwell_um2": 0.0,
+      "min_nwell_enclosure_of_strip_um": 0.24,
+      "thick_gate_oxide_shapes": 0,
+      "sram_marker_shapes": 0
+    },
+    {
+      "nwell_corner_um": [
+        1023.12,
+        438.09
+      ],
+      "nactiv_edge_y_um": 438.33,
+      "corner_to_nactiv_um": 0.24,
+      "nactiv_strips": 1,
+      "nactiv_area_outside_nwell_um2": 0.0,
+      "min_nwell_enclosure_of_strip_um": 0.24,
+      "thick_gate_oxide_shapes": 0,
+      "sram_marker_shapes": 0
+    },
+    {
+      "nwell_corner_um": [
+        1732.56,
+        438.09
+      ],
+      "nactiv_edge_y_um": 438.33,
+      "corner_to_nactiv_um": 0.24,
+      "nactiv_strips": 1,
+      "nactiv_area_outside_nwell_um2": 0.0,
+      "min_nwell_enclosure_of_strip_um": 0.24,
+      "thick_gate_oxide_shapes": 0,
+      "sram_marker_shapes": 0
+    },
+    {
+      "nwell_corner_um": [
+        64.08,
+        1670.37
+      ],
+      "nactiv_edge_y_um": 1670.61,
+      "corner_to_nactiv_um": 0.24,
+      "nactiv_strips": 1,
+      "nactiv_area_outside_nwell_um2": 0.0,
+      "min_nwell_enclosure_of_strip_um": 0.24,
+      "thick_gate_oxide_shapes": 0,
+      "sram_marker_shapes": 0
+    },
+    {
+      "nwell_corner_um": [
+        773.52,
+        1670.37
+      ],
+      "nactiv_edge_y_um": 1670.61,
+      "corner_to_nactiv_um": 0.24,
+      "nactiv_strips": 1,
+      "nactiv_area_outside_nwell_um2": 0.0,
+      "min_nwell_enclosure_of_strip_um": 0.24,
+      "thick_gate_oxide_shapes": 0,
+      "sram_marker_shapes": 0
+    },
+    {
+      "nwell_corner_um": [
+        1023.12,
+        1670.37
+      ],
+      "nactiv_edge_y_um": 1670.61,
+      "corner_to_nactiv_um": 0.24,
+      "nactiv_strips": 1,
+      "nactiv_area_outside_nwell_um2": 0.0,
+      "min_nwell_enclosure_of_strip_um": 0.24,
+      "thick_gate_oxide_shapes": 0,
+      "sram_marker_shapes": 0
+    },
+    {
+      "nwell_corner_um": [
+        1732.56,
+        1670.37
+      ],
+      "nactiv_edge_y_um": 1670.61,
+      "corner_to_nactiv_um": 0.24,
+      "nactiv_strips": 1,
+      "nactiv_area_outside_nwell_um2": 0.0,
+      "min_nwell_enclosure_of_strip_um": 0.24,
+      "thick_gate_oxide_shapes": 0,
+      "sram_marker_shapes": 0
+    }
+  ]
+}
