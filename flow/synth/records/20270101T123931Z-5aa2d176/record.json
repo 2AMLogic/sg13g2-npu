@@ -1,0 +1,114 @@
+{
+  "id": "5aa2d176",
+  "utc": "2027-01-01T12:39:31.438776+00:00",
+  "rtl_commit": "caaed1f8b0ac200c0c28101792f08ddb2838f7a8",
+  "sources_dirty": true,
+  "source_sha256": {
+    "rtl/npu_top.v": "a34f636ad59911bd1f54e5ca449118aa215f732cff1f4ec8c295cc39ebf00841",
+    "rtl/npu_host.v": "c7c25f731c127e7e39bd98823decc31c02182af3f45374da70953eb5ae1dd5f3",
+    "rtl/npu_ctrl.v": "bfc46452b20bb2be18e85994b7e19447fe2a2169ebc8a7233f7db6cb89025da2",
+    "rtl/npu_banks.v": "aabd40e1c4974db5fc1adddedbd8710af6c78bc17119af0f690ce42a845bf864",
+    "rtl/npu_array.v": "8090e1fe48136d8977be3dbaf86716f2bfd7df4aab35a69512653c9feb87851f",
+    "rtl/npu_pe.v": "1ea252c7c3060d5b2e5fecb41b5f668afc4f09982065e45e8832551276551bf5",
+    "rtl/npu_requant.v": "ba858f4b23f4fb9ff0cd9208ae2c633959c9609728d3338b799d55904c0b477a",
+    "rtl/pdk/sg13g2/npu_sram_bank.v": "9f8419c2b8795a372fbf7354fef3b242bbce7c533e885a07ee8ab2cecd894e63"
+  },
+  "tools": {
+    "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
+    "openroad": "26Q3-1510-g6cb3f2b704"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "top": "npu_top",
+  "parameters": {
+    "ARRAY_N": 8
+  },
+  "synthesis": {
+    "mapping_lib": "sg13g2_stdcell_slow_1p08V_125C.lib",
+    "booth_map": true,
+    "distributed_ties": true,
+    "cell_count_total": 55300,
+    "stdcell_count": 55296,
+    "macro": "RM_IHPSG13_2P_1024x32_c2_bm_bist",
+    "macro_count": 4,
+    "flip_flop_count": 4467,
+    "cells_by_type": {
+      "RM_IHPSG13_2P_1024x32_c2_bm_bist": 4,
+      "sg13g2_a21o_1": 656,
+      "sg13g2_a21oi_1": 2654,
+      "sg13g2_a221oi_1": 381,
+      "sg13g2_a22oi_1": 3001,
+      "sg13g2_and2_1": 1437,
+      "sg13g2_and3_1": 13,
+      "sg13g2_and4_1": 41,
+      "sg13g2_dfrbpq_1": 4467,
+      "sg13g2_inv_1": 1161,
+      "sg13g2_mux2_1": 892,
+      "sg13g2_mux4_1": 884,
+      "sg13g2_nand2_1": 5040,
+      "sg13g2_nand2b_1": 852,
+      "sg13g2_nand3_1": 491,
+      "sg13g2_nand3b_1": 81,
+      "sg13g2_nand4_1": 220,
+      "sg13g2_nor2_1": 4075,
+      "sg13g2_nor2b_1": 1701,
+      "sg13g2_nor3_1": 418,
+      "sg13g2_nor4_1": 301,
+      "sg13g2_o21ai_1": 4442,
+      "sg13g2_or2_1": 523,
+      "sg13g2_or3_1": 71,
+      "sg13g2_or4_1": 94,
+      "sg13g2_tiehi": 4479,
+      "sg13g2_tielo": 892,
+      "sg13g2_xnor2_1": 9284,
+      "sg13g2_xor2_1": 6745
+    },
+    "liberty_area_um2": 1839195.313,
+    "netlist_sha256": "ab32121bd2ac0571d95e799f9e732d0e0c9b311ff9222f0e551171ed3a5a1725"
+  },
+  "sta": {
+    "stage": "pre-layout: no placement, buffering, clock tree or wires",
+    "timing_closure_claimed": false,
+    "clock_period_ns": 10.0,
+    "io_delay_ns": 2.0,
+    "corners": {
+      "slow": {
+        "stdcell_lib": "sg13g2_stdcell_slow_1p08V_125C.lib",
+        "sram_lib": "RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib",
+        "pairing": "matched",
+        "setup_worst_slack_ns": -21.415,
+        "hold_worst_slack_ns": -0.532,
+        "setup_tns_ns": -6266.912,
+        "min_period_ns": 31.41,
+        "max_slew_cap_fanout_violations": 9989
+      },
+      "typ": {
+        "stdcell_lib": "sg13g2_stdcell_typ_1p20V_25C.lib",
+        "sram_lib": "RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib",
+        "pairing": "matched",
+        "setup_worst_slack_ns": -10.15,
+        "hold_worst_slack_ns": -0.311,
+        "setup_tns_ns": -2477.992,
+        "min_period_ns": 20.15,
+        "max_slew_cap_fanout_violations": 8554
+      },
+      "fast": {
+        "stdcell_lib": "sg13g2_stdcell_fast_1p32V_m40C.lib",
+        "sram_lib": "RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib",
+        "pairing": "temperature mismatch: stdcell -40 C, SRAM -55 C",
+        "setup_worst_slack_ns": -3.268,
+        "hold_worst_slack_ns": -0.187,
+        "setup_tns_ns": -490.381,
+        "min_period_ns": 13.27,
+        "max_slew_cap_fanout_violations": 5905
+      }
+    },
+    "unpaired_or_missing_corners": [
+      "stdcell slow_1p35V_125C, typ_1p50V_25C, fast_1p65V_m40C: a different supply domain, no SRAM Liberty at these voltages (and outside 1.2 V +/- 10 %)",
+      "slow process at -40 C (cold slow) and fast process at 125 C (hot fast): no stdcell and no SRAM Liberty"
+    ]
+  }
+}

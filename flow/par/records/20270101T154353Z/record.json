@@ -1,0 +1,61 @@
+{
+  "route_record": "flow/par/records/20270101T143424Z/record.json",
+  "supersedes": {
+    "result": "flow/par/records/20270101T143424Z/gds-power.json sram_access",
+    "reason": "That check probed only the 1,440 SRAM terminals klt could not locate. klt skips every terminal of such a net, so an open at one of the other 1,443 terminals passed both checks. With the Via1 at DEF (691680, 451500) deleted, the earlier script returned its archived passing report unchanged. This check probes every DEF terminal of each skipped net and reports that open. The supply results are identical. No layout file changed."
+  },
+  "result": {
+    "gds-power.json": "Exit 0. 1,439 nets and 2,883 terminals, none disconnected.",
+    "open.json": "Exit 1. In-memory control: only sram_buf_24277/A on sram_net_24277 is disconnected.",
+    "sram-delay.json": "Slow rising CLK-to-DOUT delay of the three SRAM options in DR-0001 at the slew and load of the failing path. The slack of the two options not on the route is an estimate and omits the word select they need.",
+    "guides": "OpenROAD replay of the first repair after the archived pass 0, stopped before detailed routing. archived-guides.tcl.gz uses the Tcl of the recorded run. checked-guides.tcl.gz loads the same guides (guided.odb) and uses the local_guides.tcl listed below. Both write identical guides. The checked script rejects clk, sram_net_24277 and VDD without changing a guide. Each of the 42 nets starts in one bin with every pin inside the new region. Detailed routing was not repeated."
+  },
+  "commands": [
+    "python flow/par/gds_power.py flow/par/records/20270101T143424Z/npu_top.def.gz flow/par/records/20270101T143424Z/npu_top.gds.gz --pins flow/par/records/20270101T143424Z/par-response.json.gz > gds-power.json",
+    "python flow/par/gds_power.py flow/par/records/20270101T143424Z/npu_top.def.gz flow/par/records/20270101T143424Z/npu_top.gds.gz --pins flow/par/records/20270101T143424Z/par-response.json.gz --remove-via VIA_Via1_XY 691680 451500 > open.json",
+    "python3 -I flow/par/records/20270101T154353Z/sram_delay.py LIBERTY... > sram-delay.json",
+    "openroad -no_init -exit -threads 2 $WORK/guides.tcl   # archived-guides.tcl.gz, writes guided.odb",
+    "openroad -no_init -exit -threads 2 $WORK/new.tcl      # checked-guides.tcl.gz"
+  ],
+  "scope_note": "$WORK replaces the scratch directory. It holds the decompressed pass 0 database and the slow cell and SRAM Liberty under flow/build. The guide dumps list each guide (G), pin box (P) and block port count (B) in DEF units.",
+  "tools": {
+    "klayout_python": "0.30.14",
+    "OpenROAD": "26Q3-1510-g6cb3f2b704",
+    "OpenROAD_linux_amd64_image": "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b",
+    "Python": "3.12.3"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "liberty_blob_ids": {
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib": "88af471446a9fb8a7bf8cb38ad8fe1aa68339a99",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_512x64_c2_bm_bist_slow_1p08V_125C.lib": "1f907e69cd0578b77ffc7395bb503eb796d66154",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_slow_1p08V_125C.lib": "5bf9f229d15a450fb4585ef00f1b0794b980b1aa"
+  },
+  "input_sha256": {
+    "flow/par/records/20270101T143424Z/npu_top.def.gz": "87c04ad9e3855ee3c8b5cf0c92816c2c718ee44da6a739fb913cb6ec644bf805",
+    "flow/par/records/20270101T143424Z/npu_top.gds.gz": "de6e545d44531ee41cb6dde40eb85a176c64747a355002aec7e8637db7e9d5f4",
+    "flow/par/records/20270101T143424Z/par-response.json.gz": "103b981337f0d97b6866c945f909608bad539d91d4e890b4917263e4b5cb9f51",
+    "flow/par/records/20270101T143424Z/pass0/npu_top_route_pass_0.odb.gz": "347506a10f752ce7607ae66630b3d65fb4688a2cd906bc6b7cd1962dbef0eb19",
+    "flow/par/records/20270101T143424Z/stages/pnr_npu_top_route.tcl.gz": "bd078d7b3f1ebea995fcbf0bcbce3ca523c87c9af950f16b079ecc5144ad340f",
+    "flow/par/gds_power.py": "d9a49c4f12c8560c1a1bca588419312b5d53ce37553523c87ac6bbc05c38b029",
+    "flow/par/local_guides.tcl": "8fbd2758dd05de507bff93b986e81b9f70ce84fcb0ec370b9e5bd2a867d45546",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib": "9b804486ac1ccd8001836a42f65d74244877a925b553b9cdce831dc7ec1d4eb6",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_512x64_c2_bm_bist_slow_1p08V_125C.lib": "c09bbbe341c8ce701933d645198a4045e2cb53f5621842534722876e8243cb40",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_512x32_c2_bm_bist_slow_1p08V_125C.lib": "f23f9f8c41eff35014189b22a223295b91fd1db9d11655dba68f4591a2ed43e6",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib": "1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3"
+  },
+  "artifact_sha256": {
+    "archived-guides.tcl.gz": "8a555738d5220bc424cdd70e0605cf22cb2f9cad0b8ab2577e91871dd73efda1",
+    "checked-guides.tcl.gz": "58c8d622ebe08d58c0429a09d1c7d6ff672261bb2fb21c923ea9cca71cf3964c",
+    "gds-power.json": "556549f7824884cea80dcd8960afa42ba891f0102c10bf6d69e24e80e7ab7f39",
+    "guides-archived-script.txt.gz": "d5a0d25add2fb86e42296af0a5becc579adbfbe2296d4d7952eefcec063ec6f1",
+    "guides-before.txt.gz": "e3693357900ff623088df2da791a4f99026b00edb528a95b48efb6f09c4b0f42",
+    "guides-checked-script.txt.gz": "d5a0d25add2fb86e42296af0a5becc579adbfbe2296d4d7952eefcec063ec6f1",
+    "open.json": "100916c6564fd2358b514a334d3a18024f5da21bc5cee3a97890a1076697f6c5",
+    "sram-delay.json": "ba4364db41de99de938080e6dc5baacf6ea4a47ef2ed068f9a78639794b719bb",
+    "sram_delay.py": "704ee699c05bb45b123a45edf47aa3b1795b728337ab437fa3234b64297dad61"
+  }
+}

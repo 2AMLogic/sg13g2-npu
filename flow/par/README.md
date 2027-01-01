@@ -1,5 +1,9 @@
 # Four-bank NPU place and route
 
+See the [second route and extracted clock sweeps](closure.md) for the
+current handoff to #16. This page documents the original failed route,
+the shared floorplan and tool setup.
+
 The [distributed-tie request](records/20270101T074806Z/distributed.json)
 places four `RM_IHPSG13_2P_1024x32_c2_bm_bist` instances on a
 1,800 × 1,700 µm die. These are the lower-left coordinates in µm.
@@ -20,8 +24,9 @@ The pinned standard-cell LEF has no tapcell or endcap master. Both
 
 ## Check the archive offline
 
-From a clean checkout, run the following with Python 3.12. These checks
-use only the standard library and need no PDK, build tree or EDA tools.
+From a clean checkout, run the following with Python 3.12. The archive
+checks need only the standard library. Install `klayout==0.30.14` to
+include the geometry tests on small layouts.
 
 ```sh
 python3 -m unittest discover -s flow/par -v

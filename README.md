@@ -34,23 +34,26 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**The four-SRAM route failed timing and physical checks.** [Check the archive
-offline](flow/par/README.md#check-the-archive-offline) or inspect the
-[routed files and reports](flow/par/records/20270101T083330Z/record.json).
+**100 MHz target not met.** The [new four-SRAM route](flow/par/closure.md)
+clears routing DRC and antenna checks. [Check the archive offline](flow/par/README.md#check-the-archive-offline)
+or inspect the [routed files and reports](flow/par/records/20270101T143424Z/record.json).
 
-- The [router](flow/par/README.md#detailed-route-result) recorded 762 DRC
-  markers in its report and 761 in its final metric. Nine supply-short
-  markers cover five signal crossings. Antenna violations remain.
-- [Extracted timing](flow/par/README.md#extracted-timing-at-100-mhz) misses
-  setup by 4.382179 ns at 100 MHz. Slew and capacitance checks also fail.
-- [Layout verification](layout/README.md#merged-layout) is incomplete.
-  Partial DRC found SRAM enclosure and density violations. LVS comparison
-  never ran.
+- The [merged-GDS and power checks](flow/par/closure.md#routing-and-power)
+  find zero signal-to-supply shorts and reach all 448 SRAM supply figures.
+- [Extracted timing](flow/par/closure.md#extracted-timing) misses slow
+  setup by 2.038569 ns at 100 MHz. All three pairings pass at 50 MHz.
+  [DR-0002](spec/decision-records/DR-0002-routed-clock.md) sets 50 MHz as
+  the fallback signoff clock for this route only.
+- Full IHP layout DRC, LVS, ERC and measured area remain open in #16.
+  The [prior partial layout checks](layout/README.md#merged-layout)
+  describe the earlier failed route.
 - The [pinned RTL](upstream.lock.json) passes with behavioural banks and
-  PDK SRAM models. The [functional replay](verification/README.md#gate-level-replay)
+  PDK SRAM models. The [functional replay](flow/par/closure.md#functional-checks)
   covers 23 byte-exact cases with eight specified skips at each netlist level.
+  Three STATUS precedence checks and the drain/requantizer latency check
+  remain RTL-only.
 
-This baseline grants no waiver, frequency fallback, signoff or release.
+The route carries no waiver, signoff or release.
 Measured area requires a DRC-clean, LVS-matched layout under the
 [target specification](spec/target-spec.md).
 
@@ -79,7 +82,7 @@ view (sections 3.3 and 4). [Target specification](spec/target-spec.md)
 | Supported operations | Matrix multiply, 2-D convolution (`im2col`), INT32 bias add, per-tensor/channel requantize, ReLU | Depthwise separable convolution |
 | Numerical correctness | Bit-exact against the Python integer golden model across all 14+ RTL and post-synthesis/post-route gate-level suites | Bit-level formal multiplier & requantizer equivalence |
 | Standard-cell library & supply | `sg13g2_stdcell` + SG13G2 1P SRAM macros, 1.2 V ± 10 % (`1.08–1.32 V`), −40 °C to 125 °C | — |
-| Signoff clock (`f_clk`, post-route STA slow corner) | OPEN. Draft target 100 MHz on `sg13g2_stdcell` (fallback 50 MHz matching `sky130-npu`), gated on slow-corner SRAM `.lib` coverage | 150 MHz |
+| Signoff clock (`f_clk`, post-route STA slow corner) | Draft target 100 MHz on `sg13g2_stdcell` (fallback 50 MHz matching `sky130-npu`), gated on slow-corner SRAM `.lib` coverage. 100 MHz not met; 50 MHz fallback set for the #15 route ([DR-0002](spec/decision-records/DR-0002-routed-clock.md)) | 150 MHz |
 | Physical signoff | DRC clean (0 antenna, 0 spacing), gate-level LVS match including SRAM macro pins & power connectivity, `klt erc` clean | — |
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a

@@ -1,0 +1,52 @@
+{
+  "signal_nets": 79672,
+  "layers": {
+    "8": {
+      "wires": 877,
+      "VDD": 753773,
+      "VSS": 1556979
+    },
+    "10": {
+      "wires": 437766,
+      "VDD": 349987,
+      "VSS": 331581
+    },
+    "30": {
+      "wires": 175761,
+      "VDD": 52273,
+      "VSS": 195209
+    },
+    "50": {
+      "wires": 17410,
+      "VDD": 17533,
+      "VSS": 45591
+    },
+    "67": {
+      "wires": 1242,
+      "VDD": 3502,
+      "VSS": 3507
+    },
+    "126": {
+      "wires": 57,
+      "VDD": 1628,
+      "VSS": 1656
+    },
+    "134": {
+      "wires": 90,
+      "VDD": 572,
+      "VSS": 598
+    }
+  },
+  "signal_shorts": {
+    "VDD": [
+      "acc_flat[989]",
+      "u_array.b_w[33][1]",
+      "u_array.g_skew_b[7].g_delay.dly[4][1]"
+    ],
+    "VSS": [
+      "acc_flat[783]",
+      "net20536"
+    ]
+  },
+  "passed": false
+}

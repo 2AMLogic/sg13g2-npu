@@ -7,15 +7,17 @@ ratified on merge after independent EE and market reviewers approve this PR's
 current head. Neither reviewer may have authored the PR or the design. Each
 new push requires both reviews again. Rows marked **deferred** remain open.
 
-Decision record: [DR-0001](decision-records/DR-0001-target-spec.md). It gives
+Decision records: [DR-0001](decision-records/DR-0001-target-spec.md) gives
 the reason for every departure from the draft table in the README and the
 resolution condition for every deferred row.
+[DR-0002](decision-records/DR-0002-routed-clock.md) sets the R6 fallback for
+the #15 route.
 
 Issue #4 uses the frequencies and physical pass criteria below as implementation
 targets. Ratification of deferred rows requires the evidence listed in DR-0001
-and a subsequent review. The available block evidence is RTL simulation
-(section 2.4) and pre-layout synthesis and timing analysis (section 5.2).
-Post-layout frequency, area, throughput and power are still unmeasured.
+and a subsequent review. Post-route timing is measured by extracted STA on the
+#15 route: **the 100 MHz target is not met** and 50 MHz passes (section 5.2).
+Signoff area, throughput and power are still unmeasured.
 
 Upstream references are to `2AMLogic/sky130-npu` at commit
 `e4051d4d6a6b229302ba4ef0cfe952f460ea547c` ("upstream"). PDK references are to
@@ -31,7 +33,7 @@ Upstream references are to `2AMLogic/sky130-npu` at commit
 | R3 | Operations | GEMM, 2-D convolution (host `im2col`, per-tensor weights, zero point 0), INT32 bias add, requantize per tile operation, ReLU | none | depthwise separable convolution | target set; per-channel requantize and stretch deferred |
 | R4 | Numerical correctness | bit-exact against the integer golden model at RTL, post-synthesis and post-route (section 2.4) | none | formal equivalence of multiplier and requantizer | RTL set; both netlist levels and stretch deferred |
 | R5 | Cells and supply | `sg13g2_stdcell` + the R2 macro. Component operating envelope 1.08 to 1.32 V (nominal 1.2 V), −40 °C to 125 °C. No 1.08 V / −40 °C views at the PDK pin (section 3.3). | none | none | set for component selection |
-| R6 | Clock `f_clk`, post-route | 100 MHz | 50 MHz (section 5.2) | 110 MHz | deferred pending routed STA |
+| R6 | Clock `f_clk`, post-route | 100 MHz | 50 MHz (section 5.2) | 110 MHz | 50 MHz fallback set for the #15 route ([DR-0002](decision-records/DR-0002-routed-clock.md)); 100 MHz target not met; stretch deferred |
 | R7 | Physical signoff | section 6 | none | none | deferred pending routed layout and signoff reports |
 
 Not set by this document, and absent from the draft: area, power, I/O timing
@@ -178,7 +180,7 @@ The following rates are derived from the pinned RTL:
   the array does. With one operand resident and one reloaded (`2K` words, at
   least `4K` clocks) it is at most **25 %**. Result reads and control traffic
   are not counted and can only lower both. At 100 MHz these bounds are 0.8 and
-  1.6 GMAC/s.
+  1.6 GMAC/s. At 50 MHz they are 0.4 and 0.8 GMAC/s.
 
 ### 3.3 View inventory
 
@@ -271,11 +273,12 @@ at every frequency, even if typical-corner timing passes.
 
 | Level | `f_clk` | Period | Meaning |
 |---|---|---|---|
-| Target | 100 MHz | 10 ns | implementation target for #4 |
-| Fallback | 50 MHz | 20 ns | used only under the condition below |
-| Stretch | 110 MHz | 9.09 ns | reported if met; never required |
+| Target | 100 MHz | 10 ns | implementation target for #4; **not met** on the #15 route |
+| Fallback | 50 MHz | 20 ns | signoff clock for the #15 route under the condition below |
+| Stretch | 110 MHz | 9.09 ns | reported if met; never required; not run |
 
-All three are **proposed requirements, not measurements**. For scale, the macro
+These are requirements. The routed results below are the measurements. For
+scale, the macro
 slow-corner Liberty gives a clock-to-output of 7.30 to 7.71 ns across its
 slew and load table, leaving about 2.3 to 2.7 ns at 100 MHz for the bank
 multiplexer, capture setup and clock skew.
@@ -285,8 +288,20 @@ A pre-layout STA of the synthesized netlist
 close: the minimum period is 31.16 ns at slow, 20.44 ns at typ and 13.89 ns at
 fast. At slow the worst setup path runs from register to register (−21.156 ns),
 and worst hold slack is −0.531 ns. Hold slack is negative at all three pairings.
-The netlist has ideal clocks and no placement, buffering or wires. Routed
-timing at all three frequencies remains open.
+The netlist has ideal clocks and no placement, buffering or wires.
+
+Extracted timing on the [#15 route](../flow/par/closure.md#extracted-timing)
+gives these worst results across the three pairings, all at slow:
+
+| `f_clk` | Setup slack | Setup TNS | Hold slack | Hold TNS | Section 5.1 |
+|---|---:|---:|---:|---:|---|
+| [100 MHz](../flow/par/records/20270101T143424Z/timing/summary.json) | −2.038569 ns | −59.773026 ns | +0.037329 ns | 0 | **not met** |
+| [50 MHz](../flow/par/records/20270101T143424Z/timing-50/summary.json) | +7.961431 ns | 0 | +0.037329 ns | 0 | met |
+
+All 32 failing endpoints at 100 MHz are `wb_dat_o`, limited by the SRAM read
+path. The [assumptions](decision-records/DR-0002-routed-clock.md#timing-assumptions)
+include zero clock uncertainty and unloaded ports. Timing at 110 MHz remains
+open.
 
 **Fallback condition.** 50 MHz becomes the signoff clock only when all hold:
 (a) a committed post-route run at 100 MHz fails the pass rule; (b) its failing
@@ -296,6 +311,11 @@ settings, with no change to the pinned RTL or to this row) still fails; and
 (d) a committed 50 MHz run passes section 5.1 and a new decision record under
 `spec/` citing those runs is ratified. Report a 50 MHz result without that
 record as "target not met".
+
+[DR-0002](decision-records/DR-0002-routed-clock.md) is that record for the #15
+route only. It cites the evidence for (a) to (d). Report the result as "50 MHz
+fallback, 100 MHz target not met". Any other route, or a physical change to
+this one, must meet the condition again.
 
 ## 6. Physical signoff (R7)
 

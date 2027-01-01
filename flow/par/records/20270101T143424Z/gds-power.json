@@ -1,0 +1,54 @@
+{
+  "signal_nets": 63966,
+  "layers": {
+    "8": {
+      "wires": 877,
+      "VDD": 763880,
+      "VSS": 1563951
+    },
+    "10": {
+      "wires": 336190,
+      "VDD": 349840,
+      "VSS": 331488
+    },
+    "30": {
+      "wires": 127368,
+      "VDD": 52168,
+      "VSS": 195172
+    },
+    "50": {
+      "wires": 6893,
+      "VDD": 17504,
+      "VSS": 45586
+    },
+    "67": {
+      "wires": 626,
+      "VDD": 3502,
+      "VSS": 3507
+    },
+    "126": {
+      "wires": 53,
+      "VDD": 1628,
+      "VSS": 1656
+    },
+    "134": {
+      "wires": 90,
+      "VDD": 572,
+      "VSS": 598
+    }
+  },
+  "signal_shorts": {
+    "VDD": [],
+    "VSS": []
+  },
+  "passed": true,
+  "sram_access": {
+    "nets": 1439,
+    "pins_per_instance": {
+      "u_banks.g_bank[0].u_bank.genblk1.g_macro.u_macro": 360,
+      "u_banks.g_bank[1].u_bank.genblk1.g_macro.u_macro": 360,
+      "u_banks.g_bank[2].u_bank.genblk1.g_macro.u_macro": 360,
+      "u_banks.g_bank[3].u_bank.genblk1.g_macro.u_macro": 360
+    }
+  }
+}
