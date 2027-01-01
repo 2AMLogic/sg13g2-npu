@@ -1,0 +1,52 @@
+{
+  "executed": [
+    "test_back_to_back",
+    "test_bank_window_does_not_alias_bias",
+    "test_bus_error_denied_and_unmapped",
+    "test_constrained_random",
+    "test_errors_write_nothing",
+    "test_far_offsets_write_nothing",
+    "test_immediate_restart/reset=pin",
+    "test_immediate_restart/reset=soft",
+    "test_irq_level_and_gate",
+    "test_k_extremes",
+    "test_overlapped_fill",
+    "test_partial_sel_bank_window",
+    "test_partial_sel_ctrl_status",
+    "test_partial_sel_registers",
+    "test_register_readback_and_reset",
+    "test_requant_edges",
+    "test_reset_mid_run",
+    "test_soft_reset_mid_run",
+    "test_stb_without_cyc",
+    "test_workload_conv_3x3_a",
+    "test_workload_conv_3x3_edge",
+    "test_workload_mm_fc",
+    "test_workload_mm_smoke"
+  ],
+  "skipped": [
+    "test_done_set_beats_status_w1c",
+    "test_requant_latency_matches_req_lat",
+    "test_shared_bank_boundary/shared=A/side=above",
+    "test_shared_bank_boundary/shared=A/side=below",
+    "test_shared_bank_boundary/shared=B/side=above",
+    "test_shared_bank_boundary/shared=B/side=below",
+    "test_soft_reset_beats_done_set",
+    "test_start_beats_done_set"
+  ],
+  "tests": 23,
+  "failures": 0,
+  "runs": [
+    "cda84b27",
+    "faa7595a",
+    "e6fc6b1c",
+    "9fbc3683"
+  ],
+  "source_sha256": {
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_1024x32_c2_bm_bist.v": "0316674d9cf85d97aa863acda271c108753661c450f394e267966e47de13a438",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v": "2aee72d964fb6cdc7ca0cc92d00b60baf03059b28f744cc0547a430f35c72d08",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/verilog/sg13g2_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+    "flow/build/sim-export/functional.v": "6d3daf9fd6a2142d83a17bc8373e52c3e1fbeca3c2a4f0ba4c27e2c5f03739d4",
+    "flow/build/verify/export/npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+  }
+}

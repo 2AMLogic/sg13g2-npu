@@ -1,0 +1,4 @@
+# Installed on the batch instance before layout/batch.py runs.
+# Keep the second line equal to klt_install in toolchain.json.
+klayout==0.30.14
+git+https://github.com/2AMLogic/klayout-tools@d79d5c84985be308aac0a1566ada70478f8441ae

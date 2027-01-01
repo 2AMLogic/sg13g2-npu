@@ -1,0 +1,118 @@
+{
+  "top": "npu_top",
+  "ARRAY_N": 8,
+  "route_record": "flow/par/records/20270101T143424Z/record.json",
+  "route_record_sha256": "95f5c99c0dc52191ae0d4ab609d5053be3029cfbd1bd1cfea611e5545eadfadf",
+  "source_commit": "c4fb0e51eecccec0b3abeb7fc5ccbe5019010d76",
+  "tools": {
+    "klt": "0.10.19.dev24+gd79d5c84985b",
+    "klt_commit": "d79d5c84985be308aac0a1566ada70478f8441ae",
+    "OpenROAD": "26Q3-1510-g6cb3f2b704",
+    "klayout_python": "0.30.14",
+    "KLayout_native": "0.30.12",
+    "OpenROAD_linux_amd64_image": "openroad/orfs@sha256:bda67bf258143f83893811d0aec0a4a304767d0b033027c90ac350e645a32337",
+    "Python": "3.12.3",
+    "Icarus": "13.0 (stable) (v13_0)",
+    "cocotb": "2.0.1"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "pdk_inputs": "See pdk_view_sha256 and liberty_blob_ids in the route record. The standalone KLayout binary is 0.30.12, the Python package and klt tested version are 0.30.14.",
+  "status": "Failed density on the #15 GDS. Other original-route checks below have no signoff verdict. No waivers.",
+  "exports": {
+    "npu_top.gds": "f5b1757e66f74992e1c81c34a6d02e337a52369bd1a80d5b77ed40ec576789e3",
+    "npu_top.def": "de6832bdea5e0018d238f34797fda84deaf5c6488451bddbf5c7a13e64147739",
+    "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82",
+    "npu_top.spef": "0aa47924846825d523d23922e0f9e2244009fad15315ab14b2c72416f7391fe8",
+    "npu_top_route.odb": "27cb1cd4ecad93536743bedf6a762c775ec1fcf09376048a974283df28667a3b"
+  },
+  "input_sha256": {
+    "layout/drc.py": "103ff7598d6f8e0b4549a825e80085e84b262da8003a6c98b3aae68b55d2a00d",
+    "layout/lvs.py": "3e955569246d15c4f9f158e18575e208063b72a3d456fa477976e96d90bc70bb",
+    "layout/lvs.json": "2256410b95c3edda995d42dee8cc42fcde83ad321a670fec64e79fa5f768bbe6",
+    "layout/erc.json": "5453c2ecef0e0aefb865297e68ce6a60038df25496002279f2d181b480fde9e6",
+    "layout/toolchain_pin.py": "810ceaebaa0008f209759ce8493ae1acd43791dde4decc7e97f1f968f22fc2b3",
+    "layout/toolchain.json": "540c3782a996020c38604b4cfe305f1a11a82d5fea62f01aeb57287a26ddb352"
+  },
+  "commands": [
+    "python layout/toolchain_pin.py",
+    "python layout/drc.py flow/build/par/npu_top.gds --deck density",
+    "python layout/drc.py flow/build/par/npu_top.gds --deck maximal",
+    "python layout/lvs.py",
+    "klt erc --validate-spec layout/erc.json --format json",
+    "klt erc flow/build/par/npu_top.gds layout/erc.json --findings-only --compact --progress --format json -o flow/build/erc.json",
+    "flow/par/power.sh"
+  ],
+  "native": {
+    "density": {
+      "status": "violations",
+      "coverage_known": false,
+      "violation_count": 66,
+      "rule_counts": {
+        "AFil.g": 1,
+        "M1.j": 1,
+        "M2.j": 1,
+        "M2Fil.h": 16,
+        "M3.j": 1,
+        "M3Fil.h": 10,
+        "M4.j": 1,
+        "M4Fil.h": 16,
+        "M5.j": 1,
+        "M5Fil.h": 16,
+        "TM1.c": 1,
+        "TM2.c": 1
+      },
+      "attribution": "8 whole-die and 58 local windows on npu_top. No marker lies entirely within an SRAM."
+    },
+    "main": "Not run on this input in this session. The density failure required a physical change.",
+    "antenna": "Not run on this input in this session. See the filled run.",
+    "maximal": {
+      "status": "incomplete",
+      "reason": "Native timeout after 3600 s. No marker database or klt verdict.",
+      "peak_rss_bytes": 2877038592,
+      "runner": "layout/drc.py with category inventory as in 67c97fa7be961a225b57b299ce11a748db772d25. The density run used the source_commit runner."
+    }
+  },
+  "extraction": "Stopped during abstract_cell_tied_pin_check after wiring and joining pins to prioritize extraction on the filled layout under memory pressure. No LVS comparison.",
+  "erc": "Specification valid. Stopped in gate_loop under memory pressure to prioritize the filled layout. No ERC verdict.",
+  "power": "Replayed intact and open, both endpoint reports identical to the referenced #15 run.",
+  "timing": "Unmodified #15 route only. DR-0002 applies. 50 MHz fallback, 100 MHz target not met.",
+  "next": "flow/par/records/20270101T191111Z/record.json",
+  "artifact_sha256": {
+    "density-run.log.gz": "cfa4db6e6c4b8686eab96c25dd4bcd033f84edc1e8956a333d3468e59f8809b0",
+    "drc/density/deck-stdout.log.gz": "75b0f85e29bab52a015e0bc4dc3f5ccf2f5ffd57155375bd684bdcb6da48590e",
+    "drc/density/report.lyrdb.gz": "07b3125acffecfd9b74104f90379c946366488b9835f5aac79fc5adb3ba76f13",
+    "drc/density.json.gz": "2c23a7289bd86dfbc555e318d2c92b57b54349a35a721d8baa4e255344a33016",
+    "drc/maximal.log.gz": "4d1fa1dc3ae3fec4d1b350b38254a0d310433eb020c54f184469310ed1a79f28",
+    "erc-run.log.gz": "2b0e90375d71484219f3807a15eb93a93ec3bef6e500f17ff683c9d4565fee76",
+    "erc-spec.json.gz": "5f78e494446276d5eb60aee62ef45ae43d006ad12e15610e82c5f30ef4ea7e49",
+    "lvs-run.log.gz": "4a3d64242b08b7ce9d6e9c3285d762b6da9203080d56fca61850d24dc86efd01",
+    "maximal-run.log.gz": "06f39777e137faa96da5ac0689be46464350e7806315b001615fd54a407ef932",
+    "power/endpoints.json": "b67965794b33377075bf4723776300a2ecf0018ab44639b608905a77e39f31f3",
+    "power/intact-VDD.log.gz": "4da25741178e4d58913dbe852a1787d71bb7a65158718c7bcfb49ddfa4bde424",
+    "power/intact-VSS.log.gz": "eca0cc7149331a2054c025999303d7ca770728b2089dadff0a189c458077275d",
+    "power/open-VDD.log.gz": "10c946651cba287e6b29d3955bb756d7a8e284ca7e9638c5306a89047db460e1",
+    "power/open-VSS.log.gz": "eca0cc7149331a2054c025999303d7ca770728b2089dadff0a189c458077275d",
+    "power/open.json": "673ac1a36d6750a33b2dd66dc1200846c4ec9cd63606dfd75cf5131dff530112",
+    "power/open.log.gz": "6480f027f0f380a040855af2399235c562e3b3f6697fc110eb0f53ab0ae3003a"
+  },
+  "uncompressed_sha256": {
+    "density-run.log.gz": "c4bbaa7cfb4423d81bfc4a5df3b6194dcab6480b3f7ab6eb06728b56303fee74",
+    "drc/density/deck-stdout.log.gz": "a3f39659c930d111b64b31f2d89d54166f82b6558cd31662a08d895c2ee7fae8",
+    "drc/density/report.lyrdb.gz": "563163b85f0f9e8c08f1cf42685f69fe54c599249815c4ce9e8e5eb3b33bd2d1",
+    "drc/density.json.gz": "6610ca651cd6533b014f0abf3df12c067f41d8e6fa60b88b3c5b103284714780",
+    "drc/maximal.log.gz": "667441d1b722462847183fe79fbd3198045e5a9203c4693c47e6cec19d2ca390",
+    "erc-run.log.gz": "136c805a8ef072534d081fd5cb8e743e9fe5b9f2b013f2815ad9b2d0a9a83a62",
+    "erc-spec.json.gz": "1d3c5db4184e721deed66f9a2459199fe69ba74b3f0bdce132c916e72c5822c1",
+    "lvs-run.log.gz": "80d4ffd3da41b810b43e20c331c548c6b116dffaa92b4dd8a3c0b92a7707b547",
+    "maximal-run.log.gz": "e01765aeaa776bd12351194554488be79b327a761af31c9ba8766440ef48d9fd",
+    "power/intact-VDD.log.gz": "8b381cccae8445bcaa299bfe7faa8bd46a13718cc893b9e6efa38cb0e1076e42",
+    "power/intact-VSS.log.gz": "053f736d85d11e715151710879ba132ae77441fae8693cf115228f040e78dccd",
+    "power/open-VDD.log.gz": "1c44e7c1a4856c0649fe5ca981e4d69b57e95eb2cf4c5bf48390aace788d1c66",
+    "power/open-VSS.log.gz": "053f736d85d11e715151710879ba132ae77441fae8693cf115228f040e78dccd",
+    "power/open.log.gz": "87c7b825526fc9861b450d3c0110d9b6cf0c576e9c2e242c650d45143d8ad58c"
+  }
+}
