@@ -11,7 +11,6 @@ flow/synth/records/ (append-only). No timing closure is claimed: the netlist is
 unplaced, unbuffered, with an ideal clock and no wire parasitics.
 """
 
-import hashlib
 import json
 import re
 import subprocess
@@ -49,7 +48,7 @@ UNPAIRED = [
 
 
 def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return fetch.digest(Path(path).read_bytes())
 
 
 def ys_quote(path):
