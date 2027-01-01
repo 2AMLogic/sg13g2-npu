@@ -1,0 +1,135 @@
+{
+  "passed": true,
+  "endpoints": [
+    {
+      "instance": "u_banks.g_bank\\[0\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VDD!",
+      "net": "VDD",
+      "metal4_figures": 40,
+      "reached": 40,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[0\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VDDARRAY!",
+      "net": "VDD",
+      "metal4_figures": 32,
+      "reached": 32,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[0\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VSS!",
+      "net": "VSS",
+      "metal4_figures": 40,
+      "reached": 40,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[1\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VDD!",
+      "net": "VDD",
+      "metal4_figures": 40,
+      "reached": 40,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[1\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VDDARRAY!",
+      "net": "VDD",
+      "metal4_figures": 32,
+      "reached": 32,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[1\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VSS!",
+      "net": "VSS",
+      "metal4_figures": 40,
+      "reached": 40,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[2\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VDD!",
+      "net": "VDD",
+      "metal4_figures": 40,
+      "reached": 40,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[2\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VDDARRAY!",
+      "net": "VDD",
+      "metal4_figures": 32,
+      "reached": 32,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[2\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VSS!",
+      "net": "VSS",
+      "metal4_figures": 40,
+      "reached": 40,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[3\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VDD!",
+      "net": "VDD",
+      "metal4_figures": 40,
+      "reached": 40,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[3\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VDDARRAY!",
+      "net": "VDD",
+      "metal4_figures": 32,
+      "reached": 32,
+      "crossed": 0,
+      "connected": true
+    },
+    {
+      "instance": "u_banks.g_bank\\[3\\].u_bank.genblk1.g_macro.u_macro",
+      "pin": "VSS!",
+      "net": "VSS",
+      "metal4_figures": 40,
+      "reached": 40,
+      "crossed": 0,
+      "connected": true
+    }
+  ],
+  "metal1_rail_crossings": [
+    {
+      "instance": "u_banks.g_bank\\[0\\].u_bank.genblk1.g_macro.u_macro",
+      "VDD": 0,
+      "VSS": 0
+    },
+    {
+      "instance": "u_banks.g_bank\\[1\\].u_bank.genblk1.g_macro.u_macro",
+      "VDD": 0,
+      "VSS": 0
+    },
+    {
+      "instance": "u_banks.g_bank\\[2\\].u_bank.genblk1.g_macro.u_macro",
+      "VDD": 0,
+      "VSS": 0
+    },
+    {
+      "instance": "u_banks.g_bank\\[3\\].u_bank.genblk1.g_macro.u_macro",
+      "VDD": 0,
+      "VSS": 0
+    }
+  ]
+}

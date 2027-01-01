@@ -47,12 +47,15 @@
     "                         (klayout-tools' own pyproject.toml pins a",
     "                         floor of its own; recorded here so a drift",
     "                         in *this* repo's pin is visible next to",
-    "                         klt's)."
+    "                         klt's).",
+    "",
+    "#4 floorplan checkpoint: four IHP SRAMs on the tapless SG13G2 grid. This revision reproduces klayout-tools#12389 during DEF/GDS merge. Update the pin and recheck the stored DEF after the fix."
   ],
-  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@377a371962bfb448fdf6ff67c444ed79983102dc",
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@0a912b9a152e0dcf5902f8574f8946d224d39102",
   "klt_required_commands": [
-    "drc"
+    "drc",
+    "place-and-route"
   ],
-  "klt_last_verified_commit": "377a371962bfb448fdf6ff67c444ed79983102dc",
+  "klt_last_verified_commit": "0a912b9a152e0dcf5902f8574f8946d224d39102",
   "klayout_package_min": "klayout>=0.30"
 }
