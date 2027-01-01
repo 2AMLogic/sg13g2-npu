@@ -1,6 +1,7 @@
 """Run the pinned IHP SG13G2 KLayout decks and the klt curated subset."""
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -20,6 +21,8 @@ def run(gds, out, name):
     deck = DECKS[name]
     args = ["klt", "drc", gds, "--format", "json", "--portable-paths",
             "--pdk", "ihp-sg13g2", "--pdk-root", PDK.parent]
+    env = os.environ.copy()
+    env.pop("KLT_DRC_CHECKPOINT", None)
     if deck:
         args += ["--engine", "klayout", "--timeout-s", "3600",
                  "--deck-file", PDK / "libs.tech/klayout/tech/drc" / deck,
@@ -28,11 +31,13 @@ def run(gds, out, name):
                  "--deck-var", "density=true", "--keep-deck-artifacts", out / name,
                  "--omit-deck-output"]
     else:
-        # Bound serialization only. The curated deck counts all markers.
+        # Keep every marker in the per-rule checkpoint, including the
+        # large groups in the SRAM. Limit only the JSON summary examples.
+        env["KLT_DRC_CHECKPOINT"] = str(out / "curated.ndjson")
         args += ["--deck", "sg13g2", "--max-violations", "100"]
     report = out / f"{name}.json"
     with report.open("x") as fp:
-        result = subprocess.run(args, stdout=fp)
+        result = subprocess.run(args, stdout=fp, env=env)
     if not report.stat().st_size:
         raise RuntimeError(f"{name} produced no report (exit {result.returncode})")
     data = json.loads(report.read_text())

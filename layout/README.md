@@ -28,8 +28,8 @@ JSON report per deck and keeps the KLayout marker databases in
 `coverage_unknown` leaves a gap even with zero markers.
 
 The fifth run uses klt's curated `sg13g2` subset. It cannot certify the
-full IHP rule set. The report counts every hit and limits the serialized
-examples to 100. To rerun one deck use `--deck main`, `antenna`,
+full IHP rule set. The JSON summary counts every hit and shows up to 100 examples.
+The per-rule checkpoint in `curated.ndjson` retains all markers. To rerun one deck use `--deck main`, `antenna`,
 `density`, `maximal` or `curated` with a fresh `--out` directory.
 Never subtract a standalone SRAM result from the routed count.
 

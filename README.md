@@ -9,7 +9,8 @@ This IHP SG13G2 port of [`sky130-npu`](https://github.com/2AMLogic/sky130-npu)
 implements an output-stationary `8 × 8` (`64`-MAC) `INT8 × INT8 → INT32`
 accelerator with bias, requantization, ReLU and four SRAM banks (`16 KB` total).
 The RTL passes bit-exact simulation against the integer golden model and
-synthesizes to `sg13g2_stdcell`. Placement and routing are pending.
+synthesizes to `sg13g2_stdcell`. The [implementation flow](flow/par/README.md)
+places one IHP dual-port SRAM per bank.
 
 ## Status
 
@@ -18,9 +19,8 @@ Area (measured, post-layout): not yet measured
 Design stage: spec
 ```
 
-<!-- The two fields above are correct as they stand for a repo where nothing is
-     built yet, so there is nothing to fill in here — only to keep current. They
-     are a fixed-location summary a chip-level integrator reads without parsing
+<!-- The two fields above are a fixed-location summary that a
+     chip-level integrator reads without parsing
      the prose below, so the keys, their spelling, and their order do not change.
 
      Area (measured, post-layout): the as-built area of a DRC-clean,
@@ -34,24 +34,13 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Early implementation.** The `sky130-npu` RTL is pinned
-([`upstream.lock.json`](upstream.lock.json)), an SG13G2 SRAM bank wrapper exists,
-and the integer-golden cocotb suite passes in RTL simulation with behavioural
-banks and with the PDK's SRAM Verilog models. `npu_top` synthesizes onto
-`sg13g2_stdcell`, with pre-layout STA recorded in
-[`flow/synth/records/`](flow/synth/records/). Nothing has been placed, routed,
-taped out or measured, and no timing closure is claimed.
-
-**What does not exist yet:** no gate-level simulation, no floorplan or routed
-GDS, no DRC/LVS/ERC.
-
-**Not being built yet, and what it waits on:**
-
-- **Macro-dominated floorplan, PDN, and multi-corner STA.** `sky130-npu` showed
-  that 4-macro placement, power-strap halo routing, and slow-corner SRAM Liberty
-  views set the signoff clock; the PDN rules must be wired cleanly for SG13G2
-  before claiming timing closure. The requirements are in
-  [`spec/target-spec.md`](spec/target-spec.md), sections 5 and 6.
+The [pinned RTL](upstream.lock.json) passes integer-golden cocotb simulation
+with behavioural banks and the PDK SRAM models. The repository records
+[pre-layout synthesis and timing](flow/synth/records/), a [four-SRAM
+floorplan and power grid](flow/par/README.md) and [layout checks](layout/README.md).
+The clock and physical signoff targets remain deferred under
+[sections 5 and 6 of the target specification](spec/target-spec.md).
+The area field requires a DRC-clean, LVS-matched layout.
 
 ## Built agent-native
 
@@ -93,7 +82,7 @@ in this repo, and a new push to the PR starts the reviews over.
 
 ```
 flow/          synthesis + place-and-route (Yosys, OpenROAD)
-layout/        physical verification (DRC/LVS) + its tooling; artifact locations set by the adopted flow
+layout/        physical verification (DRC, LVS and supply ERC)
 measurements/  silicon characterization (empty until tape-out)
 rtl/           Verilog sources
 spec/          ratified spec + decision records

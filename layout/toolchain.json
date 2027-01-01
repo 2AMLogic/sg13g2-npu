@@ -49,7 +49,7 @@
     "                         in *this* repo's pin is visible next to",
     "                         klt's).",
     "",
-    "#4 floorplan checkpoint: four IHP SRAMs on the tapless SG13G2 grid. This revision reproduces klayout-tools#12389 during DEF/GDS merge. Update the pin and recheck the stored DEF after the fix.",
+    "#4 floorplan checkpoint: four IHP SRAMs on the tapless SG13G2 grid. At 0a912b9a the stored DEF reproduced klayout-tools#12389 during DEF/GDS merge.",
     "",
     "#4: klayout-tools#12395 distinguishes defined, referenced empty SRAM leaves from missing masters at DEF/GDS merge. Include the routed gate-level LVS and supply ERC commands."
   ],
