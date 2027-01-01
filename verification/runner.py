@@ -337,6 +337,8 @@ def main(argv=None):
             "suite_problems": problems,
         }
     skipped = skipped_cases(xunit_file)
+    executed = [c.get("name", "") for c in ET.parse(xunit_file).iter("testcase")
+                if c.find("skipped") is None]
     results = json.loads(results_file.read_text()) if results_file.exists() else {}
     results_file.unlink(missing_ok=True)
     xunit_file.unlink()
@@ -357,6 +359,7 @@ def main(argv=None):
             "simulator": version,
             "passed": passed,
             "tests": tests,
+            "executed": executed,
             "skipped": skipped,
             "failures": failures,
             "seed": seed,

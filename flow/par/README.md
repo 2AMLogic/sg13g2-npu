@@ -68,8 +68,11 @@ python flow/par/simulate.py flow/build/par/npu_top.v
   Icarus leaves the standard cells' delayed inputs undriven. In a scratch
   copy, `simulate.py` removes specify blocks and connects each delayed
   input directly to its port, retaining the PDK logic and primitives.
-  The functional suite requires 23 executed cases and the exact eight
-  skips in section 2.4. Four are 4×4 bank-boundary cases. The four RTL
+  Four Icarus processes run disjoint case lists. Each process records the
+  unselected cases as skipped in its own XML. The combined summary checks
+  the executed names for omissions and duplicates and reports only cases
+  skipped by every process. It requires 23 runs and the eight skips in
+  section 2.4. Four are 4×4 bank-boundary cases. The four RTL
   hierarchy checks for same-cycle STATUS precedence and drain/requantizer
   latency do not run on a netlist. This does not verify timing.
 - **Physical verification.** Follow [the layout checks](../../layout/README.md)
