@@ -1,0 +1,115 @@
+{
+  "scope": "One-based indices into npu_top_route_drc.rpt for every named SRAM or marker bounding box that overlaps or touches a placed LEF outline. An intersection does not establish the source of a violation.",
+  "banks": [
+    {
+      "instance": "u_banks.g_bank\\[0\\].u_bank.genblk1.g_macro.u_macro",
+      "markers": [
+        {
+          "marker": 42,
+          "kind": "Metal Spacing",
+          "layer": "Metal2",
+          "names_instance": true,
+          "intersection": "inside"
+        },
+        {
+          "marker": 746,
+          "kind": "Short",
+          "layer": "Metal5",
+          "names_instance": false,
+          "intersection": "inside"
+        },
+        {
+          "marker": 747,
+          "kind": "Short",
+          "layer": "Metal5",
+          "names_instance": false,
+          "intersection": "inside"
+        },
+        {
+          "marker": 748,
+          "kind": "Short",
+          "layer": "Metal5",
+          "names_instance": false,
+          "intersection": "inside"
+        },
+        {
+          "marker": 749,
+          "kind": "Short",
+          "layer": "Metal5",
+          "names_instance": false,
+          "intersection": "inside"
+        },
+        {
+          "marker": 750,
+          "kind": "Short",
+          "layer": "Metal5",
+          "names_instance": false,
+          "intersection": "inside"
+        }
+      ]
+    },
+    {
+      "instance": "u_banks.g_bank\\[1\\].u_bank.genblk1.g_macro.u_macro",
+      "markers": [
+        {
+          "marker": 305,
+          "kind": "Metal Spacing",
+          "layer": "Metal2",
+          "names_instance": false,
+          "intersection": "inside"
+        },
+        {
+          "marker": 307,
+          "kind": "Metal Spacing",
+          "layer": "Metal2",
+          "names_instance": true,
+          "intersection": "inside"
+        },
+        {
+          "marker": 308,
+          "kind": "Metal Spacing",
+          "layer": "Metal2",
+          "names_instance": true,
+          "intersection": "inside"
+        },
+        {
+          "marker": 751,
+          "kind": "Short",
+          "layer": "Metal5",
+          "names_instance": false,
+          "intersection": "inside"
+        }
+      ]
+    },
+    {
+      "instance": "u_banks.g_bank\\[2\\].u_bank.genblk1.g_macro.u_macro",
+      "markers": []
+    },
+    {
+      "instance": "u_banks.g_bank\\[3\\].u_bank.genblk1.g_macro.u_macro",
+      "markers": [
+        {
+          "marker": 314,
+          "kind": "Metal Spacing",
+          "layer": "Metal2",
+          "names_instance": true,
+          "intersection": "boundary"
+        },
+        {
+          "marker": 315,
+          "kind": "Metal Spacing",
+          "layer": "Metal2",
+          "names_instance": false,
+          "intersection": "boundary"
+        },
+        {
+          "marker": 316,
+          "kind": "Metal Spacing",
+          "layer": "Metal2",
+          "names_instance": false,
+          "intersection": "boundary"
+        }
+      ]
+    }
+  ]
+}

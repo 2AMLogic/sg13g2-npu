@@ -142,12 +142,18 @@ def parse_args(argv):
         "repeatable (covers all its parametrized cases)",
     )
     p.add_argument(
+        "--exact-skips", action="store_true",
+        help="require exactly the individual case names supplied to --allow-skip",
+    )
+    p.add_argument(
         "--seed",
         default=env("NPU_SEED", ""),
         help="random-test seed, exported as NPU_SEED and recorded; drawn "
         "fresh when empty (env NPU_SEED)",
     )
     args = p.parse_args(argv)
+    if args.exact_skips and args.require_tests is None:
+        p.error("--exact-skips requires --require-tests")
     raw = args.param or (
         [] if args.baked_param else env("HDL_PARAMS", "ARRAY_N=8").split()
     )
@@ -165,35 +171,48 @@ def icarus_version():
     return m.group(0) if m else out.splitlines()[0] if out else "unknown"
 
 
-def count_results(xml_path):
-    """Executed cases and failures among them.
+def read_results(xml_path):
+    """Executed and skipped case names and the number of failures.
 
     A ``--testcase`` filter leaves the unselected tests in the XML as
     ``<testcase>`` elements with a ``<skipped>`` child; they never ran, so
     they are not counted (see verification/records/README.md).
     """
-    tests = failures = 0
-    for case in ET.parse(xml_path).getroot().iter("testcase"):
-        if case.find("skipped") is not None:
-            continue
-        tests += 1
-        if case.find("failure") is not None or case.find("error") is not None:
-            failures += 1
-    return tests, failures
-
-
-def suite_problems(xml_path, required, allowed_skips):
-    """Why the run in ``xml_path`` is not the required suite; empty if it is."""
-    problems = []
-    tests, _ = count_results(xml_path)
-    if tests != required:
-        problems.append(f"{tests} cases executed, {required} required")
+    executed, skipped = [], []
+    failures = 0
     for case in ET.parse(xml_path).getroot().iter("testcase"):
         name = case.get("name", "")
-        if case.find("skipped") is not None and not any(
-            name == a or name.startswith(a + "/") for a in allowed_skips
-        ):
-            problems.append(f"skipped but not allowed: {name}")
+        if case.find("skipped") is not None:
+            skipped.append(name)
+            continue
+        executed.append(name)
+        if case.find("failure") is not None or case.find("error") is not None:
+            failures += 1
+    return executed, skipped, failures
+
+
+def count_results(xml_path):
+    """Count executed cases and failures among them."""
+    executed, _, failures = read_results(xml_path)
+    return len(executed), failures
+
+
+def suite_problems(xml_path, required, allowed_skips, exact=False):
+    """Why the run in ``xml_path`` is not the required suite; empty if it is."""
+    problems = []
+    executed, skipped, _ = read_results(xml_path)
+    if len(executed) != required:
+        problems.append(f"{len(executed)} cases executed, {required} required")
+    if exact:
+        names = executed + skipped
+        if "" in names or len(names) != len(set(names)):
+            problems.append("missing or duplicate case name")
+        if sorted(skipped) != sorted(allowed_skips):
+            problems.append(f"expected skips {allowed_skips}, got {skipped}")
+    else:
+        for name in skipped:
+            if not any(name == a or name.startswith(a + "/") for a in allowed_skips):
+                problems.append(f"skipped but not allowed: {name}")
     return problems
 
 
@@ -309,16 +328,18 @@ def main(argv=None):
                 test_filter=args.testcase or None,
                 extra_env=sim_settings,
             )
-    tests, failures = count_results(xunit_file)
+    executed, skipped, failures = read_results(xunit_file)
+    tests = len(executed)
     passed = tests > 0 and failures == 0
     suite = {}
     if args.require_tests is not None:
-        problems = suite_problems(xunit_file, args.require_tests, args.allow_skip)
+        problems = suite_problems(xunit_file, args.require_tests, args.allow_skip, args.exact_skips)
         for problem in problems:
             print(f"incomplete suite: {problem}", file=sys.stderr)
         passed = passed and not problems
         suite = {
             "required_tests": args.require_tests,
+            "exact_skips": args.exact_skips,
             "allowed_skips": args.allow_skip,
             "suite_problems": problems,
         }
@@ -342,6 +363,8 @@ def main(argv=None):
             "simulator": version,
             "passed": passed,
             "tests": tests,
+            "executed": executed,
+            "skipped": skipped,
             "failures": failures,
             "seed": seed,
             "test_knobs": knobs,

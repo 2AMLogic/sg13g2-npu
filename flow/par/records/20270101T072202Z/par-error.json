@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "place-and-route",
+    "message": "openroad 'route' stage exited with code -15:     elapsed time = 00:10:06, memory = 2733.29 (MB).     Completing 60% with 24720 violations.     elapsed time = 00:17:41, memory = 2361.53 (MB). -- openroad invocation: {\"argv\": [\"openroad\", \"-no_init\", \"-exit\", \"-threads\", \"8\", \"-metrics\", \"flow/build/par/npu_top_route_metrics.json\", \"flow/build/par/pnr_npu_top_route.tcl\"], \"container_id\": null, \"directory\": {\"path\": \"flow/build/par/openroad-logs/393ad942ab8246a8818125597f555243\", \"scope\": \"repo\"}, \"env_overrides\": {\"KLT_OPENROAD_CIDFILE\": \"flow/build/par/openroad-logs/393ad942ab8246a8818125597f555243/container.cid\", \"KLT_OPENROAD_INVOCATION_ID\": \"393ad942ab8246a8818125597f555243\"}, \"invocation_id\": \"393ad942ab8246a8818125597f555243\", \"metadata_path\": {\"path\": \"flow/build/par/openroad-logs/393ad942ab8246a8818125597f555243/invocation.json\", \"scope\": \"repo\"}, \"metrics_path\": {\"path\": \"flow/build/par/npu_top_route_metrics.json\", \"scope\": \"repo\"}, \"outcome\": \"exited\", \"retention_errors\": [], \"returncode\": -15, \"script_name\": \"pnr_npu_top_route.tcl\", \"script_path\": {\"path\": \"flow/build/par/pnr_npu_top_route.tcl\", \"scope\": \"repo\"}, \"script_sha256\": \"e3230fec036e5fa6665019037c61c8587332259f80ed13fc93ad7222c44eb1e4\", \"stderr_path\": {\"path\": \"flow/build/par/openroad-logs/393ad942ab8246a8818125597f555243/stderr.log\", \"scope\": \"repo\"}, \"stdout_path\": {\"path\": \"flow/build/par/openroad-logs/393ad942ab8246a8818125597f555243/stdout.log\", \"scope\": \"repo\"}}",
+    "congestion": {
+      "global_route": {
+        "total_overflow": 0,
+        "max_horizontal_overflow": 0,
+        "max_vertical_overflow": 0,
+        "usage_pct": 15.03,
+        "max_layer_usage_pct": 37.45,
+        "overflow_per_layer": {
+          "Metal1": {
+            "resource": 0,
+            "demand": 0,
+            "usage_pct": 0.0,
+            "max_horizontal_overflow": 0,
+            "max_vertical_overflow": 0,
+            "total_overflow": 0
+          },
+          "Metal2": {
+            "resource": 549936,
+            "demand": 205932,
+            "usage_pct": 37.45,
+            "max_horizontal_overflow": 0,
+            "max_vertical_overflow": 0,
+            "total_overflow": 0
+          },
+          "Metal3": {
+            "resource": 650436,
+            "demand": 180449,
+            "usage_pct": 27.74,
+            "max_horizontal_overflow": 0,
+            "max_vertical_overflow": 0,
+            "total_overflow": 0
+          },
+          "Metal4": {
+            "resource": 550265,
+            "demand": 22443,
+            "usage_pct": 4.08,
+            "max_horizontal_overflow": 0,
+            "max_vertical_overflow": 0,
+            "total_overflow": 0
+          },
+          "Metal5": {
+            "resource": 823640,
+            "demand": 9832,
+            "usage_pct": 1.19,
+            "max_horizontal_overflow": 0,
+            "max_vertical_overflow": 0,
+            "total_overflow": 0
+          },
+          "TopMetal1": {
+            "resource": 117959,
+            "demand": 71,
+            "usage_pct": 0.06,
+            "max_horizontal_overflow": 0,
+            "max_vertical_overflow": 0,
+            "total_overflow": 0
+          },
+          "TopMetal2": {
+            "resource": 94710,
+            "demand": 72,
+            "usage_pct": 0.08,
+            "max_horizontal_overflow": 0,
+            "max_vertical_overflow": 0,
+            "total_overflow": 0
+          }
+        },
+        "routed_net_count": 74674,
+        "overflow_regions": null,
+        "overflow_by_region": null,
+        "blocked_gcell_segments": null,
+        "max_gcell_usage_pct": null,
+        "congestion_report_path": null
+      },
+      "null_reasons": {
+        "global_route.overflow_regions": "no `global_route -congestion_report_file` report was produced or it held no congestion violations",
+        "global_route.overflow_by_region": "no `global_route -congestion_report_file` report was produced or it held no congestion violations",
+        "global_route.blocked_gcell_segments": "no `global_route -congestion_report_file` report was produced or it held no congestion violations",
+        "global_route.max_gcell_usage_pct": "OpenROAD's global router reports usage per routing layer, not per GCell",
+        "global_route.congestion_report_path": "the route exited before `global_route -congestion_report_file` wrote a report"
+      }
+    },
+    "route_checkpoints": []
+  }
+}

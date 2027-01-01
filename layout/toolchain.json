@@ -47,12 +47,20 @@
     "                         (klayout-tools' own pyproject.toml pins a",
     "                         floor of its own; recorded here so a drift",
     "                         in *this* repo's pin is visible next to",
-    "                         klt's)."
+    "                         klt's).",
+    "",
+    "#4 floorplan checkpoint: four IHP SRAMs on the tapless SG13G2 grid. At 0a912b9a the stored DEF reproduced klayout-tools#12389 during DEF/GDS merge.",
+    "",
+    "#4: klayout-tools#12395 distinguishes defined, referenced empty SRAM leaves from missing masters at DEF/GDS merge. Include the routed gate-level LVS and supply ERC commands."
   ],
-  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@377a371962bfb448fdf6ff67c444ed79983102dc",
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@d79d5c84985be308aac0a1566ada70478f8441ae",
   "klt_required_commands": [
-    "drc"
+    "drc",
+    "place-and-route",
+    "extract",
+    "lvs",
+    "erc"
   ],
-  "klt_last_verified_commit": "377a371962bfb448fdf6ff67c444ed79983102dc",
+  "klt_last_verified_commit": "d79d5c84985be308aac0a1566ada70478f8441ae",
   "klayout_package_min": "klayout>=0.30"
 }

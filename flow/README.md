@@ -26,7 +26,10 @@ fallback fired, never that a PDN exists.
 
 The three gates, and where each is read:
 
-1. **`power.pdn: true`** in the P&R response, with a named tapcell master.
+1. **`power.pdn: true`** in the P&R response, with
+   `request.power.require_connected_supplies: true` and zero crossed or
+   unconnected supply pins. SG13G2 has no tapcell or endcap master. Check
+   the built-in well and substrate contacts at ERC.
 2. **`power_connectivity.status: "match"`** in a `klt lvs` response — which
    requires `reference.form: "gate-level-verilog"`, the only reference form
    for which `klt lvs` runs the power/ground half of the compare at all.
@@ -36,12 +39,7 @@ The three gates, and where each is read:
    `"kind": "supply"` over every strap layer, reporting one electrical
    island per supply and zero `missing_tie`.
 
-No `request-par.json` is scaffolded here, so gate 1 above stays out of
-reach until one is: the generator that scaffolded this repo has no PDN strap
-geometry for this PDK — no verified tap and endcap masters or strap layers to
-put in a `power` block. That is a gap in the generator's coverage, not a
-statement about this PDK's standard-cell library, which the generator has not
-characterized. To enable gate 1, establish which tap and
-endcap masters and strap layers this PDK's flow uses, and write the
-`power` block from what you establish — or add that geometry to the
-generator's `pnr_power_*` tables and regenerate.
+The [four-SRAM floorplan](par/README.md) uses Metal1 row rails, Metal4 and
+Metal5 distribution straps and both TopMetal layers. Cut the rows around
+each SRAM before creating the rails. Check every Metal4 port figure on
+`VDD!`, `VDDARRAY!` and `VSS!` against the connected grid.

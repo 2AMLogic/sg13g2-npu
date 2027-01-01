@@ -11,6 +11,7 @@ flow/synth/records/ (append-only). No timing closure is claimed: the netlist is
 unplaced, unbuffered, with an ideal clock and no wire parasitics.
 """
 
+import argparse
 import json
 import re
 import subprocess
@@ -97,6 +98,11 @@ def version(*cmd):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--distribute-ties", action="store_true",
+                        help="give each constant load its own tie cell for physical design")
+    args = parser.parse_args()
+    tie_map = "hilomap" if args.distribute_ties else "hilomap -singleton"
     pdk = fetch.root() / "ihp-sg13g2" / "libs.ref"
     for path, want in fetch.pins()["files"].items():
         f = fetch.root() / path
@@ -124,7 +130,7 @@ def main():
         f"dfflibmap -liberty {ys_quote(typ)}",
         f"abc -liberty {ys_quote(typ)}",
         "setundef -zero",
-        "hilomap -singleton -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO",
+        f"{tie_map} -hicell sg13g2_tiehi L_HI -locell sg13g2_tielo L_LO",
         "splitnets",
         "opt_clean -purge",
         "check -assert",
@@ -213,6 +219,7 @@ def main():
         "parameters": {"ARRAY_N": ARRAY_N},
         "synthesis": {
             "mapping_lib": typ.name,
+            "distributed_ties": args.distribute_ties,
             "cell_count_total": stat["num_cells"],
             "stdcell_count": stat["num_cells"] - macros,
             "macro": MACRO,

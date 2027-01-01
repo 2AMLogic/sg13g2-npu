@@ -1,0 +1,113 @@
+{
+  "top": "npu_top",
+  "parameters": {
+    "ARRAY_N": 8,
+    "NPU_SRAM_MACRO": true
+  },
+  "stage": "clock tree and pre-route power control",
+  "scope": "Timing estimates and checkpoint diagnostics only. No post-route or signoff credit.",
+  "request": "distributed.json",
+  "tie_driver_count": {
+    "sg13g2_tiehi": 4475,
+    "sg13g2_tielo": 892
+  },
+  "cts_metrics": {
+    "clock__propagated": 1,
+    "timing__setup__ws": -3.82988,
+    "timing__setup__tns": -258.545,
+    "timing__hold__ws": 0.0628573,
+    "timing__unclocked__registers": 0
+  },
+  "power": {
+    "command": "flow/par/power.sh --cts",
+    "intact": "VDD and VSS connected, 448 of 448 Metal4 figures on 12 terminals, zero crossings",
+    "control": "Removed bank 0 VDDARRAY! Via4 drops. PSM-0039 identifies the pin, PSM-0069 fails VDD, and VSS remains connected.",
+    "control_vias_removed": 288
+  },
+  "log_format": "Stage stdout compressed with gzip. In logs $REPO replaces the absolute worktree prefix. The power logs omit trailing whitespace. SystemExit 1 in open.log is the expected negative control.",
+  "tools": {
+    "klt": "0.10.19.dev24+gd79d5c84985b",
+    "klt_commit": "d79d5c84985be308aac0a1566ada70478f8441ae",
+    "OpenROAD": "26Q3-1510-g6cb3f2b704",
+    "klayout_python": "0.30.14",
+    "KLayout_native": "0.30.12",
+    "Yosys": "0.67+post b8e7da6f40ae8f552c116bf6c359b07c6533e159",
+    "Python": "3.12.3",
+    "Icarus": "13.0 (stable) (v13_0)",
+    "cocotb": "2.0.1"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "pdk_view_sha256": {
+    "libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080",
+    "libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+    "libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds": "6ee92931ad70eeb8f79ca89fe0d4f38892d9e7e14d1a1b21bfb7118e55bf232f",
+    "libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef": "70f60e5e08d667d40c62da2c449730bcac1b9816874bf9267569d4ad02d95b83",
+    "libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds": "65f418e69031f0772e5254953f7540dc8fb70c2d1a09d0ef4bbd09e7fd2aea6e",
+    "libs.tech/klayout/tech/sg13g2.lyt": "e81e6e797a281bb5d3da5869424c1a24e6868764a6c1556b10c02d4aec39c584",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib": "1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib": "9b804486ac1ccd8001836a42f65d74244877a925b553b9cdce831dc7ec1d4eb6",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib": "148c9973b2ddc387e312e2e0f03f388596f1c732524edc9d5d592161f91849d9",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p32V_m40C.lib": "f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib": "8f4000d95414023d6b279d368b3f643f295512402817ddcdb75542f302389b8c",
+    "libs.tech/klayout/tech/sg13g2.map": "7a359ddacd8f4517b5986e6cc46c436ba2232aaf6951f7d0f2849c920f338207",
+    "libs.ref/sg13g2_stdcell/verilog/sg13g2_stdcell.v": "9c91c5311e0b10525b2e02bfd30910927d821c0928aff45cb7f34f3a6a3280f8",
+    "libs.ref/sg13g2_stdcell/verilog/sg13g2_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+    "libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_1024x32_c2_bm_bist.v": "0316674d9cf85d97aa863acda271c108753661c450f394e267966e47de13a438",
+    "libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v": "2aee72d964fb6cdc7ca0cc92d00b60baf03059b28f744cc0547a430f35c72d08"
+  },
+  "input_sha256": {
+    "flow/par/floorplan.py": "702757d8199ee43ee29b99e48726c9778b7c9d387fd7e68abc64cef50e92ad86",
+    "flow/par/macro_power.py": "8c408b532f50d2b3cbf58df5421c6d1a644b2ef818b0d308e29789d551294ea2",
+    "flow/par/power.sh": "5b202bfbbc134a9e5a3a54e26dcaea061c788e3df9153574be107eaa5a7de42e",
+    "flow/pdk/pins.json": "4a16547bfbab200e136bea33deffd14835d7afc2a5cef97249eef1b53789f4a0",
+    "upstream.lock.json": "a6dffd7488c4a3312ec77bb133da365b80896b521f3af0be60de21c243011a64",
+    "layout/toolchain.json": "540c3782a996020c38604b4cfe305f1a11a82d5fea62f01aeb57287a26ddb352",
+    "flow/build/floorplan/rows.def": "64edfe2dcde2ae9160065bc11eef4f6964a54ee11e9bd10d6a7bce2fa5f3b97a",
+    "flow/build/synth/npu_top.v": "87645f469b97ef9cab693648d13e6bf5ac9c9b82f74be59714bc532aaf4669dc",
+    "flow/build/par/npu_top_cts.odb": "bceca1dd2b6b20bc90335cea729664640037c8e33941fc6664f05d8a59a58eec",
+    "flow/build/par/npu_top.cts.def": "3369c1ef2432ffc998dd98ed49e3747e254cca7ea63a3a7b350def3aec46faa0",
+    "flow/build/distributed.json": "4e59dccb658471fbd4026355c93351e0c267242988bbc0465fd5fd279d64f30a",
+    "flow/synth/run.py": "23b0ebee799f7391e629e4fd70cd71dcfda29516513686953e0d9803ed478419",
+    "flow/par/simulate.py": "a65e7526058edf5c3baaaa93e5351158dc352fbb5359815ff7ad86437a1e2fff",
+    "verification/runner.py": "1205b1875f104bb02eefdeffc4ea5acc1718ad7e79ace8d603bee41fd8cc2897",
+    "verification/tests/test_bitexact.py": "5d95091f405681a7246812222143bc4b5c6607a9b44c877a59149f25aa19465a",
+    "verification/golden/workloads.py": "810d1d5722ab040272b6ca4b8d7ee8d326d38d34dd8f19399453d067fd8faed0"
+  },
+  "artifact_sha256": {
+    "cts.log.gz": "edd71d925f30d1ac74800773c6a43cb899c88ba184405ae8e6ccbdcd633cc43c",
+    "distributed.json": "4e59dccb658471fbd4026355c93351e0c267242988bbc0465fd5fd279d64f30a",
+    "endpoints.json": "b67965794b33377075bf4723776300a2ecf0018ab44639b608905a77e39f31f3",
+    "floorplan.log.gz": "e26854abeac825cb05582d8c9c195024b6ea958a3292b29edb618afdcaab2490",
+    "intact-VDD.log": "193148af2eca67e72b01cdcf983e3b9c18d49466b18da3c31d125a8752723fa8",
+    "intact-VSS.log": "c04763d86f722465f9dcee07476609aba6bff0d9a69625c3f2cdde8c5091c063",
+    "macro-gaps.log.gz": "e6f178944147ab7cd64c403f769448cc3901b59fc387c6ed3dc74aaf4b2bab1c",
+    "npu_top.cts.def.gz": "2e294586e13dd0fcd3435d55da374a66abe1948efc04287cc11d4b0076754e85",
+    "npu_top.cts.v.gz": "44ac86df2f7bda438fdff14874d1eae6b5a87a5e0341f2553ae428e53157aefe",
+    "open-VDD.log": "161d617e05a95237ac156647502d36c9979aa531b92034bd1d64e15915f2d9cf",
+    "open-VSS.log": "c04763d86f722465f9dcee07476609aba6bff0d9a69625c3f2cdde8c5091c063",
+    "open.json": "673ac1a36d6750a33b2dd66dc1200846c4ec9cd63606dfd75cf5131dff530112",
+    "open.log": "3150752bab0f5f98d90657fdf92b4ddc974409fd0921e79720ac654980263db9",
+    "place.log.gz": "9a42c272026e11b994d81c914ae972d302a8b2f72e25720ddb05e59b168340b6",
+    "simulation/9c15ed67.json": "6bc8142133e20475fbf4dae7f002cb9e81c489d9b237f2b9ee59de78ccb4674f",
+    "simulation/bca70d67.json": "f6cf2cd2a8222c7397a3e6ea7be77214d2360a87c9b73c47b9a13bd6952b8ede",
+    "simulation/e04feedb.json": "6d030b3b76dd200e16cbf834a9e2b9b7c047d00b720f9f65a0ce6d2cb3fc047a",
+    "simulation/e4419d99.json": "7f3e7210a457fb6728866f8bd529ca150534ca8ac90e8f187fdf2be37f98f3d1",
+    "simulation/summary.json": "b37b0d15d753db8e2620a9477a045814864c6fdd745dfe56e5666d851a5b50d1",
+    "synthesis.json": "46f30cbaa57c0c3c2e510452e80feef75b211c8418b58207beabecdccfcee324"
+  },
+  "synthesis_mapping": "flow/synth/run.py at c69f7a9 with -singleton removed from hilomap. Reproduced with --distribute-ties. The repeat build used the script later committed in d29cee9. The synthesis record reports the enclosing Git revision at run time.",
+  "synthesis_run_py_before_option_sha256": "1bdf6b040b7385c67004fde1a3b6889030800afb46144d63ce994b3323bd1585",
+  "simulation": {
+    "stage": "Before detailed route, with the implemented clock tree and no delays",
+    "summary": "simulation/summary.json",
+    "command": "python flow/par/simulate.py flow/build/distributed-cts/npu_top.v",
+    "emit": "OpenROAD read the clock-tree ODB and slow libraries, then wrote Verilog with the same filler exclusion as the route.",
+    "coverage": "23 passed, eight skipped. The four bank-boundary cases require ARRAY_N=4. The netlist does not verify the three RTL same-cycle STATUS precedence checks or the drain/requantizer latency check.",
+    "post_route_condition": "Requires byte-for-byte equality to the final routed Verilog or a separate simulation of that netlist."
+  }
+}

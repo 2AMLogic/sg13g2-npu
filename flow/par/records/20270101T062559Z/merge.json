@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "status": "ok",
+  "hdl_toplevel": "npu_top",
+  "stage_reached": "merge",
+  "power": {
+    "evidence": "def",
+    "pdn": true,
+    "power_net": "VDD",
+    "ground_net": "VSS",
+    "tapcell_master": null,
+    "tapless": true,
+    "endcap_master": null,
+    "straps": [
+      {
+        "layer": "Metal5"
+      },
+      {
+        "layer": "TopMetal2"
+      },
+      {
+        "layer": "TopMetal1"
+      },
+      {
+        "layer": "Metal4"
+      }
+    ],
+    "placed": {
+      "evidence": "def",
+      "def_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "unavailable_reason": null,
+      "status": "partial",
+      "missing": [
+        "fillers"
+      ],
+      "components": 4,
+      "tapcells": 0,
+      "endcaps": 0,
+      "fillers": 0,
+      "special_nets": [
+        {
+          "name": "VDD",
+          "use": "POWER",
+          "followpin_segments": 438,
+          "stripe_segments": 14288,
+          "other_segments": 0,
+          "stripe_layers": [
+            "Metal4",
+            "Metal5",
+            "TopMetal2",
+            "TopMetal1",
+            "Metal3",
+            "Metal2",
+            "Metal1"
+          ],
+          "vias": 14136
+        },
+        {
+          "name": "VSS",
+          "use": "GROUND",
+          "followpin_segments": 439,
+          "stripe_segments": 14390,
+          "other_segments": 0,
+          "stripe_layers": [
+            "Metal4",
+            "TopMetal2",
+            "TopMetal1",
+            "Metal5",
+            "Metal3",
+            "Metal2",
+            "Metal1"
+          ],
+          "vias": 14238
+        }
+      ],
+      "tapcells_in_blockage": 0,
+      "endcaps_in_blockage": 0
+    }
+  },
+  "from_def": {
+    "def_path": {
+      "path": null,
+      "scope": "external"
+    },
+    "def_content_hash": "sha256:e45cc47fe17e90dee54e7a7e8d3e9ccfa3fb77ef68e5400f20da221b22744cfa",
+    "tech_lef": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef",
+    "cell_lef": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef",
+    "cell_gds": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds",
+    "macro_lefs": [
+      "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef",
+      "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef",
+      "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef",
+      "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef"
+    ],
+    "macro_gds": [
+      "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds",
+      "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds",
+      "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds",
+      "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds"
+    ]
+  },
+  "def_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "gds_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "gds_dbu_um": 0.001,
+  "layer_map": {
+    "path": "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/sg13g2.map",
+    "resolution": "family"
+  },
+  "def_net_names": {
+    "single_pin_markers": 0,
+    "unresolved_single_pin_nets": [
+      "irq",
+      "u_host.wb_dat_o[0]",
+      "u_host.wb_dat_o[10]",
+      "u_host.wb_dat_o[11]",
+      "u_host.wb_dat_o[12]",
+      "u_host.wb_dat_o[13]",
+      "u_host.wb_dat_o[14]",
+      "u_host.wb_dat_o[15]",
+      "u_host.wb_dat_o[16]",
+      "u_host.wb_dat_o[17]",
+      "u_host.wb_dat_o[18]",
+      "u_host.wb_dat_o[19]",
+      "u_host.wb_dat_o[1]",
+      "u_host.wb_dat_o[20]",
+      "u_host.wb_dat_o[21]",
+      "u_host.wb_dat_o[22]",
+      "u_host.wb_dat_o[23]",
+      "u_host.wb_dat_o[24]",
+      "u_host.wb_dat_o[25]",
+      "u_host.wb_dat_o[26]",
+      "u_host.wb_dat_o[27]",
+      "u_host.wb_dat_o[28]",
+      "u_host.wb_dat_o[29]",
+      "u_host.wb_dat_o[2]",
+      "u_host.wb_dat_o[30]",
+      "u_host.wb_dat_o[31]",
+      "u_host.wb_dat_o[3]",
+      "u_host.wb_dat_o[4]",
+      "u_host.wb_dat_o[5]",
+      "u_host.wb_dat_o[6]",
+      "u_host.wb_dat_o[7]",
+      "u_host.wb_dat_o[8]",
+      "u_host.wb_dat_o[9]"
+    ]
+  },
+  "min_area_repair": {
+    "status": "skipped",
+    "reason": "the curated deck for PDK variant 'ihp-sg13g2' carries no plain minimum-area rule on any routed-net layer",
+    "patches": 0,
+    "repaired": 0,
+    "remaining": 0,
+    "rules": [],
+    "unrepaired": []
+  },
+  "via_pad_trim": {
+    "status": "skipped",
+    "reason": "PDK family of 'ihp-sg13g2' is not ASAP7; no-op",
+    "cells_touched": 0,
+    "pads_trimmed": 0,
+    "pads_shrunk": 0,
+    "pads_left": 0,
+    "layers": [],
+    "tip_check": {
+      "status": "skipped",
+      "reason": "PDK family of 'ihp-sg13g2' is not ASAP7; no-op",
+      "violations": 0,
+      "via_pad_violations": 0,
+      "router_fill_violations": 0,
+      "rules": [],
+      "router_fill_scan": null
+    }
+  },
+  "power_stack_repair": {
+    "status": "skipped",
+    "reason": "PDK family of 'ihp-sg13g2' is not ASAP7; no-op",
+    "patches": 0,
+    "v4_m4_enclosure": {
+      "targets": 0,
+      "repaired": 0,
+      "left": 0
+    },
+    "v4_m5_enclosure": {
+      "targets": 0,
+      "repaired": 0,
+      "left": 0
+    },
+    "m3_stub_spacing": {
+      "targets": 0,
+      "repaired": 0,
+      "left": 0
+    }
+  },
+  "m4_grid_repair": {
+    "status": "skipped",
+    "reason": "PDK family of 'ihp-sg13g2' is not ASAP7; no-op",
+    "patches": 0,
+    "targets": 0,
+    "repaired": 0,
+    "left": 0
+  },
+  "pin_conductor": {
+    "status": "unchanged",
+    "layers": []
+  },
+  "gds_view_rounding": {
+    "status": "exact",
+    "grid_um": 0.001,
+    "views": []
+  },
+  "warnings": []
+}

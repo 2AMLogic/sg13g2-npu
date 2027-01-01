@@ -1,0 +1,137 @@
+{
+  "stage": "floorplan",
+  "status": "blocked_at_def_to_gds_merge",
+  "top": "npu_top",
+  "parameters": {
+    "ARRAY_N": 8
+  },
+  "components": 61763,
+  "macros": 4,
+  "tools": {
+    "klt": "0.10.18.dev88+g0a912b9a152e",
+    "klt_commit": "0a912b9a152e0dcf5902f8574f8946d224d39102",
+    "OpenROAD": "26Q3-1510-g6cb3f2b704",
+    "klayout_python": "0.30.14",
+    "KLayout_native": "0.30.12",
+    "Yosys": "0.67+post b8e7da6f40ae8f552c116bf6c359b07c6533e159"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "input_sha256": {
+    "flow/par/place-and-route.json": "d3dbd85be9f7efb4c5cf9149f2a83dee68e269ef972e0f87b3f9850ce9e9e509",
+    "flow/par/floorplan.py": "702757d8199ee43ee29b99e48726c9778b7c9d387fd7e68abc64cef50e92ad86",
+    "flow/par/macro_power.py": "ebe2900c7b0b5c128edfaed022db263832e055ae4906b46291273c39fd64b5d0",
+    "flow/build/synth/npu_top.v": "998524524272d90aeb58af67e1cd1ab015bdf77d4ab2ac3eabe89f4fee67d75a",
+    "flow/build/floorplan/rows.def": "64edfe2dcde2ae9160065bc11eef4f6964a54ee11e9bd10d6a7bce2fa5f3b97a"
+  },
+  "pdk_view_sha256": {
+    "libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080",
+    "libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+    "libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds": "6ee92931ad70eeb8f79ca89fe0d4f38892d9e7e14d1a1b21bfb7118e55bf232f",
+    "libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef": "70f60e5e08d667d40c62da2c449730bcac1b9816874bf9267569d4ad02d95b83",
+    "libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds": "65f418e69031f0772e5254953f7540dc8fb70c2d1a09d0ef4bbd09e7fd2aea6e",
+    "libs.tech/klayout/tech/sg13g2.lyt": "e81e6e797a281bb5d3da5869424c1a24e6868764a6c1556b10c02d4aec39c584",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib": "1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib": "9b804486ac1ccd8001836a42f65d74244877a925b553b9cdce831dc7ec1d4eb6",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib": "148c9973b2ddc387e312e2e0f03f388596f1c732524edc9d5d592161f91849d9",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p32V_m40C.lib": "f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib": "8f4000d95414023d6b279d368b3f643f295512402817ddcdb75542f302389b8c"
+  },
+  "klt_floorplan": {
+    "status": "ok",
+    "stage_reached": "floorplan",
+    "pdn": true,
+    "tapless": true,
+    "unconnected_supplies": {
+      "count": 0,
+      "sample": [],
+      "reason": null
+    },
+    "crossed_supplies": {
+      "count": 0,
+      "sample": [],
+      "reason": null
+    },
+    "macro_pg_pins": {
+      "status": "unmeasured",
+      "reason": "no DEF is written at this stage",
+      "untouched": null,
+      "stubs": []
+    }
+  },
+  "openroad_grid": {
+    "command": "check_power_grid -floorplanning -net <net>",
+    "messages": [
+      "[INFO PSM-0040] All shapes on net VDD are connected.",
+      "[INFO PSM-0040] All shapes on net VSS are connected."
+    ]
+  },
+  "contacts": {
+    "report": "endpoints.json",
+    "uncut_metal1_rail_crossings": [
+      {
+        "instance": "u_banks.g_bank\\[0\\].u_bank.genblk1.g_macro.u_macro",
+        "VDD": 51,
+        "VSS": 51
+      },
+      {
+        "instance": "u_banks.g_bank\\[1\\].u_bank.genblk1.g_macro.u_macro",
+        "VDD": 51,
+        "VSS": 51
+      },
+      {
+        "instance": "u_banks.g_bank\\[2\\].u_bank.genblk1.g_macro.u_macro",
+        "VDD": 51,
+        "VSS": 51
+      },
+      {
+        "instance": "u_banks.g_bank\\[3\\].u_bank.genblk1.g_macro.u_macro",
+        "VDD": 51,
+        "VSS": 51
+      }
+    ],
+    "negative_control": "open-control.json",
+    "negative_control_exit": 1
+  },
+  "floorplan_def_sha256": "e45cc47fe17e90dee54e7a7e8d3e9ccfa3fb77ef68e5400f20da221b22744cfa",
+  "merge_replay": {
+    "exit": 1,
+    "error": {
+      "command": "place-and-route",
+      "message": "DEF/GDS merge produced empty (unmatched) cells: RM_IHPSG13_2P_BITKIT_16x2_CORNER, RM_IHPSG13_2P_BITKIT_16x2_EDGE_TB, RM_IHPSG13_2P_BITKIT_16x2_LE_con_corner, RM_IHPSG13_2P_BITKIT_16x2_LE_con_edge_lr, RM_IHPSG13_2P_BITKIT_16x2_LE_con_tap_lr, RM_IHPSG13_2P_BITKIT_16x2_POWER_ramtap, RM_IHPSG13_2P_BITKIT_16x2_TAP, RM_IHPSG13_2P_BITKIT_16x2_TAP_LR"
+    },
+    "blocker": "https://github.com/2AMLogic/klayout-tools/issues/12389"
+  },
+  "standalone_sram_drc": {
+    "scope": "One unmodified SRAM master in isolation",
+    "klt_curated_sg13g2_rule_counts": {
+      "activ.enclosing.cont.1": 282750,
+      "nwell.enclosing.pactiv.1": 34816,
+      "nwell.space.nactiv.1": 4096
+    },
+    "ihp_run_drc_flags": [
+      "--antenna",
+      "--mp=2",
+      "--density_thr=2"
+    ],
+    "ihp_violated_rule_counts": {
+      "M5.j": 1,
+      "TM1.c": 1,
+      "TM2.c": 1
+    },
+    "ihp_report": "sram-ihp-drc.lyrdb.gz"
+  },
+  "pending": [
+    "detailed route",
+    "routed DEF and merged GDS",
+    "routed DRC and antenna",
+    "merged-layout IHP DRC, gate-level LVS and ERC",
+    "routed simulation",
+    "extracted multicorner STA",
+    "qualified area"
+  ]
+}

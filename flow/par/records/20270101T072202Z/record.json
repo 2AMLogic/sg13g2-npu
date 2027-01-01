@@ -1,0 +1,100 @@
+{
+  "top": "npu_top",
+  "parameters": {
+    "ARRAY_N": 8,
+    "NPU_SRAM_MACRO": true
+  },
+  "stage": "clock tree and pre-route power control",
+  "scope": "Timing estimates and checkpoint diagnostics only. No post-route or signoff credit.",
+  "request": "flow/par/place-and-route.json",
+  "tie_driver_count": {
+    "sg13g2_tiehi": 1,
+    "sg13g2_tielo": 1
+  },
+  "cts_metrics": {
+    "clock__propagated": 1,
+    "timing__setup__ws": -3.84118,
+    "timing__setup__tns": -276.595,
+    "timing__hold__ws": 0.063476,
+    "timing__unclocked__registers": 0
+  },
+  "power": {
+    "command": "flow/par/power.sh --cts",
+    "intact": "VDD and VSS connected, 448 of 448 Metal4 figures on 12 terminals, zero crossings",
+    "control": "Removed bank 0 VDDARRAY! Via4 drops. PSM-0039 identifies the pin, PSM-0069 fails VDD, and VSS remains connected.",
+    "control_vias_removed": 288
+  },
+  "log_format": "Stage stdout compressed with gzip. In logs $REPO replaces the absolute worktree prefix. The power logs omit trailing whitespace. SystemExit 1 in open.log is the expected negative control.",
+  "tools": {
+    "klt": "0.10.19.dev24+gd79d5c84985b",
+    "klt_commit": "d79d5c84985be308aac0a1566ada70478f8441ae",
+    "OpenROAD": "26Q3-1510-g6cb3f2b704",
+    "klayout_python": "0.30.14",
+    "KLayout_native": "0.30.12",
+    "Yosys": "0.67+post b8e7da6f40ae8f552c116bf6c359b07c6533e159",
+    "Python": "3.12.3"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "pdk_view_sha256": {
+    "libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef": "a12fecdead5721dc3bd14fb75bd0915c61afba064e38af8c7b69d59d9da05080",
+    "libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef": "c9bbc02d0c2cba3b15cd89a208750d25de882f02a2927ae78ba6422109fb01d0",
+    "libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds": "6ee92931ad70eeb8f79ca89fe0d4f38892d9e7e14d1a1b21bfb7118e55bf232f",
+    "libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef": "70f60e5e08d667d40c62da2c449730bcac1b9816874bf9267569d4ad02d95b83",
+    "libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds": "65f418e69031f0772e5254953f7540dc8fb70c2d1a09d0ef4bbd09e7fd2aea6e",
+    "libs.tech/klayout/tech/sg13g2.lyt": "e81e6e797a281bb5d3da5869424c1a24e6868764a6c1556b10c02d4aec39c584",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib": "1ac6a0301184b3a8aa1a4a01910967f624c8e869517777f529985f11f04588c3",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib": "9b804486ac1ccd8001836a42f65d74244877a925b553b9cdce831dc7ec1d4eb6",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib": "7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib": "148c9973b2ddc387e312e2e0f03f388596f1c732524edc9d5d592161f91849d9",
+    "libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_fast_1p32V_m40C.lib": "f191a3132d0f2f59ca2721884cdb1d8360c8fbf3e0012056af62583dd69ae701",
+    "libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib": "8f4000d95414023d6b279d368b3f643f295512402817ddcdb75542f302389b8c",
+    "libs.tech/klayout/tech/sg13g2.map": "7a359ddacd8f4517b5986e6cc46c436ba2232aaf6951f7d0f2849c920f338207"
+  },
+  "input_sha256": {
+    "flow/par/floorplan.py": "702757d8199ee43ee29b99e48726c9778b7c9d387fd7e68abc64cef50e92ad86",
+    "flow/par/macro_power.py": "8c408b532f50d2b3cbf58df5421c6d1a644b2ef818b0d308e29789d551294ea2",
+    "flow/par/power.sh": "5b202bfbbc134a9e5a3a54e26dcaea061c788e3df9153574be107eaa5a7de42e",
+    "flow/pdk/pins.json": "4a16547bfbab200e136bea33deffd14835d7afc2a5cef97249eef1b53789f4a0",
+    "upstream.lock.json": "a6dffd7488c4a3312ec77bb133da365b80896b521f3af0be60de21c243011a64",
+    "layout/toolchain.json": "540c3782a996020c38604b4cfe305f1a11a82d5fea62f01aeb57287a26ddb352",
+    "flow/build/floorplan/rows.def": "64edfe2dcde2ae9160065bc11eef4f6964a54ee11e9bd10d6a7bce2fa5f3b97a",
+    "flow/build/synth/npu_top.v": "998524524272d90aeb58af67e1cd1ab015bdf77d4ab2ac3eabe89f4fee67d75a",
+    "flow/build/par/npu_top_cts.odb": "271f98aa2ec6f609246a4f1c8cae4ff23773767bc46bf6545c16c7e9a08c8d80",
+    "flow/build/par/npu_top.cts.def": "9b5742ce4e123493f3ab7c13c1e0fb97feb0b7224be2e9a1383ca7e4cf5a7357",
+    "flow/par/place-and-route.json": "394678711a4131b38e082bdf181903f184d6958938c2360a1b71f241c72a2216",
+    "flow/synth/run.py": "2fcfaaded689e8c8cdbc0039fd58ad17a7eb3d21d3bb0ca7a385de59a6bdfa0f"
+  },
+  "artifact_sha256": {
+    "cts.log.gz": "c331091f839cefdf8c3cf95703993ad0fecb7324f390dde3e9fac686d176367d",
+    "endpoints.json": "b67965794b33377075bf4723776300a2ecf0018ab44639b608905a77e39f31f3",
+    "floorplan.log.gz": "0c39249d00fb20c5fba46c511eaf366db5e1fca7f3506ceb2db596608211cd15",
+    "intact-VDD.log": "193148af2eca67e72b01cdcf983e3b9c18d49466b18da3c31d125a8752723fa8",
+    "intact-VSS.log": "c04763d86f722465f9dcee07476609aba6bff0d9a69625c3f2cdde8c5091c063",
+    "macro-gaps.log.gz": "656aba0bced9d7fe84b69fbd3b21cbe8c2c9e5912f306d8c2dfa998aecd4898b",
+    "npu_top.cts.def.gz": "73865e5ff544c9e9b800df025be88466e91e25d003992764c59ba8cd338b5dd1",
+    "open-VDD.log": "161d617e05a95237ac156647502d36c9979aa531b92034bd1d64e15915f2d9cf",
+    "open-VSS.log": "c04763d86f722465f9dcee07476609aba6bff0d9a69625c3f2cdde8c5091c063",
+    "open.json": "673ac1a36d6750a33b2dd66dc1200846c4ec9cd63606dfd75cf5131dff530112",
+    "open.log": "64e2a2991faf7bce2299b28c5ee551d0666000b25565a201a9f6c3104a7b2201",
+    "par-error.json": "e4a933f3fcd7501b999ccb557f07e2145d4ac305ccdf84edd5e8949084ea7e4b",
+    "place.log.gz": "6d7bb9bb98068f0874f3c22b01a1af4c42bbd25d4385c151e5d14edc0a9076dd",
+    "route.log.gz": "6efbdf41af4e695b8ad00e45772f407b2d17b7094b7c2e82e8ff8749163d1315"
+  },
+  "synthesis_mapping": "flow/synth/run.py at c69f7a9, singleton ties",
+  "route": {
+    "status": "stopped by builder during optimization to allocate the remaining time to distributed ties",
+    "global_route_overflow": 0,
+    "completed_iteration_markers": [
+      52073,
+      25513
+    ],
+    "iteration_2_at_60_percent": 24720,
+    "final_drc": null,
+    "final_antenna": null,
+    "warning": "DRT-0349 skipped LEF58_ENCLOSURE rules with no CUTCLASS. See route.log.gz."
+  }
+}

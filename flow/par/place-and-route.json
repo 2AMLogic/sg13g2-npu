@@ -1,0 +1,154 @@
+{
+  "schema": "klt.place_and_route.request/1",
+  "engine": "openroad",
+  "hdl_toplevel": "npu_top",
+  "netlist": "../build/synth/npu_top.v",
+  "pdk": {
+    "cell_library": "sg13g2_stdcell",
+    "corner": "slow_1p08V_125C",
+    "repair_corners": [
+      "fast_1p32V_m40C"
+    ],
+    "sweep_corners": [
+      "slow_1p08V_125C",
+      "typ_1p20V_25C",
+      "fast_1p32V_m40C"
+    ]
+  },
+  "floorplan": {
+    "method": "def",
+    "def_path": "../build/floorplan/rows.def"
+  },
+  "io": {
+    "layer_h": "Metal3",
+    "layer_v": "Metal2"
+  },
+  "constraints": {
+    "clock_port": "clk",
+    "clock_period_ns": 10,
+    "hold_margin_ns": 0.05,
+    "input_delay_ns": 2,
+    "output_delay_ns": 2
+  },
+  "macros": [
+    {
+      "instance": "u_banks.g_bank\\[0\\].u_bank.genblk1.g_macro.u_macro",
+      "lef": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef",
+      "gds": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds",
+      "lib": {
+        "slow_1p08V_125C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib",
+        "typ_1p20V_25C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib",
+        "fast_1p32V_m40C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib"
+      },
+      "x_um": 75.84,
+      "y_um": 39.69,
+      "orientation": "MX",
+      "halo": 0,
+      "keepout": 12
+    },
+    {
+      "instance": "u_banks.g_bank\\[1\\].u_bank.genblk1.g_macro.u_macro",
+      "lef": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef",
+      "gds": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds",
+      "lib": {
+        "slow_1p08V_125C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib",
+        "typ_1p20V_25C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib",
+        "fast_1p32V_m40C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib"
+      },
+      "x_um": 1034.88,
+      "y_um": 39.69,
+      "orientation": "MX",
+      "halo": 0,
+      "keepout": 12
+    },
+    {
+      "instance": "u_banks.g_bank\\[2\\].u_bank.genblk1.g_macro.u_macro",
+      "lef": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef",
+      "gds": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds",
+      "lib": {
+        "slow_1p08V_125C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib",
+        "typ_1p20V_25C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib",
+        "fast_1p32V_m40C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib"
+      },
+      "x_um": 75.84,
+      "y_um": 1271.97,
+      "orientation": "R0",
+      "halo": 0,
+      "keepout": 12
+    },
+    {
+      "instance": "u_banks.g_bank\\[3\\].u_bank.genblk1.g_macro.u_macro",
+      "lef": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lef/RM_IHPSG13_2P_1024x32_c2_bm_bist.lef",
+      "gds": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds",
+      "lib": {
+        "slow_1p08V_125C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_slow_1p08V_125C.lib",
+        "typ_1p20V_25C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_typ_1p20V_25C.lib",
+        "fast_1p32V_m40C": "../build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/lib/RM_IHPSG13_2P_1024x32_c2_bm_bist_fast_1p32V_m55C.lib"
+      },
+      "x_um": 1034.88,
+      "y_um": 1271.97,
+      "orientation": "R0",
+      "halo": 0,
+      "keepout": 12
+    }
+  ],
+  "power": {
+    "power_net": "VDD",
+    "ground_net": "VSS",
+    "require_connected_supplies": true,
+    "global_connections": [
+      {
+        "net_role": "power",
+        "pin_pattern": "^(VDD|VDDARRAY)!$"
+      },
+      {
+        "net_role": "ground",
+        "pin_pattern": "^VSS!$"
+      }
+    ],
+    "straps": [
+      {
+        "layer": "Metal1",
+        "width_um": 0.44,
+        "pitch_um": 7.56,
+        "followpins": true
+      },
+      {
+        "layer": "Metal4",
+        "width_um": 1.2,
+        "spacing_um": 4,
+        "pitch_um": 75.6,
+        "offset_um": 13.6
+      },
+      {
+        "layer": "Metal5",
+        "width_um": 1.2,
+        "spacing_um": 4,
+        "pitch_um": 37.8,
+        "offset_um": 13.6
+      },
+      {
+        "layer": "TopMetal1",
+        "width_um": 2.2,
+        "spacing_um": 4,
+        "pitch_um": 75.6,
+        "offset_um": 13.6
+      },
+      {
+        "layer": "TopMetal2",
+        "width_um": 2.2,
+        "spacing_um": 4,
+        "pitch_um": 75.6,
+        "offset_um": 13.6
+      }
+    ]
+  },
+  "placement_density": 0.6,
+  "threads": 8,
+  "seed": 1,
+  "target_stage": "route",
+  "outputs": {
+    "dir": "../build/par"
+  },
+  "portable_paths": true
+}
