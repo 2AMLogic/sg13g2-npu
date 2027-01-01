@@ -10,6 +10,18 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2027-01-01
+
+- **PR #17**: feat: make the failed four-SRAM route reproducible offline
+- **PR #12**: Reuse fetch.digest for synthesis file hashes
+- **Issue #14** (closed): Make the four-SRAM routed checkpoint reproducible and document its failed checks
+- **Issue #10** (closed): Reuse fetch.digest for synthesis file hashes
+
+### 2026-12-31
+
+- **PR #6**: spec: target specification and DR-0001 for the SG13G2 NPU
+- **Issue #1** (closed): Take the draft target spec through EE and market review
+
 ### 2026-12-30
 
 - **PR #7**: Pin sky130-npu RTL, add SG13G2 SRAM bank wrapper, run the integer-golden suite
