@@ -35,9 +35,11 @@ Design stage: spec
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
 The [pinned RTL](upstream.lock.json) passes integer-golden cocotb simulation
-with behavioural banks and the PDK SRAM models. The repository records
-[pre-layout synthesis and timing](flow/synth/records/), a [four-SRAM
-floorplan and power grid](flow/par/README.md) and [layout checks](layout/README.md).
+with behavioural banks and the PDK SRAM models. The [four-SRAM implementation](flow/par/README.md#detailed-route-result)
+reached detailed route. The synthesized and routed netlists each passed
+23 applicable gate-level cases. Routing shorts, spacing, antenna and
+electrical violations remain. Slow-corner setup slack is −4.382 ns
+at 100 MHz with extracted parasitics.
 The clock and physical signoff targets remain deferred under
 [sections 5 and 6 of the target specification](spec/target-spec.md).
 The area field requires a DRC-clean, LVS-matched layout.

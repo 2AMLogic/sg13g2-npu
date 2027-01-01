@@ -48,7 +48,9 @@ are unverified at gate level. The [RTL run](records/20261230T180030Z-76462814/re
 covers those four checks.
 
 To repeat the comparison, follow the [implementation setup](../flow/par/README.md)
-through synthesis and run `python flow/par/simulate.py flow/build/synth/npu_top.v`.
+through the DEF replay. Run `python flow/synth/run.py` with its default
+singleton tie mapping, then
+`python flow/par/simulate.py flow/build/synth/npu_top.v`.
 This runner distributes the same cases across four Icarus processes and
 requires the exact skip list. The standard-cell model and the SRAMs run
 without timing. The comparison establishes functional behavior only.

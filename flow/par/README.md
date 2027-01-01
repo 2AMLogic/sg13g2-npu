@@ -8,7 +8,65 @@ Metal4. Metal5 straps cross the SRAM's vertical Metal4 supply pins and
 connect to both TopMetal layers. The block terminals are on TopMetal2.
 This library has built-in taps and no tapcell or endcap masters.
 
-## Reproduce
+## Detailed-route result
+
+The [routed record](records/20270101T083330Z/record.json) includes the
+[DEF](records/20270101T083330Z/npu_top.def.gz),
+[merged GDS](records/20270101T083330Z/npu_top.gds.gz), Verilog, extracted
+SPEF and reports. It is a **failed implementation target**. Do not use
+this layout for fabrication or report it as the measured area.
+
+OpenROAD routed all 78,890 multi-terminal signal nets. Its detailed
+[report](records/20270101T083330Z/npu_top_route_drc.rpt.gz) has 762 markers.
+The iteration log agrees. OpenROAD's final metric and klt's route-stage
+count report 761. Both counts fail the zero-violation gate. The log also
+records skipped LEF58 enclosure rules without a CUTCLASS.
+
+| Router finding | Metal2 | Metal3 | Metal5 | Via2 |
+|---|---:|---:|---:|---:|
+| Short | 329 | 52 | 6 | 0 |
+| Cut short | 0 | 0 | 0 | 2 |
+| Metal spacing | 361 | 3 | 0 | 0 |
+| Recheck | 9 | 0 | 0 | 0 |
+
+The [SRAM marker index](records/20270101T083330Z/route-macro-markers.json)
+identifies six markers overlapping bank 0, four overlapping bank 1 and three
+touching the boundary of bank 3. It distinguishes location from attribution.
+The [antenna report](records/20270101T083330Z/npu_top_route_antenna.rpt.gz)
+lists 182 violating nets and 198 violating pins.
+
+Both named grids passed OpenROAD's connectivity check. The DEF declares
+VDD on `VDD`, `VDD!` and `VDDARRAY!`, and VSS on `VSS` and `VSS!`.
+The [routed pin audit](records/20270101T083330Z/power/endpoints.json)
+reaches all 448 figures. The [open control](records/20270101T083330Z/power/open.json)
+isolates only bank 0's array supply and produces PSM-0039 and PSM-0069.
+These checks cover the intended special wiring. The signal router still
+reports five short markers involving VDD and four involving VSS.
+
+### Extracted timing at 100 MHz
+
+The [timing summary](records/20270101T083330Z/timing/summary.json) and
+three logs use the constraints and clock coverage checks in [sta.tcl](sta.tcl).
+All 4,471 active clock pins received both edges at every pairing. The only
+unannotated drivers were `wb_adr_i[0]` and `wb_adr_i[1]`. Each is an input
+with no receivers in the DEF. No driver had partial annotation.
+
+| Pairing | Setup slack (ns) | Setup TNS (ns) | Hold slack (ns) | Slew violations | Capacitance violations |
+|---|---:|---:|---:|---:|---:|
+| Slow | −4.382179 | −290.716492 | +0.101434 | 12 | 21 |
+| Typical | +0.862832 | 0 | +0.132865 | 1 | 23 |
+| Fast | +3.816132 | 0 | +0.071059 | 0 | 24 |
+
+The limiting setup path is from `_124140_` to `_121995_/D` at slow.
+The [slow log](records/20270101T083330Z/timing/slow.log.gz) lists all
+308 failing endpoints. Hold TNS was zero. OpenSTA reported no fanout or
+pulse-width violations. The slow SRAM clock pins each have a 0.4 ns
+minimum high pulse. The 100 MHz run fails R6. No fallback is claimed.
+
+Recheck the report parser and its coverage guards without running OpenROAD
+with `python -m unittest discover -s flow/par -p 'test_timing.py'`.
+
+## Reproduce the distributed-tie route
 
 Use an empty `flow/build`, Yosys 0.67, Icarus 13.0, KLayout and OpenROAD
 `26Q3-1510-g6cb3f2b704` with Python support. Run from the repository root.
@@ -22,9 +80,10 @@ git clone --branch v0.3.0 --depth 1 https://github.com/IHP-GmbH/IHP-Open-PDK flo
 python layout/toolchain_pin.py
 python flow/pdk/fetch.py
 python flow/par/replay.py
-python flow/synth/run.py
+python flow/synth/run.py --distribute-ties
 python flow/par/floorplan.py
-klt place-and-route flow/par/place-and-route.json --pdk ihp-sg13g2 \
+cp flow/par/records/20270101T074806Z/distributed.json flow/build/distributed.json
+klt place-and-route flow/build/distributed.json --pdk ihp-sg13g2 \
     --pdk-root flow/build/pdk --format json > flow/build/par-response.json
 ```
 
@@ -33,8 +92,7 @@ The [first checkpoint](records/20270101T0249Z/record.json) reproduced
 The saved DEF includes unplaced logic. The replay checks its hash and
 merges it in a separate output directory. At `d79d5c84`, KLayout reads
 back [four placed SRAMs](records/20270101T062559Z/record.json) with all
-174 descendant cell names, including the
-eight defined empty leaves. The replay only tests stream-out.
+174 descendant cell names, including the eight defined empty leaves. The replay only tests stream-out.
 
 ## Implementation attempts
 
@@ -44,34 +102,35 @@ had zero overflow. The initial detailed route had 52,073 markers and the
 first repair pass left 25,513. The second pass still reported 24,720 at
 60% when this attempt was stopped to give the second implementation time
 to finish. Those are intermediate counts. No final route was written.
+To reproduce that attempt, omit `--distribute-ties` and pass
+`flow/par/place-and-route.json` to klt in a separate build.
 
 The [second build](records/20270101T074806Z/record.json) distributes the
-constant loads across 4,475 tie-high and 892 tie-low cells. It bounds the initial detailed route to three repair iterations
+constant loads across 4,475 tie-high and 892 tie-low cells. It bounds the
+initial detailed route to three repair iterations
 and measures antenna violations without a further route pass. All DRC
-and antenna checks still apply. Use a fresh build directory with the same
-PDK and tool setup. The request differs in just these two limits.
+and antenna checks still apply. Check that these two limits are the
+only request changes with the following command.
 
 ```sh
-python flow/synth/run.py --distribute-ties
-python flow/par/floorplan.py
 jq '.route_detailed_iterations = 3 | .max_antenna_repair_iterations = 0' \
-    flow/par/place-and-route.json > flow/build/distributed.json
-klt place-and-route flow/build/distributed.json --pdk ihp-sg13g2 \
-    --pdk-root flow/build/pdk --format json > flow/build/par-response.json
+    flow/par/place-and-route.json | cmp - flow/par/records/20270101T074806Z/distributed.json
 ```
 
 To test power on the clock-tree checkpoint alone, run
 `flow/par/power.sh --cts`. Its reports go to `flow/build/power-cts/`.
-For both builds all 448 Metal4 figures connected, and zero crossed.
+All 448 Metal4 pin figures in both builds reached their intended net.
+None touched the opposite supply in the special wiring.
 Removing the 288 Via4 drops to bank 0's `VDDARRAY!` isolated all 32 figures
 on that terminal. Both the pin audit and OpenROAD flagged the fault.
 
 The second clock-tree [netlist replay](records/20270101T074806Z/simulation/summary.json)
 passed 23 cases with the eight skips described below. To repeat that run,
 decompress `npu_top.cts.v.gz` into `flow/build/distributed-cts/npu_top.v`
-and invoke `simulate.py` on it. A clock-tree result is only applicable to
-the routed Verilog if both files are byte-identical. Power connectivity
-and extracted timing still need separate checks on the final database.
+and invoke `simulate.py` on it. The routed Verilog was identical
+byte for byte. Its SHA-256 is
+`a8c3e978aa346e2c10ae939284bebce4e65d7f74623b7a8085eeda7d6b2d2a7d`.
+The power and timing runs used the final routed database.
 
 ## Check the implementation
 

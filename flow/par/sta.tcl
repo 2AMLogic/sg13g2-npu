@@ -44,7 +44,7 @@ foreach side {max min} {
     report_worst_slack -$side -digits 6
     report_tns -$side -digits 6
     report_checks -path_delay $side -format full_clock_expanded -digits 6 -fields {slew cap fanout}
-    report_check_types -${side}_delay -violators -digits 6 -no_line_splits
+    report_check_types -${side}_delay -violators -format end -digits 6 -no_line_splits
 }
 foreach limit {max_slew max_capacitance max_fanout} {
     puts "Check $limit"

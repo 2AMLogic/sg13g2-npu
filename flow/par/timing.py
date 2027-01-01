@@ -22,10 +22,13 @@ def summarize(log):
     # ideal-clock control reads exactly 0 and 5 ns for a 10 ns period.
     reached = {name for name, r1, r2, f1, f2 in clocks
                if min(float(r1), float(r2)) > 0 and min(float(f1), float(f2)) > 5}
-    checks = {}
-    for kind in ("max_slew", "max_capacitance", "max_fanout", "min_pulse_width"):
-        section = log.split(f"Check {kind}\n")[1].split("\nCheck ")[0]
-        checks[kind] = section.count("(VIOLATED)")
+    # OpenSTA emits no body when a limit has no violations. Split at
+    # headings before counting so an empty section stays empty.
+    sections = re.split(r"^Check (\w+)\n", log, flags=re.M)
+    if sections[1::2] != ["max_slew", "max_capacitance", "max_fanout", "min_pulse_width"]:
+        raise ValueError("Missing or out-of-order electrical checks")
+    checks = {kind: body.count("(VIOLATED)")
+              for kind, body in zip(sections[1::2], sections[2::2])}
     widths = re.findall(r"^(\S+) \((high|low)\)\s+([\d.]+)\s+", log, re.M)
     macro = {name for name in sinks if name.endswith(("/A_CLK", "/B_CLK"))}
     high = {name for name, edge, _ in widths if edge == "high"}
