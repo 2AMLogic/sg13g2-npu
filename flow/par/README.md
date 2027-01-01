@@ -43,6 +43,29 @@ isolates only bank 0's array supply and produces PSM-0039 and PSM-0069.
 These checks cover the intended special wiring. The signal router still
 reports five short markers involving VDD and four involving VSS.
 
+### Signal shorts at the power grid
+
+The [merged layout checks](records/20270101T085543Z/record.json)
+confirm five distinct signal crossings at four via stacks. Each supply
+short marker lies within an overlap of two Metal2 rectangles in the archived
+GDS. One is a 1.020 × 0.290 µm pad common to Via1 and Via2 on a supply
+stack. The other is a 0.200 µm wide vertical signal wire. The VSS pad at
+(250.480, 706.860) touches two different signals.
+
+| Router markers | Supply | Stack center (µm) | Signal | DEF lines for Via1 and wire |
+|---|---|---|---|---|
+| 365–366 | VDD | 104.480, 756.000 | `u_array.b_w[33][1]` | 340881, 1523013 |
+| 384–385 | VSS | 250.480, 706.860 | `acc_flat[783]` | 355036, 1098969 |
+| 386–387 | VSS | 250.480, 706.860 | `net20536` | 355036, 1189108 |
+| 451 | VDD | 558.080, 453.600 | `acc_flat[989]` | 338949, 1103964 |
+| 562–563 | VDD | 1011.680, 604.800 | `u_array.g_skew_b[7].g_delay.dly[4][1]` | 335703, 1543918 |
+
+Marker numbers start at one in the detailed report. Line numbers refer
+to the decompressed routed DEF. To reproduce the [overlap list](records/20270101T085543Z/shorts.txt),
+run `python flow/par/records/20270101T085543Z/shorts.py` from the root.
+This check uses the report for net names and GDS layer 10/0 for geometry.
+Full extraction and LVS are still required.
+
 ### Extracted timing at 100 MHz
 
 The [timing summary](records/20270101T083330Z/timing/summary.json) and

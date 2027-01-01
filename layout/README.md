@@ -33,6 +33,35 @@ The per-rule checkpoint in `curated.ndjson` retains all markers. To rerun one de
 `density`, `maximal` or `curated` with a fresh `--out` directory.
 Never subtract a standalone SRAM result from the routed count.
 
+### Merged layout
+
+The [merged verification record](../flow/par/records/20270101T085543Z/record.json)
+uses the same GDS hash as the routed record. The klt floorplan supply
+procedure found zero open or crossed logical bindings on the routed
+database and again after the physical break. The grid and pin checks
+caught the break. The [Metal2 overlaps](../flow/par/README.md#signal-shorts-at-the-power-grid)
+remain disqualifying.
+
+The partial [curated checkpoint](../flow/par/records/20270101T085543Z/curated-partial.json)
+covers three of 68 rules. All 139,264 markers for `nwell.enclosing.pactiv.1`
+trace to SRAM geometry, 34,816 per bank. The source cells were
+`RM_IHPSG13_2P_BITKIT_16x2_SRAM` (122,880) and
+`RM_IHPSG13_2P_BITKIT_CELL_SUB` (16,384). The run stopped under memory
+pressure to allow the native decks to proceed. The remaining 65 rules
+have no verdict.
+
+The IHP [density database](../flow/par/records/20270101T085543Z/density.lyrdb.gz)
+contains 59 markers on `npu_top`. Eight global minima failed, one each
+for `AFil.g`, `M1.j` through `M5.j`, `TM1.c` and `TM2.c`. The 51 local
+windows comprise 12 `M2Fil.h`, seven `M3Fil.h`, 16 `M4Fil.h` and 16
+`M5Fil.h`. These windows include geometry outside the SRAMs.
+
+The density run produced the KLayout database before the klt JSON
+summary was interrupted. The IHP main, antenna and maximal checks
+were stopped before completion. The post-route pin audit, ERC and LVS
+extraction also ran out of time. The gate-level comparison was never
+reached. No findings were waived.
+
 ### Isolated SRAM control
 
 The [isolated control](../flow/par/records/20270101T065814Z/record.json)

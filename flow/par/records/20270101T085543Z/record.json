@@ -1,0 +1,105 @@
+{
+  "status": "Physical signoff failed. No area claim or waivers.",
+  "route_record": "flow/par/records/20270101T083330Z/record.json",
+  "route_record_sha256": "9249a0377de2e86efae3fcd550604e77b7311a383d0980edcaf73320e6a40d99",
+  "tools": {
+    "klt": "0.10.19.dev24+gd79d5c84985b",
+    "klt_commit": "d79d5c84985be308aac0a1566ada70478f8441ae",
+    "OpenROAD": "26Q3-1510-g6cb3f2b704",
+    "klayout_python": "0.30.14",
+    "KLayout_native": "0.30.12",
+    "Yosys": "0.67+post b8e7da6f40ae8f552c116bf6c359b07c6533e159",
+    "OpenROAD_linux_amd64_image": "openroad/orfs@sha256:bda67bf258143f83893811d0aec0a4a304767d0b033027c90ac350e645a32337",
+    "Python": "3.12.3",
+    "Icarus": "13.0 (stable) (v13_0)",
+    "cocotb": "2.0.1"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "input_sha256": {
+    "layout/drc.py": "103ff7598d6f8e0b4549a825e80085e84b262da8003a6c98b3aae68b55d2a00d",
+    "layout/erc.json": "5453c2ecef0e0aefb865297e68ce6a60038df25496002279f2d181b480fde9e6",
+    "layout/lvs.json": "2256410b95c3edda995d42dee8cc42fcde83ad321a670fec64e79fa5f768bbe6",
+    "layout/lvs.py": "3e955569246d15c4f9f158e18575e208063b72a3d456fa477976e96d90bc70bb",
+    "layout/toolchain.json": "540c3782a996020c38604b4cfe305f1a11a82d5fea62f01aeb57287a26ddb352",
+    "layout/toolchain_pin.py": "26d242eff386456eb0a0b98743bc47337929cce41e5f6f565e4fe2d93a7b98c6",
+    "flow/build/par/npu_top_cts.odb": "bceca1dd2b6b20bc90335cea729664640037c8e33941fc6664f05d8a59a58eec",
+    "flow/build/par/npu_top.cts.def": "3369c1ef2432ffc998dd98ed49e3747e254cca7ea63a3a7b350def3aec46faa0",
+    "flow/build/par/npu_top_route.odb": "287edf6017aec1c2291258131b91f0166d02c2bc3b655498062255019093b63f",
+    "flow/build/par/npu_top.def": "bc5604cd6f0c05119ca336096c64176d81abbbe2d7fdc171e3649133ec9a98e3",
+    "flow/build/par/npu_top.gds": "c35ee552ac9ead8cdccba78834f6ae952215332ee201adfba9b3a765cfe699b1",
+    "flow/build/par/npu_top.v": "a8c3e978aa346e2c10ae939284bebce4e65d7f74623b7a8085eeda7d6b2d2a7d",
+    "flow/build/par/npu_top.spef": "2ddd34912c79477d015cb86874f92043484658bef9f3069d15e45ba7202f4c23"
+  },
+  "pdk_inputs": "See pdk_view_sha256 in the route record.",
+  "scope": "Logs replace the absolute path prefixes with $REPO and $WORKTREE and strip trailing whitespace.",
+  "supply_bindings": "Replayed the generated KLT_UNCONNECTED_SUPPLIES block on the routed database and the copy with the physical break. No unconnected or crossed logical bindings in either. The physical pin and grid checks catch the break. Router short violations still count.",
+  "curated": "Partial only. Stopped to free memory for native checks after preserving the completed rule checkpoints. See curated-partial.json for scope and marker attribution.",
+  "native": {
+    "main": {
+      "status": "incomplete"
+    },
+    "antenna": {
+      "status": "incomplete"
+    },
+    "density": {
+      "status": "incomplete",
+      "database": {
+        "sha256": "d216e881745ed912101970f017588b57b91151c126a12ae8ac4df6ba261cd460",
+        "items": 59,
+        "by_rule": {
+          "AFil.g": 1,
+          "M1.j": 1,
+          "M2.j": 1,
+          "M3.j": 1,
+          "M4.j": 1,
+          "M5.j": 1,
+          "M2Fil.h": 12,
+          "M3Fil.h": 7,
+          "M4Fil.h": 16,
+          "M5Fil.h": 16,
+          "TM1.c": 1,
+          "TM2.c": 1
+        },
+        "by_cell": {
+          "npu_top": 59
+        }
+      }
+    },
+    "maximal": {
+      "status": "incomplete"
+    }
+  },
+  "place_and_route": "incomplete",
+  "erc": "incomplete",
+  "extraction": "incomplete",
+  "lvs": "Comparison not reached. Extraction incomplete.",
+  "artifact_sha256": {
+    "antenna-run.log.gz": "bcac2201f8f01fd7f9915fbce43b237b1aa09efa9c6a03ec615945249202af30",
+    "antenna.log.gz": "f3dda895c569566d7cfb696ecd3f82a17737a44a0c74f13616179627aedccc38",
+    "curated-partial.json": "a4a9198c9eca20adb940f1e6e1ec8e6b004f555762fb44821a706623cdbb4f59",
+    "curated-run.log.gz": "e7d136581eff677583a1d459d50613f03d40f165cfd5eecaec22d3d4789001bd",
+    "curated.ndjson.gz": "12c5f6b8937baefb85e40b198dc1c3ce1dc28b291d0f536dd34775c2b01d7e07",
+    "density.log.gz": "be43768892504bee0e62e41f87ecfc7b28f11ee7027b80cb48337d31a8062e5a",
+    "density.lyrdb.gz": "8b8ef007ccddb24e02a17d8c14cf8b757492d2fd195aa46fc2f1ef509c009005",
+    "erc-run.log.gz": "28e384b58f366c63b40dcbf53132f227f2886e7e1263442be7952c9f2b16ae6a",
+    "intact-bindings.log": "d1b1fcc05262664783f2237b91b6f63bb316eab701e6faafef6b5e3d056d2a18",
+    "intact-bindings.tcl": "6034e38cbcdb2fa2bb3794e8536ba5eb54f37bd14cd01099b36fd42d11b5418a",
+    "lvs-run.log.gz": "a7085d50e228b29c024b39fac88a9b403f15a5f3b3439944599fa557ff57028f",
+    "main-run.log.gz": "d68f02ccfdc4f0c13d8e02152a105ad46dec8c69d95e6a145b5b2afe76de57d5",
+    "main.log.gz": "5474508afd880a7ee082176333e4663c21cd09284c48babaced52071e513ee53",
+    "maximal.log.gz": "8322e32cbc9b91e4cf9d3105bae558ca27f25ffd58a0d288286c2750dbed71a1",
+    "npu_top_floorplan.commit.json.gz": "f136a75ba69cfd7de810df570f92c7bdf652afe25ee5bdb76464e8b27030152b",
+    "npu_top_post_route_progress.json.gz": "89aff1edb4ba82eb5eedaf906496dca4000a90f229b3cc26cd56903f4cbcb11d",
+    "open-bindings.log": "d1b1fcc05262664783f2237b91b6f63bb316eab701e6faafef6b5e3d056d2a18",
+    "open-bindings.tcl": "8c8e4b1808600a68c15ea389e830f1f7f1f75138c9e799bfc621b788b0d542c4",
+    "par.log.gz": "c12c91b9bcf68003c93451c124a4fe8d1b63b61604bc9dc2a5ef818aeb17efe3",
+    "shorts.py": "ed3d042d729d072f1071c72fdd1ad962763a026c431679271e7f88b0e4fc3474",
+    "shorts.txt": "82776378943b0291187e50a9f3c4f40faea6432fb0482ac8d4ef61c562483896"
+  },
+  "scope_note": "Deadline-limited verification on the recorded routed GDS. The post-route pin audit, ERC and LVS extraction were stopped before completion, as were the main, antenna and maximal decks. An incomplete or interrupted check has no passing verdict. Native marker counts are read directly from completed KLayout report databases.",
+  "supply_shorts": "shorts.py checks Metal2 at each of the nine router supply short markers. Five signal wires overlap four power-grid stacks. See shorts.txt for the bounding boxes in nm and flow/par/README.md for DEF line numbers."
+}
