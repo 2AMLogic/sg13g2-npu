@@ -33,6 +33,24 @@ The per-rule checkpoint in `curated.ndjson` retains all markers. To rerun one de
 `density`, `maximal` or `curated` with a fresh `--out` directory.
 Never subtract a standalone SRAM result from the routed count.
 
+### Isolated SRAM control
+
+The [isolated control](../flow/par/records/20270101T065814Z/record.json)
+attributes all 321,662 curated markers by source cell. The compressed JSON
+retains every coordinate and hierarchy path. The counts are for a single
+unmodified IHP master. No waivers were applied.
+
+| Curated rule | Markers | Source in the master |
+|---|---:|---|
+| `activ.enclosing.cont.1` | 282,750 | BITKIT cells, corners, edges and taps, plus 54 in `RSC_IHPSG13_CDLYX1` |
+| `nwell.enclosing.pactiv.1` | 34,816 | `BITKIT_16x2_SRAM` and `BITKIT_CELL_SUB` |
+| `nwell.space.nactiv.1` | 4,096 | `COLUMN_256` |
+
+The IHP main and antenna decks each returned zero markers and
+`coverage_unknown` on this control. The [earlier IHP run](../flow/par/records/20270101T0249Z/record.json)
+also checked density and found one each of `M5.j`, `TM1.c` and `TM2.c`.
+A stand-alone density window differs from a window on the integrated die.
+
 ## Gate-level LVS
 
 `lvs.py` extracts interconnect from the merged GDS with `klt extract`.
