@@ -275,3 +275,35 @@ class FourBank(unittest.TestCase):
                          ([batch.ERC_EXIT], "failed"))
         self.assertEqual(erc["status"], "not_checked")
         self.assertTrue(record["checks"]["erc"]["passed"])
+
+    def test_batch_maximal(self):
+        record = read(BATCH / "record.json")
+        data = self.deck(BATCH / "drc", "maximal", record["exports"]["npu_top.gds"])
+        # Every category ran. The markers leave the deck verdict open.
+        self.assertTrue(drc.covered(data))
+        self.assertEqual(len(data["coverage"]["checked"]), 272)
+        self.assertEqual((data["status"], data["violation_count"]), ("violations", 11))
+        self.assertEqual(data["rule_counts"], {"NW.d": 8, "M2.c1": 3})
+        self.assertFalse(record["checks"]["maximal"]["passed"])
+        with gzip.open(BATCH / "drc/maximal/report.lyrdb.gz") as stream:
+            database = ET.parse(stream)
+        names = sorted(node.text for node in database.findall(".//categories/category/name"))
+        self.assertEqual(names, (drc.HERE / "categories/maximal.txt").read_text().splitlines())
+        self.assertEqual(len(database.findall("items/item")), 11)
+        # Macro findings: one per row decoder variant, inside an SRAM outline.
+        macro = [marker for marker in data["violations"] if marker["rule"] == "M2.c1"]
+        self.assertEqual({marker["cell"].partition(":")[0] for marker in macro}, {"RM_IHPSG13_2P_ROWDEC8"})
+        self.assertEqual(len({marker["cell"] for marker in macro}), 3)
+        self.assertEqual([marker["placement_count"] for marker in macro], [2, 2, 2])
+        outlines = [(x, y, x + 685490, y + 385370) for x in (75840, 1034880) for y in (39690, 1271970)]
+        for marker in macro:
+            box = marker["top_bbox"]
+            self.assertTrue(any(left <= box["left"] and box["right"] <= right
+                                and bottom <= box["bottom"] and box["top"] <= top
+                                for left, bottom, right, top in outlines))
+        # Block findings: the measured row-end sites.
+        self.assertEqual({marker["cell"] for marker in data["violations"] if marker["rule"] == "NW.d"},
+                         {"npu_top"})
+        found = well_ties.markers(BATCH / "drc/maximal/report.lyrdb.gz")
+        self.assertEqual({min(well, key=lambda point: abs(point[1] - activ[0][1]))
+                          for _, well, activ in found}, SITES)

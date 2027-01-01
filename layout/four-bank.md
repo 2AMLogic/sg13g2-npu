@@ -5,7 +5,9 @@
 the layout and requires a new clock decision under
 [§5.2](../spec/target-spec.md#52-frequencies).
 [DR-0003](../spec/decision-records/DR-0003-filled-clock.md) is a proposal.
-No waiver or area claim is in effect.
+No waiver or area claim is in effect. On the filled GDS the main, density
+and antenna decks are clean, gate-level LVS matches and supply ERC is
+clean. The maximal deck reports [11 markers](#other-native-decks).
 
 ## Inputs
 
@@ -72,10 +74,22 @@ on the same GDS completed in 594 s with 6.1 GiB peak memory. Its
 [database](../flow/par/records/20270101T221140Z/drc/antenna/report.lyrdb.gz)
 contains no SRAM or other markers.
 
-The maximal deck job on the same GDS was still running when this was
-written. It has no verdict. The eight `NW.d` markers below come from the
-[partial database](../flow/par/records/20270101T213035Z/drc/maximal/report.lyrdb.gz)
-of the earlier interrupted run, which lists 41 of the 272 categories.
+The [maximal deck](../flow/par/records/20270101T221140Z/drc/maximal.json.gz)
+completed in 5,184 s with 4.5 GiB peak memory and all 272 expected
+categories checked. It returned `violations` with **11 markers**. The
+[database](../flow/par/records/20270101T221140Z/drc/maximal/report.lyrdb.gz)
+lists every one. No waiver is claimed for either rule.
+
+| Rule | Markers | Cell | Attribution |
+|---|---:|---|---|
+| `NW.d` | 8 | `npu_top` | Block-level row ends, about 12 µm outside the SRAM outlines |
+| `M2.c1` | 3 | `RM_IHPSG13_2P_ROWDEC8` | IHP SRAM row decoder. One marker in each of three cell variants, two placements each |
+
+`M2.c1` requires 0.05 µm Metal2 endcap enclosure of Via1. Only the
+maximal deck checks it. The three markers lie in unmodified macro
+geometry, and the first placement of each falls inside an SRAM outline.
+They count as violations. The [isolated SRAM control](README.md#isolated-sram-control)
+never ran this deck.
 
 ### NW.d at cut row ends
 
@@ -85,7 +99,7 @@ omit it. [well_ties.py](well_ties.py) measures the merged geometry at
 each `NW.d` marker of a deck database. All eight
 [sites](../flow/par/records/20270101T221140Z/nwd/sites.json) have the same shape.
 They lie at x = 64.08, 773.52, 1023.12 and 1732.56 µm for both
-y = 438.09 and 1670.37 µm, 12 µm outside the SRAM outlines.
+y = 438.09 and 1670.37 µm, about 12 µm outside the SRAM outlines.
 
 At each site a standard-cell row cut by an SRAM keepout ends below a
 row that continues. The two rows share one NWell, which therefore has a
@@ -95,6 +109,9 @@ N+Activ strip lies entirely inside NWell with 0.24 µm enclosure, the
 deck measures NWell against all thin-oxide N+Activ and reports the
 corner-to-tie distance. Whether a tie inside the well counts as external
 N+Activ is a question for the PDK. The markers count as violations here.
+The unfilled #15 GDS measures the same at all eight sites, so fill did
+not create them. klt names fill cells as the source of seven markers
+because their bounding boxes cover those sites.
 
 ```sh
 python layout/well_ties.py flow/build/par/npu_top.gds flow/build/batch/maximal/drc/maximal/report.lyrdb
@@ -297,14 +314,15 @@ reference hashes, with the same PDK, klt and native KLayout 0.30.12.
 | Check | Batch result on GDS `6571ed5689b7…` | Still open |
 |---|---|---|
 | Antenna | `clean`, zero markers, 31 of 31 categories | Nothing on this GDS |
-| Maximal | Job still running, no verdict | Marker count, attribution and coverage of the 272 expected categories |
+| Maximal | `violations`, 11 markers, 272 of 272 categories | Eight `NW.d` markers at row ends and three `M2.c1` markers in the SRAM row decoder |
 | LVS | `match` for signals and power, zero errors, no unchecked or excluded pins | Labels of the 32 `wb_dat_o` pins, which extraction left unpromoted |
 | ERC | `clean`, zero findings, one island per supply, both tie classes checked | `erc.supply_short` is inapplicable to this specification |
 
 Signoff stays open.
 
-- **Maximal deck.** No completed verdict. The eight provisional `NW.d`
-  markers need a layout change or a waiver under its own
+- **Maximal deck.** The eight `NW.d` markers need a layout change or a
+  waiver. The three `M2.c1` markers lie in IHP macro geometry and need a
+  waiver or a different macro. Each waiver needs its own
   [§6](../spec/target-spec.md#6-physical-signoff-r7) decision record.
   An NWell change alters the GDS. The four native decks, LVS, ERC, the
   stream audits and the power trace then repeat on the new GDS.
