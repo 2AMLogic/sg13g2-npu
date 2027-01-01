@@ -48,7 +48,7 @@ step() {
 
 step "upstream pin" "${PY}" verification/check_upstream.py
 step "PDK views" "${PY}" flow/pdk/fetch.py
-for t in test_runner_count.py test_runner_env.py test_source_list.py \
+for t in test_runner_count.py test_runner_skips.py test_runner_env.py test_source_list.py \
   test_golden.py; do
   step "unittest ${t}" "${PY}" -m unittest discover -s verification/tests -p "${t}"
 done

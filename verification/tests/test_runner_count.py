@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from verification.runner import count_results, suite_problems  # noqa: E402
+from verification.runner import count_results  # noqa: E402
 
 
 def write_xml(body):
@@ -81,15 +81,6 @@ class CountResults(unittest.TestCase):
         """No skips: the pre-existing counting behaviour is unchanged."""
         body = "\n".join(case(f"test_{i}") for i in range(11))
         self.assertEqual(self.count(body), (11, 0))
-
-    def test_exact_skips_include_each_parameter_combination_once(self):
-        path = write_xml("\n".join([case("pass"), case("bank/a", "skipped"),
-                                    case("bank/b", "skipped")]))
-        self.addCleanup(Path(path).unlink, True)
-        self.assertEqual(suite_problems(path, 1, ["bank"]), [])
-        self.assertEqual(suite_problems(path, 1, ["bank/b", "bank/a"], exact=True), [])
-        for wrong in (["bank"], ["bank/a", "bank/a"], ["bank/a", "bank/b", "missing"]):
-            self.assertTrue(suite_problems(path, 1, wrong, exact=True))
 
     def test_empty_suite_is_zero_tests(self):
         self.assertEqual(self.count("    <!-- no cases -->"), (0, 0))

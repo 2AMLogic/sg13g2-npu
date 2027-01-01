@@ -35,7 +35,7 @@ def compare():
     (OUT / "layout.spice").write_text(HEADER.sub(lambda _: decl, original))
     result = OUT / "lvs.json"
     with result.open("x") as fp:
-        proc = subprocess.run(["klt", "lvs", HERE / "lvs.json", "--format", "json"], stdout=fp)
+        proc = subprocess.run(["klt", "lvs", HERE / "lvs.json", "--format", "json"], cwd=HERE, stdout=fp)
     report = json.loads(result.read_text())
     power = report.get("power_connectivity", {})
     print(report.get("status"), power.get("status"), report.get("error", ""))
