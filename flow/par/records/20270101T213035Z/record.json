@@ -1,0 +1,61 @@
+{
+  "implementation": "flow/par/records/20270101T191111Z/record.json",
+  "implementation_sha256": "561b294c7fc6fd4654731194bf55e7b130b32f50d184392d2beb3c2150ee05bc",
+  "branch_snapshot": "94fea554db9616d18b2f63fc2e8fce5a34cbdf50",
+  "exports": {
+    "npu_top.gds": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+    "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+    "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82",
+    "npu_top.spef": "971847e5165c1f32a5703e1411f8a2d13bc159fa54c71112287bced4bdd639bf",
+    "npu_top_route.odb": "ffbc63949271cf30d5a44611f7bb9c44f8516ddcab19c59df672077ac4b35369"
+  },
+  "scope": "Same filled four-bank layout, PDK, tools, scripts and timing assumptions as the implementation record. Additional evidence after its 21:31 UTC snapshot. No waivers.",
+  "commands": [
+    "python layout/drc.py flow/build/filled/npu_top.gds --deck antenna --out flow/build/filled/retry",
+    "python layout/drc.py flow/build/filled/npu_top.gds --deck maximal --out flow/build/filled/drc",
+    "python layout/lvs.py",
+    "klt erc flow/build/par/npu_top.gds layout/erc.json --findings-only --compact --progress --format json -o flow/build/erc-retry.json"
+  ],
+  "maximal": {
+    "status": "incomplete",
+    "reason": "Stopped before the builder deadline. No klt JSON verdict.",
+    "last_deck_message": "deep mode is enabled for sg13g2_maximal runset."
+  },
+  "antenna": {
+    "status": "incomplete",
+    "reason": "Stopped before the builder deadline. No klt JSON verdict.",
+    "last_deck_message": "Creating base layer with all individual ratios and diode flag"
+  },
+  "lvs": {
+    "status": "incomplete",
+    "extraction": "netlist_postprocess after wiring all 328,773 instances and completing pin joins and tied-pin checks. No completed SPICE output.",
+    "comparison": "not reached",
+    "power_connectivity": "unmeasured",
+    "macro_model": "pin-level black box"
+  },
+  "erc": {
+    "status": "incomplete",
+    "scope": "Completed gate_loop over 757,077 nets and net_findings. During tie extraction, Region.overlapping raised std::bad_alloc at erc_ties.py line 149 with a virtual address space limit of 12058624 KiB. No ERC status, island, finding or tie coverage verdict."
+  },
+  "reason": "Interrupted unfinished native and extraction runs before the builder deadline. ERC failed during tie extraction. Sustained swapping during the run. No rule, power, LVS or tie waivers. See the raw stage logs for the last completed steps.",
+  "artifact_sha256": {
+    "antenna-run.log.gz": "01586798787062a36c5f4bbed1c9b5cd1d3df33318b2a961520126c47a358ef7",
+    "drc/antenna/deck-stdout.log.gz": "9b400af2a6e64fcd2b0f760d8efc8622402ac22185a7be0839e880e75708a2b7",
+    "drc/antenna.log.gz": "f398849648c585401263b4cf3efc4448ae333c2c916b67d7cce4b3c7d6b2fbb6",
+    "drc/maximal/report.lyrdb.gz": "c282f61857eb86af4bb102c8d395d9fa50076f7a651bdcf70f933c69efaa5d31",
+    "drc/maximal.log.gz": "4a66ba4eac649451f9229d7d110a1bcb9511a8538968c17d706f82b58eb1b532",
+    "erc-run.log.gz": "28191f37809617b98ef6f07a62beb87da317d710da4f740685cd61ab58599336",
+    "lvs-run.log.gz": "ac87c9b614700959a0603bc10c83b1c5be835b97fc5913881ec36b664ddd956b",
+    "maximal-run.log.gz": "f9e152501a2985555b8aaa66bf24c405b098a69b352a02c7c882e4335d9c404b"
+  },
+  "uncompressed_sha256": {
+    "antenna-run.log.gz": "f62294320dbbddf321bc6637c760476c49ebe62e15865dab38ad8bd67588f1f1",
+    "drc/antenna/deck-stdout.log.gz": "5fd04d0feac77382254eb3807f63be7703214d4f58b523684f57cb45991ff656",
+    "drc/antenna.log.gz": "a6f57f516e5e7066dbe92547568b164d54a54519e2e23ecfd3f2bfcab56303dc",
+    "drc/maximal/report.lyrdb.gz": "46cf72245d9f438667ebcdf9cbb886381a874a796a4d04e2937d4481bd34aee5",
+    "drc/maximal.log.gz": "44efb975bb3fa953737ef01a2343b8b9e6ceb561e69addeeef361f9f38265039",
+    "erc-run.log.gz": "8cdcd8b34debdab1de291f4e6065573cfaab3b05275c2be0e479310846b971ef",
+    "lvs-run.log.gz": "ef6a6c6a45bf73ade178035958c07910240f83c143b1b2791895ccb01c3982a5",
+    "maximal-run.log.gz": "58831e28b2225482a037c3808fb33a18de9bdfb6ff8a493b1e27843cac31ce9f"
+  }
+}

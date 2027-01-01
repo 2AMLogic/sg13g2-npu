@@ -16,6 +16,7 @@ RECORDS = ROOT / "flow/par/records"
 ROUTE = RECORDS / "20270101T143424Z"
 ORIGINAL = RECORDS / "20270101T184906Z"
 FILLED = RECORDS / "20270101T191111Z"
+FOLLOW_UP = RECORDS / "20270101T213035Z"
 
 
 def read(path):
@@ -32,10 +33,16 @@ def digest(path, opener=open):
 
 class FourBank(unittest.TestCase):
     def test_artifacts(self):
-        for root in (ORIGINAL, FILLED):
+        for root in (ORIGINAL, FILLED, FOLLOW_UP):
             record = read(root / "record.json")
-            self.assertEqual(ROOT / record["route_record"], ROUTE / "record.json")
-            self.assertEqual(record["route_record_sha256"], digest(ROUTE / "record.json"))
+            if root == FOLLOW_UP:
+                parent = FILLED / "record.json"
+                self.assertEqual(ROOT / record["implementation"], parent)
+                self.assertEqual(record["implementation_sha256"], digest(parent))
+                self.assertEqual(record["exports"], read(parent)["exports"])
+            else:
+                self.assertEqual(ROOT / record["route_record"], ROUTE / "record.json")
+                self.assertEqual(record["route_record_sha256"], digest(ROUTE / "record.json"))
             stored = record["artifact_sha256"]
             raw = record["uncompressed_sha256"]
             self.assertEqual(stored.keys(), {p.relative_to(root).as_posix() for p in root.rglob("*")

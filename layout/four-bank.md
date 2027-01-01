@@ -199,3 +199,28 @@ Use the separate [export script](../flow/par/records/20270101T191111Z/export/rep
 `export/` directory to isolate the OpenROAD antenna and netlist checks.
 The 100 MHz sweep exits 1 on the setup miss. The pin audit exits 1
 when there are unresolved nets. The injected Via1 open must also exit 1.
+
+## Remaining signoff work
+
+The [follow-up logs](../flow/par/records/20270101T213035Z/record.json)
+use the same filled GDS, DEF and reference hashes. The builder stopped the unfinished native runs and extraction before
+the deadline. None of the following checks has a passing verdict.
+
+| Check | Last completed work | Missing evidence |
+|---|---|---|
+| [Antenna retry](../flow/par/records/20270101T213035Z/drc/antenna.log.gz) | Initial database has all 31 names and zero markers | Completed klt report and coverage assertion |
+| [Maximal](../flow/par/records/20270101T213035Z/drc/maximal.log.gz) | Loaded the full stream in deep mode | Marker count, attribution and coverage of the 272 expected categories |
+| [LVS](../flow/par/records/20270101T213035Z/lvs-run.log.gz) | Wired 328,773 black boxes, joined their pins and completed the tied-pin check | Final extraction, gate-level signal comparison and power comparison |
+| [ERC](../flow/par/records/20270101T213035Z/erc-run.log.gz) | Completed the gate loop over 757,077 nets and the net findings stage | Completed tie extraction, both missing-tie checks and the final island and finding counts |
+
+ERC exhausted memory in `erc_ties.py` while intersecting contact and
+target regions during tie extraction. The retry ran under a 12,058,624 KiB
+virtual memory limit. The tool returned no report. Do not infer a
+clean result from the completed gate loop. LVS stopped in
+`netlist_postprocess`. It produced no SPICE export and the comparison
+never started.
+
+Replay the open checks separately on a host with room for their working
+sets. These runs experienced sustained swapping. Preserve the full SRAM
+hierarchy and the independent category lists. Any change to the geometry
+requires repeating all gates, including timing.
