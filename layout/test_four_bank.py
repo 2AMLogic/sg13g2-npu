@@ -9,6 +9,7 @@ from pathlib import Path
 
 import batch
 import drc
+import lvs as lvs_py
 import receipt
 import well_ties
 
@@ -229,3 +230,48 @@ class FourBank(unittest.TestCase):
         self.assertEqual(counts["clip-maximal"], counts["patched-maximal"])
         self.assertNotIn("NW.d", (drc.HERE / "categories/main.txt").read_text().splitlines())
         self.assertEqual(counts["clip-main"], counts["patched-main"])
+
+    def test_batch_connectivity(self):
+        record = read(BATCH / "record.json")
+        lvs = read(BATCH / "lvs/lvs.json.gz")
+        extract = read(BATCH / "lvs/extract.json.gz")
+        self.assertEqual(extract["netlist_sha256"], digest(BATCH / "lvs/extracted.spice.gz", gzip.open))
+        self.assertEqual((extract["status"], extract["device_count"], extract["net_count"]),
+                         ("extracted", 0, 63968))
+        sram, = (cell for cell in extract["abstracted_cells"] if cell["cell"] == lvs_py.SRAM)
+        self.assertEqual((sram["instance_count"], sram["pin_count"]), (4, 383))
+        power = lvs["power_connectivity"]
+        self.assertEqual((lvs["status"], power["status"], lvs["error_count"]), ("match", "match", 0))
+        self.assertEqual((power["unchecked_expected_pins"], power["excluded_pins"], power["findings"]),
+                         ([], [], []))
+        self.assertEqual(power["expected_nets"], read(ROOT / "layout/lvs.json")["options"]
+                         ["power_connectivity"]["expected_nets"])
+        self.assertEqual(lvs["reference_conversion"]["form"], "gate-level-verilog")
+        # Disclosed limits: only warnings, and 32 outputs compared as internal nets.
+        self.assertEqual({item["severity"] for item in lvs["mismatches"]}, {"warning"})
+        self.assertEqual(lvs["category_counts"], {"topology.power_only_pruned": 1,
+                                                  "topology.top_level_pins_anchored": 1,
+                                                  "topology.reference_port_alias_joined": 32})
+        promotion = extract["def_pin_promotion"]
+        self.assertEqual((promotion["declared"], promotion["promoted"], len(promotion["unmatched"])),
+                         (94, 62, 32))
+        self.assertTrue(all(name.startswith("u_host.wb_dat_o") for name in promotion["unmatched"]))
+        self.assertEqual(lvs["pin_set_difference"]["layout_only_pins"], ["VDD", "VSS"])
+        self.assertEqual(lvs["body_verification"]["status"], "unchecked")
+        self.assertTrue(record["checks"]["lvs"]["passed"])
+
+        erc = read(BATCH / "erc/erc.json.gz")
+        self.assertTrue(batch.erc_clean(erc))
+        self.assertEqual((erc["erc_status"], erc["erc_finding_count"], erc["findings_only"]),
+                         ("clean", 0, True))
+        self.assertEqual({net["name"]: (net["matched_islands"], net["expected_islands"])
+                          for net in erc["nets"]}, dict.fromkeys(batch.ERC_NETS, (1, 1)))
+        self.assertEqual([group["island_count"] for group in erc["same_net_groups"]], [1, 1])
+        self.assertEqual(erc["erc_coverage"]["skipped"], [])
+        self.assertEqual(erc["erc_coverage"]["unknown"], [])
+        # klt exits 4 here. The job counted that as a failure at the submitted commit.
+        job = record["jobs"]["erc"]
+        self.assertEqual(([run["exit"] for run in job["runs"]], job["check_status"]),
+                         ([batch.ERC_EXIT], "failed"))
+        self.assertEqual(erc["status"], "not_checked")
+        self.assertTrue(record["checks"]["erc"]["passed"])

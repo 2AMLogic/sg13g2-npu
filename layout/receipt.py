@@ -50,9 +50,20 @@ def deck_verdict(data):
 
 def lvs_verdict(data):
     power = data.get("power_connectivity") or {}
+    pins = data.get("pin_set_difference") or {}
     return {"status": data.get("status"), "power_status": power.get("status"),
             "unchecked_expected_pins": power.get("unchecked_expected_pins"),
-            "excluded_pins": power.get("excluded_pins"), "error": data.get("error")}
+            "excluded_pins": power.get("excluded_pins"),
+            "power_findings": power.get("finding_count"),
+            "instances": power.get("instance_count"), "counts": data.get("counts"),
+            "errors": data.get("error_count"),
+            # Warnings the comparison applied before matching. They are not errors.
+            "notes": data.get("category_counts"),
+            "anchored_top_level_pins": (data.get("top_level_pin_anchoring") or {}).get("anchored_pin_count"),
+            "layout_only_pins": pins.get("layout_only_pins"),
+            "reference_only_pin_count": pins.get("reference_only_pins_count"),
+            "body_verification": (data.get("body_verification") or {}).get("status"),
+            "error": data.get("error")}
 
 
 def erc_verdict(data):
@@ -86,7 +97,7 @@ def passed(name, result):
     if name in batch.DECKS:
         return (result["status"], result["violation_count"], result["covered"]) == ("clean", 0, True)
     if name == "lvs":
-        return (result["status"] == result["power_status"] == "match"
+        return (result["status"] == result["power_status"] == "match" and result["errors"] == 0
                 and result["unchecked_expected_pins"] == result["excluded_pins"] == [])
     return result["accepted"] is True
 

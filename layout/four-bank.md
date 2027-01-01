@@ -62,12 +62,55 @@ returned `clean`, zero violations and all 590 expected categories
 checked. Its [database](../flow/par/records/20270101T191111Z/drc/main/report.lyrdb.gz)
 contains no SRAM or other markers.
 
-The [antenna database](../flow/par/records/20270101T191111Z/drc/antenna/report.lyrdb.gz)
-has all 31 expected categories and no markers. The archive tests compare
-both databases directly with the independent inventories. The first
-antenna run [timed out](../flow/par/records/20270101T191111Z/drc/antenna-run.log.gz)
-after KLayout wrote its database. This leaves the klt verdict open.
-The 21:31 UTC snapshot also has no verdict for the maximal deck.
+The first [antenna database](../flow/par/records/20270101T191111Z/drc/antenna/report.lyrdb.gz)
+has all 31 expected categories and no markers, but that run
+[timed out](../flow/par/records/20270101T191111Z/drc/antenna-run.log.gz)
+without a klt verdict. The [batch run](../flow/par/records/20270101T221140Z/record.json)
+on the same GDS completed in 594 s with 6.1 GiB peak memory. Its
+[report](../flow/par/records/20270101T221140Z/drc/antenna.json.gz) returned
+`clean`, zero violations and all 31 expected categories checked. The
+[database](../flow/par/records/20270101T221140Z/drc/antenna/report.lyrdb.gz)
+contains no SRAM or other markers.
+
+The maximal deck job on the same GDS was still running when this was
+written. It has no verdict. The eight `NW.d` markers below come from the
+[partial database](../flow/par/records/20270101T213035Z/drc/maximal/report.lyrdb.gz)
+of the earlier interrupted run, which lists 41 of the 272 categories.
+
+### NW.d at cut row ends
+
+`NW.d` requires 0.31 µm between NWell and external N+Activ outside
+ThickGateOx. Only the maximal deck checks it. The 590 main categories
+omit it. [well_ties.py](well_ties.py) measures the merged geometry at
+each `NW.d` marker of a deck database. All eight
+[sites](../flow/par/records/20270101T221140Z/nwd/sites.json) have the same shape.
+They lie at x = 64.08, 773.52, 1023.12 and 1732.56 µm for both
+y = 438.09 and 1670.37 µm, 12 µm outside the SRAM outlines.
+
+At each site a standard-cell row cut by an SRAM keepout ends below a
+row that continues. The two rows share one NWell, which therefore has a
+concave corner 0.24 µm below the continuing row's n-well tie. That
+N+Activ strip lies entirely inside NWell with 0.24 µm enclosure, the
+`NW.e` minimum. No site has ThickGateOx or an SRAM marker layer. The
+deck measures NWell against all thin-oxide N+Activ and reports the
+corner-to-tie distance. Whether a tie inside the well counts as external
+N+Activ is a question for the PDK. The markers count as violations here.
+
+```sh
+python layout/well_ties.py flow/build/par/npu_top.gds flow/build/batch/maximal/drc/maximal/report.lyrdb
+```
+
+A [40 µm clip](../flow/par/records/20270101T221140Z/nwd/clip.py) around
+the first site reproduces one `NW.d` marker in the
+[pinned maximal deck](../flow/par/records/20270101T221140Z/nwd/clip-maximal.json.gz).
+Extending NWell 0.07 µm below the continuing row, from the cut row's end
+along the keepout, [removes it](../flow/par/records/20270101T221140Z/nwd/patched-maximal.json.gz).
+Every other rule count is unchanged in both the maximal and
+[main](../flow/par/records/20270101T221140Z/nwd/patched-main.json.gz) decks.
+Those other counts come from shapes cut at the clip boundary and carry
+no verdict for the chip. The extension is a candidate for one site. It
+is absent from the GDS under test. Applying it changes the layout and
+requires every gate again. No waiver is claimed.
 
 ## Connectivity checks
 
@@ -80,6 +123,49 @@ ties. A valid specification alone leaves connectivity unverified.
 The first [LVS](../flow/par/records/20270101T191111Z/lvs/first-attempt.log.gz)
 and [ERC](../flow/par/records/20270101T191111Z/erc/first-attempt.log.gz)
 runs stopped during extraction under sustained memory pressure.
+
+The [batch ERC run](../flow/par/records/20270101T221140Z/erc/erc.json.gz)
+on a 128 GiB instance finished in 1,549 s with 10.9 GiB peak memory.
+`erc_status` is `clean` with zero findings across 757,077 nets and
+443,610 gates. VDD, VSS, `VDD!`, `VDDARRAY!` and `VSS!` each match one
+island. VDD, `VDD!` and `VDDARRAY!` share one island, as do VSS and
+`VSS!`. `erc_coverage.missing_tie_checked` is true and both
+`erc.missing_tie` classes are in `checked`. The substrate class also
+appears under `checked_by_well_assertion`, because the
+[specification](erc.json) defines its region as the complement of NWell.
+`erc.supply_short` is inapplicable without a declared substrate
+isolation. A findings-only run grades no antenna level. klt therefore
+reports `status: not_checked` and exits 4 when there are no findings.
+The job script at the submitted commit counted that exit as a failure.
+[batch.py](batch.py) now applies the [report conditions](README.md#supply-erc)
+instead, and the archived verdict is recomputed from the report.
+
+The [batch LVS run](../flow/par/records/20270101T221140Z/lvs/lvs.json.gz)
+finished in 3,439 s with 6.9 GiB peak memory.
+[Extraction](../flow/par/records/20270101T221140Z/lvs/extract.json.gz)
+wired 328,773 black-box instances of 54 cell types into
+[63,968 nets](../flow/par/records/20270101T221140Z/lvs/extracted.spice.gz)
+with no devices. Each SRAM resolves all 383 pins from its in-cell
+labels. `klt lvs` reports `status: match` and
+`power_connectivity.status: match` with zero errors, zero power
+findings and no unchecked or excluded expected pins. Standard cells and
+SRAMs are compared as pin-level black boxes, so device bodies are
+unchecked. The report also carries 34 warnings.
+
+| Warning category | Count | Effect |
+|---|---:|---|
+| `topology.power_only_pruned` | 1 | Removes `sg13g2_fill_1` and `sg13g2_fill_2`, which have only supply pins, from the layout side |
+| `topology.top_level_pins_anchored` | 1 | Anchors 60 top-level pins by name. VDD and VSS exist only in the layout |
+| `topology.reference_port_alias_joined` | 32 | Joins each `wb_dat_o` port to the `u_host.wb_dat_o` net it is assigned from |
+
+**The 32 `wb_dat_o` pins are compared as internal nets.** Extraction
+keyed those DEF pins by net name, found no matching label and promoted
+62 of 94 declared pins. The stream labels each pin shape with the pin
+name. Their nets match, but this verdict does not cover their pin
+labels. See [klayout-tools#12590](https://github.com/2AMLogic/klayout-tools/issues/12590).
+The supply-pin set of the single SRAM master has no second master to
+corroborate it. The [request](lvs.json) names the expected net of each
+supply pin explicitly.
 
 ## Routing and power
 
@@ -202,25 +288,33 @@ when there are unresolved nets. The injected Via1 open must also exit 1.
 
 ## Remaining signoff work
 
-The [follow-up logs](../flow/par/records/20270101T213035Z/record.json)
-use the same filled GDS, DEF and reference hashes. The builder stopped the unfinished native runs and extraction before
-the deadline. None of the following checks has a passing verdict.
+The [earlier follow-up](../flow/par/records/20270101T213035Z/record.json)
+stopped all four open checks under memory pressure. The
+[batch record](../flow/par/records/20270101T221140Z/record.json) reran
+them as [separate jobs](README.md#batch-runs) on the same GDS, DEF and
+reference hashes, with the same PDK, klt and native KLayout 0.30.12.
 
-| Check | Last completed work | Missing evidence |
+| Check | Batch result on GDS `6571ed5689b7…` | Still open |
 |---|---|---|
-| [Antenna retry](../flow/par/records/20270101T213035Z/drc/antenna.log.gz) | Initial database has all 31 names and zero markers | Completed klt report and coverage assertion |
-| [Maximal](../flow/par/records/20270101T213035Z/drc/maximal.log.gz) | Loaded the full stream in deep mode | Marker count, attribution and coverage of the 272 expected categories |
-| [LVS](../flow/par/records/20270101T213035Z/lvs-run.log.gz) | Wired 328,773 black boxes, joined their pins and completed the tied-pin check | Final extraction, gate-level signal comparison and power comparison |
-| [ERC](../flow/par/records/20270101T213035Z/erc-run.log.gz) | Completed the gate loop over 757,077 nets and the net findings stage | Completed tie extraction, both missing-tie checks and the final island and finding counts |
+| Antenna | `clean`, zero markers, 31 of 31 categories | Nothing on this GDS |
+| Maximal | Job still running, no verdict | Marker count, attribution and coverage of the 272 expected categories |
+| LVS | `match` for signals and power, zero errors, no unchecked or excluded pins | Labels of the 32 `wb_dat_o` pins, which extraction left unpromoted |
+| ERC | `clean`, zero findings, one island per supply, both tie classes checked | `erc.supply_short` is inapplicable to this specification |
 
-ERC exhausted memory in `erc_ties.py` while intersecting contact and
-target regions during tie extraction. The retry ran under a 12,058,624 KiB
-virtual memory limit. The tool returned no report. Do not infer a
-clean result from the completed gate loop. LVS stopped in
-`netlist_postprocess`. It produced no SPICE export and the comparison
-never started.
+Signoff stays open.
 
-Replay the open checks separately on a host with room for their working
-sets. These runs experienced sustained swapping. Preserve the full SRAM
-hierarchy and the independent category lists. Any change to the geometry
-requires repeating all gates, including timing.
+- **Maximal deck.** No completed verdict. The eight provisional `NW.d`
+  markers need a layout change or a waiver under its own
+  [§6](../spec/target-spec.md#6-physical-signoff-r7) decision record.
+  An NWell change alters the GDS. The four native decks, LVS, ERC, the
+  stream audits and the power trace then repeat on the new GDS.
+- **Timing.** Slow setup misses 10 ns by 2.038569 ns.
+  [DR-0003](../spec/decision-records/DR-0003-filled-clock.md) is a
+  proposal and covers GDS `6571ed5689b7…` only. Sensitivity to floating
+  fill capacitance is unmeasured.
+- **Area.** The measured area field stays empty until DRC is clean on
+  the final GDS.
+
+Any change to the geometry requires repeating all gates, including
+timing. Preserve the full SRAM hierarchy and the independent category
+lists.

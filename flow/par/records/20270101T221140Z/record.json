@@ -77,25 +77,38 @@
     },
     "lvs": {
       "job": "rs-20270101T222138Z-cb00b1de-cb743d912d5278e2e3ccd1c02a943c4c-s00",
-      "state": "running",
+      "state": "done",
       "partial": false,
-      "exit_code": null,
-      "wall_seconds": null,
-      "instance_type": null,
-      "image_id": null,
-      "source_commit": null,
-      "source_tarball_sha256": null,
-      "check_status": null,
-      "runs": null,
-      "peak_child_rss_kib": null,
-      "exports": null,
+      "exit_code": 0,
+      "wall_seconds": 3496,
+      "instance_type": "m6i.8xlarge",
+      "image_id": "ami-0b9d55da80622d603",
+      "source_commit": "cb00b1deb131b1aa9af30c81a421adb457a3b0c3",
+      "source_tarball_sha256": "2913fe66033afce823fe0ed0a14524a1ae6bfd0cba57667eabdf8d53668fe559",
+      "check_status": "passed",
+      "runs": [
+        {
+          "command": [
+            "/var/tmp/eda-job-rs-20270101T222138Z-cb00b1de-cb743d912d5278e2e3ccd1c02a943c4c-s00/venv/bin/python",
+            "/var/tmp/eda-job-rs-20270101T222138Z-cb00b1de-cb743d912d5278e2e3ccd1c02a943c4c-s00/src/layout/lvs.py"
+          ],
+          "exit": 0,
+          "seconds": 3439.0
+        }
+      ],
+      "peak_child_rss_kib": 7227512,
+      "exports": {
+        "npu_top.gds": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
       "tools": {
-        "klt": null,
-        "klayout_native": null,
-        "klayout_python": null,
-        "pdk_commit": null,
-        "cpus": null,
-        "memory_kib": null
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 32,
+        "memory_kib": 129793920
       }
     },
     "erc": {
@@ -161,8 +174,46 @@
       "result": null
     },
     "lvs": {
-      "passed": false,
-      "result": null
+      "passed": true,
+      "result": {
+        "status": "match",
+        "power_status": "match",
+        "unchecked_expected_pins": [],
+        "excluded_pins": [],
+        "power_findings": 0,
+        "instances": 328773,
+        "counts": {
+          "nets": {
+            "layout": 63968,
+            "reference": 63966,
+            "matched": 64629
+          },
+          "devices": {
+            "layout": 0,
+            "reference": 0,
+            "matched": 0
+          },
+          "pins": {
+            "layout": 62,
+            "reference": 92,
+            "matched": 755
+          }
+        },
+        "errors": 0,
+        "notes": {
+          "topology.power_only_pruned": 1,
+          "topology.reference_port_alias_joined": 32,
+          "topology.top_level_pins_anchored": 1
+        },
+        "anchored_top_level_pins": 60,
+        "layout_only_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "reference_only_pin_count": 32,
+        "body_verification": "unchecked",
+        "error": null
+      }
     },
     "erc": {
       "passed": true,
@@ -237,6 +288,12 @@
     "jobs/antenna/summary.json": "ac2c21236cb604aa3b0ff2602c5b556c6e433ed37965ac10d4ec85584ef23a69",
     "jobs/erc/run.log.gz": "8835bb1c61eb3e69173d637ff8f94d8f6934dcae5921cd620b9c971c2a5b151d",
     "jobs/erc/summary.json": "b714c869eae5b34f7e43f7b94a809d240d58af2ae46fcd82c9ed619a144466ab",
+    "jobs/lvs/run.log.gz": "9c753239adcb54433b0619c673fdee547a7e9b8198f4d675afa62eb02ffbf8b5",
+    "jobs/lvs/summary.json": "d2a79e9693d34cd6eea52b903fc3d39816f5ca34e593a88222e2fae598675d11",
+    "lvs/extract.json.gz": "aa94dd430a14416444f5504e56da10539c4ba150fa4c65d86fef3691ed9e8276",
+    "lvs/extracted.spice.gz": "20657001f335b1bb9ff308e452aa2bb10e3c009a4fe12fc31876371e7adcc247",
+    "lvs/lvs.json.gz": "487f35031d9e18905be9dbf9c913fcc13977d647ac179b8c58fd17ad07f05eed",
+    "lvs/sram.cdl.gz": "9859318f1a9dfd80676b094d55c604d57cd9d1611c49c1936f5f0856a52934bd",
     "nwd/clip-main.json.gz": "6fdae18b82fdf13c8b40d76372d52323a00fb5e8cf328b13f6abeb97b9c5d72f",
     "nwd/clip-maximal.json.gz": "3e2d9339073605a0726f33b0b879d48b8e88bb1d6ae6402170091d4b0f3656e9",
     "nwd/clip.py": "a593e5eec3e9c71a028b27b264b56184814219e38303a05d599c3d5b88d674c9",
@@ -252,6 +309,11 @@
     "erc/erc.json.gz": "518a3eb5878cce83e49d87e4b63e93102523d3f2697e083f85e34d14d8f44908",
     "jobs/antenna/run.log.gz": "d5b647a9dcdeef7be5caef1b228db781fadf26a76bc4688dff04147bec604c1a",
     "jobs/erc/run.log.gz": "884f6546bcdfedc8c738cf10e4e77f7dd28e6b9f195b06061cb634bc743b921c",
+    "jobs/lvs/run.log.gz": "112d3902d7f074c86fe544b120c2a6996f35698ed2102f930288908fd19769f1",
+    "lvs/extract.json.gz": "9d707d9a8040b7e6fcca46316d085749608a03e18d549c96a4f2f28aebdd3e74",
+    "lvs/extracted.spice.gz": "79584c1704113d9780cfff2883afe6ae887ce212d4f6f74e1649193ddfdd8b2e",
+    "lvs/lvs.json.gz": "5adb0b9b8d545aca36e68fa5c1183513feb15bf62632e2ecd495dc50bb84ae14",
+    "lvs/sram.cdl.gz": "47fd49f1fe594830c4d46d2a8a52dc631c9c48439e2d91e5141b2514c642c8c1",
     "nwd/clip-main.json.gz": "87b9f9bb1ce73dd977b9b2636d2652a8e09a51b48366d81745c3e73e2a5e4fc8",
     "nwd/clip-maximal.json.gz": "d446b8e2c259da85ed372793b067a029e278abf31cb7efa1f4594bfaef8c3db7",
     "nwd/patched-main.json.gz": "f8a3a830f57563fbf849044fddaa9c1b0c19b48e413260378402faa14f747a0a",
