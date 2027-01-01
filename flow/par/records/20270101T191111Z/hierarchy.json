@@ -1,0 +1,20 @@
+{
+  "instances": [
+    "m0 1034880,425060",
+    "m0 75840,425060",
+    "r0 1034880,1271970",
+    "r0 75840,1271970"
+  ],
+  "descendants": 174,
+  "empty_leaves": [
+    "RM_IHPSG13_2P_BITKIT_16x2_CORNER",
+    "RM_IHPSG13_2P_BITKIT_16x2_EDGE_TB",
+    "RM_IHPSG13_2P_BITKIT_16x2_LE_con_corner",
+    "RM_IHPSG13_2P_BITKIT_16x2_LE_con_edge_lr",
+    "RM_IHPSG13_2P_BITKIT_16x2_LE_con_tap_lr",
+    "RM_IHPSG13_2P_BITKIT_16x2_POWER_ramtap",
+    "RM_IHPSG13_2P_BITKIT_16x2_TAP",
+    "RM_IHPSG13_2P_BITKIT_16x2_TAP_LR"
+  ],
+  "sha256": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299"
+}

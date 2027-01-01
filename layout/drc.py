@@ -8,6 +8,8 @@ from pathlib import Path
 
 from toolchain_pin import BUILD, HERE, PDK, check
 
+DEFAULT_TIMEOUT_S = 6600
+
 # Same main + additional decks as run_drc.py --antenna at the PDK pin.
 DECKS = {
     "main": "ihp-sg13g2.drc",
@@ -69,14 +71,14 @@ def covered(data):
             and set(coverage["checked"]) == set(assertion["expected_names"]))
 
 
-def run(gds, out, name, control=None):
+def run(gds, out, name, control=None, *, timeout_s=DEFAULT_TIMEOUT_S):
     deck = DECKS[name]
     args = ["klt", "drc", gds, "--format", "json", "--portable-paths",
             "--pdk", "ihp-sg13g2", "--pdk-root", PDK.parent]
     env = os.environ.copy()
     env.pop("KLT_DRC_CHECKPOINT", None)
     if deck:
-        args += ["--engine", "klayout", "--timeout-s", "6600",
+        args += ["--engine", "klayout", "--timeout-s", str(timeout_s),
                  "--deck-file", PDK / "libs.tech/klayout/tech/drc" / deck,
                  "--deck-var", f"log={out / (name + '.log')}",
                  "--deck-var", "threads=4", "--deck-var", "run_mode=deep",
@@ -106,15 +108,15 @@ def run(gds, out, name, control=None):
             and data.get("violation_count") == 0 and (not deck or covered(data)))
 
 
-def verify(gds, out, name):
+def verify(gds, out, name, *, timeout_s=DEFAULT_TIMEOUT_S):
     if name != "density":
-        return run(gds, out, name)
+        return run(gds, out, name, timeout_s=timeout_s)
     # A global minimum and maximum can't both fire on one fixture.
     # Require both complementary checks on the same input.
     for level in ("low", "high"):
         folder = out / level
         folder.mkdir()
-        if not run(gds, folder, name, level):
+        if not run(gds, folder, name, level, timeout_s=timeout_s):
             return False
     return True
 
@@ -124,10 +126,14 @@ if __name__ == "__main__":
     parser.add_argument("gds", type=Path)
     parser.add_argument("--out", type=Path, default=BUILD / "drc")
     parser.add_argument("--deck", choices=DECKS)
+    parser.add_argument("--timeout-s", type=int, default=DEFAULT_TIMEOUT_S,
+                        help="wall time limit per native KLayout run, including shutdown")
     args = parser.parse_args()
+    if args.timeout_s <= 0:
+        parser.error("--timeout-s must be positive")
     check()
     args.out.mkdir(parents=True, exist_ok=True)
     # Collect every deck even when one fails.
-    passed = [verify(args.gds, args.out.resolve(), name)
+    passed = [verify(args.gds, args.out.resolve(), name, timeout_s=args.timeout_s)
               for name in ([args.deck] if args.deck else DECKS)]
     raise SystemExit(0 if all(passed) else 1)

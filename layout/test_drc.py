@@ -32,9 +32,12 @@ class Coverage(unittest.TestCase):
         for outcomes in ([False], [True, False], [True, True]):
             with tempfile.TemporaryDirectory() as tmp, patch.object(drc, "run") as run:
                 run.side_effect = outcomes
-                self.assertEqual(drc.verify("chip.gds", Path(tmp), "density"), all(outcomes))
+                self.assertEqual(drc.verify("chip.gds", Path(tmp), "density", timeout_s=7200),
+                                 all(outcomes))
                 self.assertEqual([c.args[-1] for c in run.call_args_list],
                                  ["low", "high"][:len(outcomes)])
+                for call in run.call_args_list:
+                    self.assertEqual(call.kwargs["timeout_s"], 7200)
 
     @unittest.skipUnless(db, "requires KLayout")
     def test_complementary_fixtures(self):

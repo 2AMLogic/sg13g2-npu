@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "mode": "validate_spec",
+  "status": "valid",
+  "spec": "layout/erc.json",
+  "counts": {
+    "stackup": 8,
+    "vias": 7,
+    "nets": 5,
+    "ties": 2,
+    "devices": 0
+  }
+}

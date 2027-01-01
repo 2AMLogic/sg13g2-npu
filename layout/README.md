@@ -17,6 +17,9 @@ klt erc flow/build/par/npu_top.gds layout/erc.json --findings-only --compact \
 Run each check even if another reports violations. Start each run with
 fresh report paths. The exit code alone is insufficient for signoff.
 
+See [four-bank verification](four-bank.md) for the #15 route, the fill
+change and separate results on the filled layout.
+
 ## DRC
 
 `drc.py` runs the four KLayout decks selected by the PDK's
@@ -26,6 +29,11 @@ rules), antenna, density and maximal checks. The native engine keeps
 the JSON reports, deck logs and KLayout marker databases under
 `flow/build/drc/`. Check the reported rule categories and coverage.
 `coverage_unknown` leaves a gap even with zero markers.
+On memory-constrained hosts run one deck at a time. Use `--timeout-s`
+to adjust the default 6,600 seconds per native KLayout run. The timer
+includes shutdown, which can take considerable time while swapping.
+An interrupted run may leave a complete marker database without a
+successful klt report. Keep that check open.
 
 ### Checking native coverage
 
@@ -91,7 +99,7 @@ The per-rule checkpoint in `curated.ndjson` retains all markers. To rerun one de
 `density`, `maximal` or `curated` with a fresh `--out` directory.
 Never subtract a standalone SRAM result from the routed count.
 
-### Four-bank fill experiment
+### Four-bank fill
 
 Use a separate output directory. The scripts require the exact uncompressed
 #15 GDS and OpenDB database and refuse to overwrite the originals.
@@ -121,7 +129,9 @@ The readback check removes only the added fill from an in-memory copy
 and compares the resulting hierarchy, geometry and properties with the
 original at zero tolerance. [fill_odb.py](fill_odb.py) transfers all seven
 metal layers to OpenDB as `FILLS`. Activ has no routing technology layer
-in the LEF and remains in the GDS. Run [check_route.tcl](check_route.tcl)
+in the LEF and remains in the GDS. The script checks each DEF rectangle
+against the stream readback and verifies the original DEF hash outside
+`FILLS`. Run [check_route.tcl](check_route.tcl)
 with the filled database at `flow/build/par/npu_top_route.odb` in a fresh
 build to recheck routing and antenna and export matching Verilog and DEF.
 Revalidate every gate on that implementation. The §5.2 decision for the
