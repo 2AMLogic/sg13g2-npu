@@ -4,6 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 route=flow/build/par/npu_top_route.odb
 out=flow/build/power
+if [[ "$#" == 1 && "$1" == --cts ]]; then
+    # This separate pre-route control cannot supply the route verdict.
+    route=flow/build/par/npu_top_cts.odb
+    out=flow/build/power-cts
+elif [[ "$#" != 0 ]]; then
+    echo "usage: $0 [--cts]" >&2
+    exit 2
+fi
 mkdir "$out"
 audit=(openroad -python flow/par/macro_power.py)
 "${audit[@]}" "$route" "$out/endpoints.json" --break-copy "$out/open.odb"
@@ -18,7 +26,7 @@ jq -e '
 ' "$out/open.json"
 
 # PSM must independently name the isolated terminal on the faulty grid.
-for variant in route open; do
+for variant in intact open; do
     db="$route"
     if [[ "$variant" == open ]]; then db="$out/open.odb"; fi
     for net in VDD VSS; do
@@ -27,6 +35,7 @@ for variant in route open; do
         rc=0
         openroad -no_init -exit "$out/grid.tcl" > "$log" 2>&1 || rc=$?
         if [[ "$variant-$net" == open-VDD ]]; then
+            test "$rc" -ne 0
             pin=$(jq -r '.endpoints[] | select(.connected == false) | .instance + "/" + .pin' "$out/open.json")
             grep -F "Unconnected instance $pin " "$log"
             grep -F "Check connectivity failed on VDD" "$log"

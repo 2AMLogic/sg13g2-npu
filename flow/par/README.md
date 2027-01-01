@@ -36,6 +36,34 @@ back [four placed SRAMs](records/20270101T062559Z/record.json) with all
 174 descendant cell names, including the
 eight defined empty leaves. The replay only tests stream-out.
 
+## Implementation attempts
+
+The [first route](records/20270101T072202Z/record.json) used the original
+synthesis mapping with one tie-high and one tie-low driver. Global routing
+had zero overflow. The initial detailed route had 52,073 markers and the
+first repair pass left 25,513. The second pass still reported 24,720 at
+60% when this attempt was stopped to give the second implementation time
+to finish. Those are intermediate counts. No final route was written.
+
+The other implementation distributes the constant loads across individual
+tie cells. It bounds the initial detailed route to three repair iterations
+and measures antenna violations without a further route pass. All DRC
+and antenna checks still apply. Use a fresh build directory with the same
+PDK and tool setup. The request differs in just these two limits.
+
+```sh
+python flow/synth/run.py --distribute-ties
+python flow/par/floorplan.py
+jq '.route_detailed_iterations = 3 | .max_antenna_repair_iterations = 0' \
+    flow/par/place-and-route.json > flow/build/distributed.json
+klt place-and-route flow/build/distributed.json --pdk ihp-sg13g2 \
+    --pdk-root flow/build/pdk --format json > flow/build/par-response.json
+```
+
+To test power on the clock-tree checkpoint alone, run
+`flow/par/power.sh --cts`. Its reports go to `flow/build/power-cts/`.
+This control supplies no routed verification credit.
+
 ## Check the implementation
 
 Run the following independently after detailed routing. Keep the reports

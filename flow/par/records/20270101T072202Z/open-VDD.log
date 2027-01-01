@@ -1,0 +1,39 @@
+OpenROAD 26Q3-1510-g6cb3f2b704
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[WARNING PSM-0038] Unconnected shape on net VDD at (81.985um, 39.690um) - (86.405um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (99.665um, 39.690um) - (104.085um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (117.345um, 39.690um) - (121.765um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (135.025um, 39.690um) - (139.445um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (152.705um, 39.690um) - (157.125um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (170.385um, 39.690um) - (174.805um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (188.065um, 39.690um) - (192.485um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (205.745um, 39.690um) - (210.165um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (223.425um, 39.690um) - (227.845um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (241.105um, 39.690um) - (245.525um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (258.785um, 39.690um) - (263.205um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (276.465um, 39.690um) - (280.885um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (294.145um, 39.690um) - (298.565um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (311.825um, 39.690um) - (316.245um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (329.505um, 39.690um) - (333.925um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (347.185um, 39.690um) - (351.605um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (485.565um, 39.690um) - (489.985um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (503.245um, 39.690um) - (507.665um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (520.925um, 39.690um) - (525.345um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (538.605um, 39.690um) - (543.025um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (556.285um, 39.690um) - (560.705um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (573.965um, 39.690um) - (578.385um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (591.645um, 39.690um) - (596.065um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (609.325um, 39.690um) - (613.745um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (627.005um, 39.690um) - (631.425um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (644.685um, 39.690um) - (649.105um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (662.365um, 39.690um) - (666.785um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (680.045um, 39.690um) - (684.465um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (697.725um, 39.690um) - (702.145um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (715.405um, 39.690um) - (719.825um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (733.085um, 39.690um) - (737.505um, 371.650um), layer: Metal4.
+[WARNING PSM-0038] Unconnected shape on net VDD at (750.765um, 39.690um) - (755.185um, 371.650um), layer: Metal4.
+[WARNING PSM-0039] Unconnected instance u_banks.g_bank\[0\].u_bank.genblk1.g_macro.u_macro/VDDARRAY! at location (418.585um, 205.670um).
+[ERROR PSM-0069] Check connectivity failed on VDD.
+Error: grid.tcl, 2 PSM-0069
