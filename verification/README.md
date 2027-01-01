@@ -33,3 +33,22 @@ The suite, golden model and workloads are imported from `sky130-npu`
 (`../upstream.lock.json` says which files are verbatim). Comments there that name
 `spec/` sections or decisions refer to that repository. `records/` holds this
 repository's runs only.
+
+## Gate-level replay
+
+The [post-synthesis run](records/20270101T071052Z-dd7ff92a/record.json) used
+the [recorded Yosys netlist](../flow/synth/records/20261230T170515Z-72b089f4/record.json)
+and the four IHP dual-port SRAM models at PDK commit
+`5cccb161f7492697cfa52eb14dc03beb00bdca9e`. The input hashes match the
+synthesis record and the pinned models. All 23 applicable cases passed in
+one Icarus run with seed 4. The eight skipped cases are listed in the record.
+Four bank-boundary cases require a 4×4 array. Three STATUS precedence checks
+and the drain/requantizer latency check inspect internal RTL signals and
+are unverified at gate level. The [RTL run](records/20261230T180030Z-76462814/record.json)
+covers those four checks.
+
+To repeat the comparison, follow the [implementation setup](../flow/par/README.md)
+through synthesis and run `python flow/par/simulate.py flow/build/synth/npu_top.v`.
+This runner distributes the same cases across four Icarus processes and
+requires the exact skip list. The standard-cell model and the SRAMs run
+without timing. The comparison establishes functional behavior only.

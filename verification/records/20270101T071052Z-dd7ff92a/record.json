@@ -1,0 +1,129 @@
+{
+  "allowed_skips": [
+    "test_shared_bank_boundary",
+    "test_done_set_beats_status_w1c",
+    "test_soft_reset_beats_done_set",
+    "test_start_beats_done_set",
+    "test_requant_latency_matches_req_lat"
+  ],
+  "baked_parameters": [
+    "ARRAY_N"
+  ],
+  "cocotb": "2.0.1",
+  "defines": [
+    "FUNCTIONAL"
+  ],
+  "failures": 0,
+  "id": "dd7ff92a",
+  "netlist_sources": true,
+  "parameters": {
+    "ARRAY_N": "8"
+  },
+  "passed": true,
+  "required_tests": 23,
+  "results": {
+    "overlapped_fill": {
+      "K": [
+        256,
+        220,
+        245,
+        195
+      ],
+      "array_n": 8,
+      "basis": "simulated",
+      "busy_write_acks_back_to_back": 390,
+      "busy_write_acks_random": 227,
+      "cycles_overlapped": 7734,
+      "cycles_serialized": 8520,
+      "mismatches": 0,
+      "seed": 4,
+      "tiles": 4,
+      "u_array": 0.8674242424242424,
+      "u_e2e_overlapped": 0.11843806568399276,
+      "u_e2e_serialized": 0.10751173708920188
+    },
+    "random": {
+      "basis": "simulated",
+      "gemms": 8,
+      "mismatches": 0,
+      "seed": 4
+    },
+    "seed": 4,
+    "workload:conv-3x3-a": {
+      "K": 144,
+      "M": 256,
+      "N": 32,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 22912,
+      "u_array": 0.8044692737430168
+    },
+    "workload:conv-3x3-edge": {
+      "K": 72,
+      "M": 196,
+      "N": 20,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 8025,
+      "u_array": 0.5495327102803739
+    },
+    "workload:mm-fc": {
+      "K": 256,
+      "M": 64,
+      "N": 64,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 18624,
+      "u_array": 0.8797250859106529
+    },
+    "workload:mm-smoke": {
+      "K": 64,
+      "M": 8,
+      "N": 8,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 99,
+      "u_array": 0.6464646464646465
+    }
+  },
+  "rtl_commit": "c69f7a9f35fbf641372d13fead6ebbc6ba5ca3a4",
+  "seed": 4,
+  "simulator": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "skipped": [
+    "test_shared_bank_boundary/shared=A/side=below",
+    "test_shared_bank_boundary/shared=A/side=above",
+    "test_shared_bank_boundary/shared=B/side=below",
+    "test_shared_bank_boundary/shared=B/side=above",
+    "test_done_set_beats_status_w1c",
+    "test_soft_reset_beats_done_set",
+    "test_start_beats_done_set",
+    "test_requant_latency_matches_req_lat"
+  ],
+  "source_sha256": {
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_1024x32_c2_bm_bist.v": "0316674d9cf85d97aa863acda271c108753661c450f394e267966e47de13a438",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v": "2aee72d964fb6cdc7ca0cc92d00b60baf03059b28f744cc0547a430f35c72d08",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/verilog/sg13g2_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+    "flow/build/sim-synth/functional.v": "6d3daf9fd6a2142d83a17bc8373e52c3e1fbeca3c2a4f0ba4c27e2c5f03739d4",
+    "flow/build/synth/npu_top.v": "998524524272d90aeb58af67e1cd1ab015bdf77d4ab2ac3eabe89f4fee67d75a"
+  },
+  "sources": [
+    "flow/build/synth/npu_top.v",
+    "flow/build/sim-synth/functional.v",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/verilog/sg13g2_udp.v",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_1024x32_c2_bm_bist.v",
+    "flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/verilog/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v"
+  ],
+  "sources_dirty": false,
+  "sources_last_commit": "",
+  "suite_problems": [],
+  "test_knobs": {},
+  "test_module": "test_bitexact",
+  "testcase": null,
+  "tests": 23,
+  "toplevel": "npu_top",
+  "utc": "2027-01-01T07:10:52.183406+00:00"
+}
