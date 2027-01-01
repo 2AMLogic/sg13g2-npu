@@ -49,13 +49,18 @@
     "                         in *this* repo's pin is visible next to",
     "                         klt's).",
     "",
-    "#4 floorplan checkpoint: four IHP SRAMs on the tapless SG13G2 grid. This revision reproduces klayout-tools#12389 during DEF/GDS merge. Update the pin and recheck the stored DEF after the fix."
+    "#4 floorplan checkpoint: four IHP SRAMs on the tapless SG13G2 grid. This revision reproduces klayout-tools#12389 during DEF/GDS merge. Update the pin and recheck the stored DEF after the fix.",
+    "",
+    "#4: klayout-tools#12395 distinguishes defined, referenced empty SRAM leaves from missing masters at DEF/GDS merge. Include the routed gate-level LVS and supply ERC commands."
   ],
-  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@0a912b9a152e0dcf5902f8574f8946d224d39102",
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@d79d5c84985be308aac0a1566ada70478f8441ae",
   "klt_required_commands": [
     "drc",
-    "place-and-route"
+    "place-and-route",
+    "extract",
+    "lvs",
+    "erc"
   ],
-  "klt_last_verified_commit": "0a912b9a152e0dcf5902f8574f8946d224d39102",
+  "klt_last_verified_commit": "d79d5c84985be308aac0a1566ada70478f8441ae",
   "klayout_package_min": "klayout>=0.30"
 }

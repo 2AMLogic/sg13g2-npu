@@ -1,58 +1,77 @@
-# Four-bank NPU floorplan
+# Four-bank NPU place and route
 
 The request places four `RM_IHPSG13_2P_1024x32_c2_bm_bist` instances in a
 1,800 × 1,700 µm die. The lower banks are mirrored about X. Each bank has
-a 12 µm placement keepout. The row-only DEF clips CoreSite rows to these
-keepouts before PDN generation. OpenROAD then connects the Metal1 row rails
-to Metal4 and crosses the SRAM's vertical Metal4 supply pins on Metal5.
-Both TopMetal layers carry VDD and VSS.
+a 12 µm keepout. `floorplan.py` clips the CoreSite rows before PDN generation
+so that no Metal1 row rails cross an SRAM. Via stacks connect Metal1 to
+Metal4. Metal5 straps cross the SRAM's vertical Metal4 supply pins and
+connect to both TopMetal layers. The block terminals are on TopMetal2.
+This library has built-in taps and no tapcell or endcap masters.
 
-Use the full IHP Open PDK tree at the revision in `flow/pdk/pins.json` under
-`flow/build/pdk`. The synthesis-only fetch omits the GDS libraries and
-KLayout technology files. With KLayout, Yosys, OpenROAD and the pinned klt
-on PATH, run from the repository root.
+## Reproduce
+
+Use an empty `flow/build`, Yosys 0.67, Icarus 13.0, KLayout and OpenROAD
+`26Q3-1510-g6cb3f2b704` with Python support. Run from the repository root.
+The full PDK is required for the GDS, CDL, OpenRCX, KLayout and cell models.
 
 ```sh
-python3 flow/pdk/fetch.py
-python3 flow/synth/run.py
-python3 flow/par/floorplan.py
+uv venv --python 3.12 .venv
+. .venv/bin/activate
+uv pip install -r verification/requirements.txt "$(jq -r .klt_install layout/toolchain.json)"
+git clone --branch v0.3.0 --depth 1 https://github.com/IHP-GmbH/IHP-Open-PDK flow/build/pdk
+python layout/toolchain_pin.py
+python flow/pdk/fetch.py
+python flow/par/replay.py
+python flow/synth/run.py
+python flow/par/floorplan.py
 klt place-and-route flow/par/place-and-route.json --pdk ihp-sg13g2 \
     --pdk-root flow/build/pdk --format json > flow/build/par-response.json
 ```
 
-For an intermediate power check, pass the OpenDB database to the OpenROAD
-Python interpreter. This checks all Metal4 port figures against the named
-grid, rejects cross-connections and detects Metal1 rails entering an SRAM.
-Run OpenROAD's `check_power_grid` on both nets to test grid continuity. The
-`--break-copy` option builds a separate physical open on bank 0's VDDARRAY!
-by removing its Via4 drops. Run the same audit on the copy and inspect the
-failing endpoint.
+The [first checkpoint](records/20270101T0249Z/record.json) reproduced
+[klayout-tools#12389](https://github.com/2AMLogic/klayout-tools/issues/12389).
+The saved DEF includes unplaced logic. The replay checks its hash and
+merges it in a separate output directory. At `d79d5c84`, KLayout reads
+back four placed SRAMs with all 174 descendant cell names, including the
+eight defined empty leaves. The replay only tests stream-out.
+
+## Check the implementation
+
+Run the following independently after detailed routing. Keep the reports
+even when a check fails. Only the full set in sections 5 and 6 of the
+[target specification](../../spec/target-spec.md) can establish closure.
 
 ```sh
-openroad -python flow/par/macro_power.py flow/build/par/npu_top_floorplan.odb \
-    flow/build/endpoints.json --break-copy flow/build/open-control.odb
-openroad -python flow/par/macro_power.py flow/build/open-control.odb \
-    flow/build/open-control.json  # exits 1 for the control
+flow/par/power.sh
+python flow/par/timing.py
+python flow/par/simulate.py flow/build/par/npu_top.v
 ```
 
-## Stream-out blocker
-
-At klt `0a912b9a`, the shared DEF-to-GDS merge rejects eight empty leaves
-defined and referenced by the IHP SRAM itself. The checkpoint includes
-the full NPU floorplan DEF, physical contact checks, tools and input hashes.
-Detailed routing, merged-layout verification, routed simulation and timing
-remain pending. [Floorplan record](records/20270101T0249Z/record.json) ·
-[Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/12389)
-
-Replay the merge before spending time on a new route.
-
-```sh
-gzip -dc flow/par/records/20270101T0249Z/npu_top.floorplan.def.gz \
-    > flow/build/floorplan/replay.def
-klt place-and-route flow/par/place-and-route.json \
-    --from-def flow/build/floorplan/replay.def --pdk ihp-sg13g2 \
-    --pdk-root flow/build/pdk --format json
-```
-
-On a successful replay, check the four macro instances and their hierarchy,
-then run the full route and the checks in section 6 of the target specification.
+- **Power.** Check the P&R response for the PDN, zero unconnected and
+  crossed supplies, and the routed DEF for both special nets. An
+  `unmeasured` macro-pin check is a gap in klt
+  ([#11837](https://github.com/2AMLogic/klayout-tools/issues/11837)).
+  `power.sh` runs OpenROAD's grid checker and an independent OpenDB
+  audit of every SRAM Metal4 figure. On a copy, remove the Via4 drops to
+  bank 0's `VDDARRAY!` while preserving its VDD binding. Require the pin
+  audit and OpenROAD to identify that open, with VSS still connected.
+- **Timing.** Placement and clock-tree repair use the slow and fast
+  libraries with a 50 ps hold repair margin. The STA script uses the
+  nominal OpenRCX model selected in the PDK's LibreLane config and a
+  single extracted SPEF across all three device pairs. The 10 ns clock,
+  2 ns I/O delays and zero uncertainty are implementation assumptions.
+  There are no false or multicycle paths. Check both edges at all clock
+  sinks, the full setup and hold paths, electrical limits, undriven nets
+  and the annotation report. Fast pairs −40 °C cells with −55 °C SRAM.
+  Both libraries lack low-voltage cold and skewed-process views.
+- **Simulation.** The original PDK SRAM models run with `FUNCTIONAL`.
+  Icarus leaves the standard cells' delayed inputs undriven. In a scratch
+  copy, `simulate.py` removes specify blocks and connects each delayed
+  input directly to its port, retaining the PDK logic and primitives.
+  The functional suite requires 23 executed cases and the exact eight
+  skips in section 2.4. Four are 4×4 bank-boundary cases. The four RTL
+  hierarchy checks for same-cycle STATUS precedence and drain/requantizer
+  latency do not run on a netlist. This does not verify timing.
+- **Physical verification.** Follow [the layout checks](../../layout/README.md)
+  on the merged GDS. The routed area can be published only after clean
+  DRC and matched LVS.
