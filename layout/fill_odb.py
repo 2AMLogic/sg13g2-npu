@@ -7,11 +7,36 @@ import json
 import sys
 from pathlib import Path
 
-import odb
-from openroad import Design, Tech
+
+def verify_def(out, expected):
+    """Match every GDS rectangle in order and the original DEF outside FILLS."""
+    digest = hashlib.sha256()
+    with (out / "npu_top.def").open("rb") as stream, (out / "metal.txt").open() as metal:
+        for line in stream:
+            if line.startswith(b"FILLS "):
+                break
+            digest.update(line)
+        else:
+            raise ValueError("Missing DEF FILLS")
+        count = 0
+        for count, shape in enumerate(metal, 1):
+            layer, x1, y1, x2, y2 = shape.split()
+            rect = f"- LAYER {layer} RECT ( {x1} {y1} ) ( {x2} {y2} ) ;"
+            if stream.readline().strip() != rect.encode():
+                raise ValueError(f"DEF fill {count} differs from GDS")
+        if line.strip() != f"FILLS {count} ;".encode() or stream.readline().strip() != b"END FILLS":
+            raise ValueError("DEF fill count differs from GDS")
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != expected:
+        raise ValueError("DEF differs outside FILLS")
+    print(f"Matched {count} DEF rectangles and original DEF {expected}")
 
 
 def main(out):
+    import odb
+    from openroad import Design, Tech
+
     source = Path("flow/build/par/npu_top_route.odb")
     record = Path("flow/par/records/20270101T143424Z/record.json")
     hashes = json.loads(record.read_text())["uncompressed_sha256"]
@@ -39,6 +64,7 @@ def main(out):
         raise ValueError("Unexpected fill layer inventory")
     print("Metal fill rectangles", len(block.getFills()))
     design.writeDef(str(out / "npu_top.def"))
+    verify_def(out, hashes["npu_top.def.gz"])
     design.writeDb(str(target))
 
 

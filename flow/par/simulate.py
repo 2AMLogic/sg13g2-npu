@@ -1,4 +1,5 @@
 """Functional, zero-delay replay of a flattened ARRAY_N=8 netlist."""
+import argparse
 import json
 import os
 import re
@@ -83,7 +84,7 @@ def summarize(runs):
     }
 
 
-def main(netlist):
+def main(netlist, jobs):
     cells = REF / "sg13g2_stdcell/verilog"
     memory = REF / "sg13g2_sram/verilog"
     work = BUILD / f"sim-{netlist.parent.name}"
@@ -117,11 +118,16 @@ def main(netlist):
         print(record, data["tests"], flush=True)
         return data
 
-    with ThreadPoolExecutor(max_workers=len(GROUPS)) as pool:
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
         runs = list(pool.map(simulate, range(len(GROUPS))))
     summary = summarize(runs)
     (work / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("netlist", type=Path)
+    parser.add_argument("--jobs", type=int, choices=range(1, len(GROUPS) + 1),
+                        default=len(GROUPS), help="limit concurrent simulators to bound memory use")
+    args = parser.parse_args()
+    main(args.netlist.resolve(), args.jobs)

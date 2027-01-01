@@ -1,10 +1,12 @@
 """Exercise native coverage checks without running a full-chip deck."""
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import drc
+import fill_odb
 
 try:
     from klayout import db
@@ -57,6 +59,24 @@ class Coverage(unittest.TestCase):
                     box = layout.top_cell().bbox(layout.layer(layer, 0))
                     self.assertEqual(box.width(), 820000 if level == "low" else 2000000)
         self.assertEqual(controls, expected)
+
+
+class DefReadback(unittest.TestCase):
+    def test_no_moved_fill_or_other_def_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "metal.txt").write_text("Metal1 0 0 2000 2000\n")
+            path = out / "npu_top.def"
+            digest = hashlib.sha256(b"START\nEND\n").hexdigest()
+            data = ("START\nFILLS 1 ;\n    - LAYER Metal1 RECT ( 0 0 ) ( 2000 2000 ) ;\n"
+                    "END FILLS\nEND\n")
+            path.write_text(data)
+            fill_odb.verify_def(out, digest)
+            for old, new in [("Metal1", "Metal2"), ("2000", "2005"), ("1 ;", "2 ;"),
+                             ("START", "CHANGED"), ("END\n", "MISSING\n")]:
+                path.write_text(data.replace(old, new))
+                with self.assertRaises(ValueError):
+                    fill_odb.verify_def(out, digest)
 
 
 @unittest.skipUnless(db, "requires KLayout")

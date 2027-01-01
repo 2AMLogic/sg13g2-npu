@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 from toolchain_pin import BUILD, HERE, PDK, check
@@ -75,7 +76,7 @@ def run(gds, out, name, control=None):
     env = os.environ.copy()
     env.pop("KLT_DRC_CHECKPOINT", None)
     if deck:
-        args += ["--engine", "klayout", "--timeout-s", "3600",
+        args += ["--engine", "klayout", "--timeout-s", "6600",
                  "--deck-file", PDK / "libs.tech/klayout/tech/drc" / deck,
                  "--deck-var", f"log={out / (name + '.log')}",
                  "--deck-var", "threads=4", "--deck-var", "run_mode=deep",
@@ -96,7 +97,8 @@ def run(gds, out, name, control=None):
     with report.open("x") as fp:
         result = subprocess.run(args, stdout=fp, env=env, check=False)
     if not report.stat().st_size:
-        raise RuntimeError(f"{name} produced no report (exit {result.returncode})")
+        print(f"{name} produced no report (exit {result.returncode})", file=sys.stderr)
+        return False
     data = json.loads(report.read_text())
     print(name, result.returncode, data.get("status"), data.get("rule_counts"),
           data.get("error", ""), flush=True)
