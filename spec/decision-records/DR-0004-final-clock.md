@@ -63,8 +63,9 @@ on a copy of the filled database kept the RTL, clock and I/O delays and
 resized 54 cells. After legalization the
 [placement estimate](../../flow/par/records/20270101T191111Z/placement/resize.log.gz)
 still misses at all 32 outputs, worst slack −2.517195 ns and TNS
-−74.425545 ns. This is an estimate before routing. The attempt was not
-routed. The [first routed implementation](DR-0002-routed-clock.md#evidence-for-the-fallback)
+−74.425545 ns. The same estimate gave −2.534624 ns and −75.942619 ns before
+resizing, so compare the attempt with that, not with the extracted
+−2.038569 ns. The attempt was not routed. The [first routed implementation](DR-0002-routed-clock.md#evidence-for-the-fallback)
 of the same RTL and target also failed, by 4.382179 ns.
 
 **(d) 50 MHz passes.** [Extracted STA at 20 ns](../../flow/par/records/20270101T191111Z/timing-50/summary.json)
@@ -85,8 +86,14 @@ The [assumptions of DR-0002](DR-0002-routed-clock.md#timing-assumptions)
 apply: zero clock uncertainty, no derate, 2 ns input and output delays for
 setup and hold, ideal ports and one nominal RC model. The fast pairing uses
 −40 °C cells and −55 °C SRAM. The 37.329 ps hold margin has no allowance for
-uncertainty or I/O changes. The effect of floating fill on capacitance is
-unmeasured.
+uncertainty or I/O changes. That path runs from register `_098651_` to
+bank 3 `A_DIN[14]`, and its launch and capture clocks use different buffer
+branches.
+
+The effect of floating fill on capacitance is unmeasured. The SPEF of the
+filled layout equals the unfilled #15 SPEF except for its date, so the
+extraction shows no effect from the 352,516 fill shapes. Bound that effect
+before R7 signoff.
 
 ## SRAM and consequences
 
@@ -96,6 +103,9 @@ delay. Both alternatives are estimated to miss by about 1 ns before their
 extra word select.
 
 At 50 MHz a fixed cycle count takes twice as long as at the target. The
-calculated array peak is 3.2 GMAC/s instead of 6.4 GMAC/s. These follow from
+calculated array peak is 3.2 GMAC/s instead of 6.4 GMAC/s. Host transfers
+limit end-to-end rates to at most 0.4 GMAC/s with both operands reloaded per
+tile and 0.8 GMAC/s with one reloaded
+([§3.2](../target-spec.md#32-port-bandwidth-at-array_n--8)). These follow from
 the architecture. Silicon speed, workload throughput and power are
 unmeasured.

@@ -740,7 +740,11 @@ class PortLvs(unittest.TestCase):
         self.assertEqual(record["checks"].keys(), {"lvs"})
         self.assertTrue(record["checks"]["lvs"]["passed"])
         self.assertEqual(receipt.refusals(PORTS, "lvs", record["jobs"]["lvs"], record["exports"]), [])
-        self.assertEqual(receipt.verdict(PORTS, "lvs"), record["checks"]["lvs"]["result"])
+        result = receipt.verdict(PORTS, "lvs")
+        self.assertEqual(result, record["checks"]["lvs"]["result"])
+        # Checked against the block's port count, not only against the receipt itself.
+        self.assertEqual(result["notes"]["topology.top_level_pins_anchored"], 1)
+        self.assertEqual((result["anchored_top_level_pins"], result["counts"]["pins"]["reference"]), (92, 92))
         self.assertEqual(digest(PORTS / "lvs/pins.json"), digest(VERIFIED / "lvs-pins/pins.json"))
         self.assertEqual(record["uncompressed_sha256"]["lvs/extracted.spice.gz"],
                          read(VERIFIED / "record.json")["uncompressed_sha256"]["lvs/extracted.spice.gz"])

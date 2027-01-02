@@ -102,8 +102,9 @@ comparison in its `lvs-pins/` meets the LVS condition.
 
 [area.py](area.py) measures the block outline of the merged GDS. It
 requires one outline box equal to the DEF die area, no layout outside
-it and four SRAM placements. Record the area only for a GDS with clean
-DRC and matched LVS. It needs the KLayout Python module.
+it and four SRAM placements, counting each element of an array. The
+reported hashes are of the bytes it measured. Record the area only for
+a GDS with clean DRC and matched LVS. It needs the KLayout Python module.
 
 ```sh
 python layout/area.py flow/build/par/npu_top.gds flow/build/par/npu_top.def -o area.json

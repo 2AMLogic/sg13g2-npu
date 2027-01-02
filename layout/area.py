@@ -13,11 +13,6 @@ DIEAREA = re.compile(r"^DIEAREA \( (-?\d+) (-?\d+) \) \( (-?\d+) (-?\d+) \) ;$",
 DBU_PER_UM = re.compile(r"^UNITS DISTANCE MICRONS (\d+) ;$", re.M)
 
 
-def sha256(path):
-    with Path(path).open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
 def outline(cell):
     """Return the only outline box drawn in the cell itself, in µm."""
     shapes = list(cell.shapes(cell.layout().layer(*OUTLINE)).each())
@@ -41,7 +36,8 @@ def measure(layout, def_text, sram=SRAM, banks=4):
     if top.dbbox() != box:
         raise ValueError(f"Layout extends to {top.dbbox()}, outside or short of outline {box}")
     macro = layout.cell(sram)
-    placed = sum(inst.cell_index == macro.cell_index() for inst in top.each_inst()) if macro else 0
+    # One GDS array reference is one instance here but places size() macros.
+    placed = sum(inst.size() for inst in top.each_inst() if inst.cell_index == macro.cell_index()) if macro else 0
     if placed != banks:
         raise ValueError(f"{placed} SRAM placements, expected {banks}")
     return {"outline_um": [box.left, box.bottom, box.right, box.top],
@@ -50,20 +46,27 @@ def measure(layout, def_text, sram=SRAM, banks=4):
             "sram_placements": placed}
 
 
+def report(gds, def_file):
+    """Measure two files. Each is read once, so its hash identifies the measured bytes."""
+    gds_bytes, def_bytes = Path(gds).read_bytes(), Path(def_file).read_bytes()
+    layout = db.Layout()
+    layout.read_bytes(gds_bytes)
+    return {"gds_sha256": hashlib.sha256(gds_bytes).hexdigest(),
+            "def_sha256": hashlib.sha256(def_bytes).hexdigest(),
+            "top": layout.top_cell().name, "outline_layer": list(OUTLINE), "klayout_python": db.__version__,
+            **measure(layout, def_bytes.decode())}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gds", type=Path)
     parser.add_argument("def_file", metavar="def", type=Path)
     parser.add_argument("-o", "--output", type=Path, required=True)
     args = parser.parse_args()
-    layout = db.Layout()
-    layout.read(str(args.gds))
-    report = {"gds_sha256": sha256(args.gds), "def_sha256": sha256(args.def_file), "top": layout.top_cell().name,
-              "outline_layer": list(OUTLINE), "klayout_python": db.__version__}
-    report.update(measure(layout, args.def_file.read_text()))
+    text = json.dumps(report(args.gds, args.def_file), indent=2)
     with args.output.open("x") as stream:
-        stream.write(json.dumps(report, indent=2) + "\n")
-    print(json.dumps(report, indent=2))
+        stream.write(text + "\n")
+    print(text)
 
 
 if __name__ == "__main__":
