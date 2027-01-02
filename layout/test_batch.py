@@ -38,12 +38,17 @@ class Staging(unittest.TestCase):
                         with self.assertRaises(SystemExit):
                             batch.stage(route)
 
-    def test_committed_exports_are_the_filled_layout(self):
+    def test_committed_exports_are_the_patched_layout(self):
         record = json.loads((batch.IMPLEMENTATION / "record.json").read_text())
         self.assertEqual(set(batch.EXPORTS) - set(record["exports"]), set())
         for name, folder in batch.EXPORTS.items():
             self.assertTrue((folder / f"{name}.gz").is_file(), name)
-        # The filled record reuses the #15 Verilog. Its hash must agree there.
+        # Only the GDS differs from the filled layout, which reuses the #15 Verilog.
+        filled = json.loads((batch.FILLED / "record.json").read_text())["exports"]
+        self.assertEqual({name for name in filled if filled[name] != record["exports"][name]},
+                         {"npu_top.gds"})
+        self.assertEqual(batch.EXPORTS["npu_top.gds"], batch.IMPLEMENTATION)
+        self.assertEqual(batch.EXPORTS["npu_top.def"], batch.FILLED)
         route = json.loads((batch.EXPORTS["npu_top.v"] / "record.json").read_text())
         self.assertIn(record["exports"]["npu_top.v"], json.dumps(route))
 
