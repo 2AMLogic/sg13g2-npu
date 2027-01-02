@@ -47,7 +47,7 @@ Submit one check per job with the fleet's `repo-script` submitter. Name
 `layout/batch.py` as the script, `layout/batch-requirements.txt` as the
 requirements file and `flow/build/batch` as the output. The recorded
 runs used 64 GiB instances for the decks. LVS and ERC ran on 64 and
-128 GiB and peaked at 7.2 and 10.9 GiB.
+128 GiB and peaked at 6.9 and 10.9 GiB.
 
 The maximal deck can need more than 6,000 s. The default `heavy` profile
 ends a job at 7,200 s, so use the `heavylong` profile with a longer

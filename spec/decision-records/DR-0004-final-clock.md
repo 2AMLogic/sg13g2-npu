@@ -1,6 +1,6 @@
 # DR-0004 – Clock for the four-bank signoff layout
 
-Status: proposed (R6 50 MHz fallback on GDS `1970250d645c…` only)
+Status: RATIFIED for the R6 50 MHz fallback on GDS `1970250d645c…` only
 
 Spec: [§5.2](../target-spec.md#52-frequencies) and row R6. Issue: #16.
 Kind: spec row (EE and market review both apply). As with
