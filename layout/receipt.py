@@ -1,8 +1,11 @@
 """Archive collected batch results for the implementation under test as one record."""
 import argparse
+import contextlib
+import fcntl
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import batch
@@ -143,6 +146,10 @@ def refusals(root, name, job, exports):
     written before these conditions keep the verdict they were given.
     """
     found = []
+    # batch.py exits 0 when it accepts a check, also for ERC, where klt itself exits 4.
+    if (job["state"], job["partial"], job["exit_code"]) != ("done", False, 0):
+        found.append(f"fleet job is not a complete success: state {job['state']}, "
+                     f"partial {job['partial']}, exit code {job['exit_code']}")
     if job["check_status"] != "passed":
         found.append(f"job status is {job['check_status']}")
     if job["exports"] != {key: exports[key] for key in batch.EXPORTS}:
@@ -221,17 +228,47 @@ def archive(root, name, shard):
                                   "memory_kib")}}
 
 
+@contextlib.contextmanager
+def exclusive(root):
+    """Wait for any other collection on this host. The lock is on the parent, so it leaves no file."""
+    root.parent.mkdir(parents=True, exist_ok=True)
+    handle = os.open(root.parent, os.O_RDONLY)
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(handle)
+
+
+def resume(root, record):
+    """Return the receipt to extend. Refuse other records and changed evidence."""
+    earlier = json.loads((root / "record.json").read_text())
+    if not isinstance(earlier, dict) or not all(
+            isinstance(earlier.get(key), dict) for key in ("jobs", "checks", "artifact_sha256")):
+        raise ValueError(f"{root} holds a record that is not a verification receipt")
+    if any(earlier.get(key) != record[key] for key in ("implementation", "implementation_sha256", "exports")):
+        raise ValueError(f"{root} belongs to another implementation record")
+    changed = [name for name, expected in earlier["artifact_sha256"].items()
+               if not (root / name).is_file() or digest(root / name) != expected]
+    if changed:
+        raise ValueError(f"{root}: recorded files changed or are missing: {', '.join(changed)}")
+    return earlier
+
+
 def collect(root, shards):
     """Add each (check, shard) to the record. An archived check is never replaced."""
+    root = root.resolve()
+    with exclusive(root):
+        return extend(root, shards)
+
+
+def extend(root, shards):
     parent = batch.IMPLEMENTATION / "record.json"
     record = {"implementation": parent.relative_to(ROOT).as_posix(),
               "implementation_sha256": digest(parent),
               "exports": json.loads(parent.read_text())["exports"], "jobs": {}, "checks": {}}
     if (root / "record.json").exists():
-        earlier = json.loads((root / "record.json").read_text())
-        if earlier.get("implementation_sha256", record["implementation_sha256"]) != record["implementation_sha256"]:
-            raise ValueError(f"{root} belongs to another implementation record")
-        record.update({key: earlier[key] for key in ("jobs", "checks", "notes") if key in earlier})
+        record = resume(root, record)
     # Validate every argument before writing anything.
     names = [name for name, _ in shards]
     for name, shard in shards:
@@ -247,12 +284,15 @@ def collect(root, shards):
         job = record["jobs"][name] = archive(root, name, shard)
         refused = refusals(root, name, job, record["exports"])
         record["checks"][name] = {"passed": not refused, "result": verdict(root, name), "refused": refused}
-    stored = sorted(p for p in root.rglob("*") if p.is_file() and p != root / "record.json")
+    manifest, draft = root / "record.json", root / "record.json.tmp"
+    stored = sorted(p for p in root.rglob("*") if p.is_file() and p not in (manifest, draft))
     record["artifact_sha256"] = {p.relative_to(root).as_posix(): digest(p) for p in stored}
     record["uncompressed_sha256"] = {p.relative_to(root).as_posix(): digest(p, gzip.open)
                                      for p in stored if p.suffix == ".gz"}
     root.mkdir(parents=True, exist_ok=True)
-    (root / "record.json").write_text(json.dumps(record, indent=2) + "\n")
+    # A reader or an interrupted run sees the old manifest or the new one, never a part.
+    draft.write_text(json.dumps(record, indent=2) + "\n")
+    draft.replace(manifest)
     for name, check in record["checks"].items():
         print(name, "passed" if check["passed"] else "open", "; ".join(check.get("refused", [])),
               json.dumps(check["result"])[:300])

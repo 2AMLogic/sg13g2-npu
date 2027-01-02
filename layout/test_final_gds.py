@@ -7,8 +7,11 @@ import json
 import struct
 import shutil
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 from xml.etree import ElementTree
 
 import batch
@@ -290,7 +293,7 @@ class NewReceipts(unittest.TestCase):
         self.addCleanup(quiet.__exit__, None, None, None)
         self.exports = read(FINAL / "record.json")["exports"]
 
-    def shard(self, name, files, status="passed", exports=None):
+    def shard(self, name, files, status="passed", exports=None, state="done", run=None, commands=()):
         """Lay out a collected job. files maps collected names to archived files or None for empty."""
         shard = Path(tempfile.mkdtemp(dir=self.tmp))
         folder = shard / "files/flow/build/batch" / name
@@ -299,7 +302,11 @@ class NewReceipts(unittest.TestCase):
             (folder / target).write_bytes(gzip.decompress(source.read_bytes()) if source else b"")
         folder.mkdir(parents=True, exist_ok=True)
         exports = exports or {key: self.exports[key] for key in batch.EXPORTS}
-        (folder / "summary.json").write_text(json.dumps({"status": status, "exports": exports}))
+        runs = [{"exit": code} for code in commands]
+        (folder / "summary.json").write_text(json.dumps({"status": status, "exports": exports, "runs": runs}))
+        # The fleet leaves partial out of a final run.json.
+        (shard / "status.json").write_text(json.dumps({"state": state}))
+        (shard / "run.json").write_text(json.dumps({"exit_code": 0} if run is None else run))
         return shard
 
     def density(self, low=VERIFIED / "drc/low", high=VERIFIED / "drc/high", **options):
@@ -335,7 +342,6 @@ class NewReceipts(unittest.TestCase):
         check = self.check("main", self.shard("main", {
             "drc/main.json": VERIFIED / "intermediate/drc/main.json.gz"}))
         self.assertEqual(check["refused"], ["main: report read another GDS"])
-        self.assertTrue(self.check("erc", self.shard("erc", {"erc.json": VERIFIED / "erc/erc.json.gz"}))["passed"])
 
     def test_lvs_needs_every_reference_port(self):
         promoted, unpromoted = VERIFIED / "lvs-pins/lvs.json.gz", VERIFIED / "lvs/lvs.json.gz"
@@ -353,6 +359,106 @@ class NewReceipts(unittest.TestCase):
         other = {key: read(batch.FILLED / "record.json")["exports"][key] for key in batch.EXPORTS}
         self.assertEqual(self.check("density", self.density(exports=other))["refused"],
                          ["job staged other exports than the implementation record"])
+
+    def test_the_fleet_job_must_have_finished(self):
+        for state, run in (("failed", {"exit_code": 1}), ("running", {"exit_code": 0, "partial": True}),
+                           ("running", {"exit_code": 0}), ("done", {"exit_code": 0, "partial": True}),
+                           ("done", {"exit_code": 1}), ("done", {}), (None, {"exit_code": 0})):
+            with self.subTest(state=state, run=run):
+                check = self.check("density", self.density(state=state, run=run))
+                self.assertEqual((check["passed"], len(check["refused"])), (False, 1))
+                self.assertIn("fleet job is not a complete success", check["refused"][0])
+        # Exit 4 is the accepted result of the klt erc command, not of the job around it.
+        report = {"erc.json": VERIFIED / "erc/erc.json.gz"}
+        check = self.check("erc", self.shard("erc", report, commands=[batch.ERC_EXIT]))
+        self.assertEqual((check["passed"], check["refused"]), (True, []))
+        job = self.shard("erc", report, commands=[batch.ERC_EXIT], state="failed", run={"exit_code": batch.ERC_EXIT})
+        self.assertFalse(self.check("erc", job)["passed"])
+
+    def antenna(self):
+        return self.shard("antenna", {"drc/antenna.json": VERIFIED / "drc/antenna.json.gz"})
+
+    def refuse(self, root, reason):
+        """Collecting antenna into root must fail and leave every byte as it was."""
+        def contents():
+            return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+        before = contents()
+        with self.assertRaisesRegex(ValueError, reason):
+            receipt.collect(root, [("antenna", self.antenna())])
+        self.assertEqual(contents(), before)
+
+    def test_changed_evidence_cannot_be_extended(self):
+        receipt.collect(self.root, [("density", self.density())])
+        report = self.root / "drc/high/density.json.gz"
+        kept = report.read_bytes()
+        shutil.copyfile(batch.FILLED / "drc/high/density.json.gz", report)
+        self.refuse(self.root, "changed or are missing: drc/high/density.json.gz")
+        report.unlink()
+        self.refuse(self.root, "changed or are missing: drc/high/density.json.gz")
+        report.write_bytes(kept)
+        self.assertTrue(receipt.collect(self.root, [("antenna", self.antenna())])["checks"]["density"]["passed"])
+
+    def test_only_a_receipt_of_this_implementation_is_extended(self):
+        copy = self.tmp / "implementation"
+        shutil.copytree(FINAL, copy)
+        self.refuse(copy, "not a verification receipt")
+        receipt.collect(self.root, [("density", self.density())])
+        manifest = self.root / "record.json"
+        good = read(manifest)
+        for change in ({"implementation_sha256": None}, {"implementation_sha256": "0" * 64}, {"exports": {}}):
+            manifest.write_text(json.dumps(dict(good, **change)))
+            self.refuse(self.root, "another implementation record")
+        manifest.write_text(json.dumps({k: v for k, v in good.items() if k != "implementation_sha256"}))
+        self.refuse(self.root, "another implementation record")
+
+    def test_an_extended_record_keeps_its_historical_verdicts(self):
+        # The committed receipt as it would be without its antenna job.
+        shutil.copytree(VERIFIED, self.root)
+        record = read(self.root / "record.json")
+        for key in ("jobs", "checks"):
+            del record[key]["antenna"]
+        for path in [p for p in self.root.rglob("*") if p.is_file()]:
+            name = path.relative_to(self.root).as_posix()
+            if name.startswith(("drc/antenna", "jobs/antenna")):
+                path.unlink()
+                del record["artifact_sha256"][name]
+        (self.root / "jobs/antenna").rmdir()
+        (self.root / "record.json").write_text(json.dumps(record))
+        extended = receipt.collect(self.root, [("antenna", self.antenna())])
+        self.assertTrue(extended["checks"].pop("antenna")["passed"])
+        self.assertEqual((extended["checks"], extended["notes"]), (record["checks"], record["notes"]))
+        self.assertEqual(extended["checks"]["lvs"], read(VERIFIED / "record.json")["checks"]["lvs"])
+
+    def test_concurrent_collections_both_stay_in_the_record(self):
+        archive, active, overlaps, errors = receipt.archive, [], [], []
+
+        def slow(root, name, shard):
+            active.append(name)
+            time.sleep(0.5)
+            overlaps.append(len(active) > 1)
+            job = archive(root, name, shard)
+            active.remove(name)
+            return job
+
+        def run(name, shard):
+            try:
+                receipt.collect(self.root, [(name, shard)])
+            except Exception as exc:
+                errors.append(exc)
+
+        jobs = [("density", self.density()), ("antenna", self.antenna())]
+        with mock.patch.object(receipt, "archive", slow):
+            threads = [threading.Thread(target=run, args=job) for job in jobs]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        self.assertEqual((errors, overlaps), ([], [False, False]))
+        record = read(self.root / "record.json")
+        self.assertEqual({name: check["passed"] for name, check in record["checks"].items()},
+                         {"density": True, "antenna": True})
+        files = {p.relative_to(self.root).as_posix() for p in self.root.rglob("*") if p.is_file()}
+        self.assertEqual(files, set(record["artifact_sha256"]) | {"record.json"})
 
     def test_a_retry_cannot_reuse_an_archived_report(self):
         receipt.collect(self.root, [("density", self.density())])
@@ -373,7 +479,7 @@ class NewReceipts(unittest.TestCase):
 
     def test_a_later_check_keeps_the_earlier_ones(self):
         receipt.collect(self.root, [("density", self.density())])
-        antenna = self.shard("antenna", {"drc/antenna.json": VERIFIED / "drc/antenna.json.gz"})
+        antenna = self.antenna()
         # One refused argument leaves the record as it was.
         with self.assertRaisesRegex(ValueError, "already archived"):
             receipt.collect(self.root, [("antenna", antenna), ("density", self.density())])

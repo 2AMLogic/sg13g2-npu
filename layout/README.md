@@ -59,7 +59,11 @@ python layout/receipt.py flow/par/records/<stamp> main=<shard> density=<shard> \
 from the archived report and hashes every file. A new receipt passes a
 check only if all of these hold, and lists under `refused` what does not:
 
-- The job passed on the exports of the implementation record.
+- The fleet reports the job as `done`, not partial, with exit code 0. For
+  ERC this is the exit code of `batch.py`, which is 0 when it accepts the
+  exit code 4 of `klt erc`.
+- The job's own summary says it passed on the exports of the implementation
+  record.
 - Every deck, extraction and ERC report names that record's GDS.
 - A deck report covers the category list of its deck. The density job
   has a sparse and a dense run. Both are needed, each with the categories
@@ -68,7 +72,10 @@ check only if all of these hold, and lists under `refused` what does not:
   pin for every reference port.
 
 An unfinished job has no report and stays open. A check is archived once
-per record. Collect a retry into a new record. Records written before
+per record. Collect a retry into a new record. A later check can be added
+only to a receipt of the same implementation record, and only while every
+file in its manifest still has the recorded hash. Collections on one host
+run one after the other. Records written before
 these conditions keep their verdicts. The batch LVS report of
 [20270102T021230Z](../flow/par/records/20270102T021230Z/record.json)
 leaves 32 pins reference-only and does not meet them. The promoted
