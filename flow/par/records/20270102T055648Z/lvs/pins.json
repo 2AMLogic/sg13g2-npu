@@ -1,0 +1,420 @@
+{
+  "promoted_from_labels": [
+    {
+      "pin": "wb_dat_o[0]",
+      "def_net": "u_host.wb_dat_o\\[0\\]",
+      "layout_net": "u_host_wb_dat_o[0]",
+      "label_um": [
+        906.72,
+        0.36
+      ],
+      "def_um": [
+        906.72,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[10]",
+      "def_net": "u_host.wb_dat_o\\[10\\]",
+      "layout_net": "u_host_wb_dat_o[10]",
+      "label_um": [
+        922.08,
+        0.36
+      ],
+      "def_um": [
+        922.08,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[11]",
+      "def_net": "u_host.wb_dat_o\\[11\\]",
+      "layout_net": "u_host_wb_dat_o[11]",
+      "label_um": [
+        900.96,
+        0.36
+      ],
+      "def_um": [
+        900.96,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[12]",
+      "def_net": "u_host.wb_dat_o\\[12\\]",
+      "layout_net": "u_host_wb_dat_o[12]",
+      "label_um": [
+        933.6,
+        0.36
+      ],
+      "def_um": [
+        933.6,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[13]",
+      "def_net": "u_host.wb_dat_o\\[13\\]",
+      "layout_net": "u_host_wb_dat_o[13]",
+      "label_um": [
+        896.16,
+        0.36
+      ],
+      "def_um": [
+        896.16,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[14]",
+      "def_net": "u_host.wb_dat_o\\[14\\]",
+      "layout_net": "u_host_wb_dat_o[14]",
+      "label_um": [
+        895.2,
+        0.36
+      ],
+      "def_um": [
+        895.2,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[15]",
+      "def_net": "u_host.wb_dat_o\\[15\\]",
+      "layout_net": "u_host_wb_dat_o[15]",
+      "label_um": [
+        923.04,
+        0.36
+      ],
+      "def_um": [
+        923.04,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[16]",
+      "def_net": "u_host.wb_dat_o\\[16\\]",
+      "layout_net": "u_host_wb_dat_o[16]",
+      "label_um": [
+        894.24,
+        0.36
+      ],
+      "def_um": [
+        894.24,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[17]",
+      "def_net": "u_host.wb_dat_o\\[17\\]",
+      "layout_net": "u_host_wb_dat_o[17]",
+      "label_um": [
+        893.28,
+        0.36
+      ],
+      "def_um": [
+        893.28,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[18]",
+      "def_net": "u_host.wb_dat_o\\[18\\]",
+      "layout_net": "u_host_wb_dat_o[18]",
+      "label_um": [
+        892.32,
+        0.36
+      ],
+      "def_um": [
+        892.32,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[19]",
+      "def_net": "u_host.wb_dat_o\\[19\\]",
+      "layout_net": "u_host_wb_dat_o[19]",
+      "label_um": [
+        941.28,
+        0.36
+      ],
+      "def_um": [
+        941.28,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[1]",
+      "def_net": "u_host.wb_dat_o\\[1\\]",
+      "layout_net": "u_host_wb_dat_o[1]",
+      "label_um": [
+        924.0,
+        0.36
+      ],
+      "def_um": [
+        924.0,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[20]",
+      "def_net": "u_host.wb_dat_o\\[20\\]",
+      "layout_net": "u_host_wb_dat_o[20]",
+      "label_um": [
+        939.36,
+        0.36
+      ],
+      "def_um": [
+        939.36,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[21]",
+      "def_net": "u_host.wb_dat_o\\[21\\]",
+      "layout_net": "u_host_wb_dat_o[21]",
+      "label_um": [
+        934.56,
+        0.36
+      ],
+      "def_um": [
+        934.56,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[22]",
+      "def_net": "u_host.wb_dat_o\\[22\\]",
+      "layout_net": "u_host_wb_dat_o[22]",
+      "label_um": [
+        903.84,
+        0.36
+      ],
+      "def_um": [
+        903.84,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[23]",
+      "def_net": "u_host.wb_dat_o\\[23\\]",
+      "layout_net": "u_host_wb_dat_o[23]",
+      "label_um": [
+        888.48,
+        0.36
+      ],
+      "def_um": [
+        888.48,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[24]",
+      "def_net": "u_host.wb_dat_o\\[24\\]",
+      "layout_net": "u_host_wb_dat_o[24]",
+      "label_um": [
+        942.24,
+        0.36
+      ],
+      "def_um": [
+        942.24,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[25]",
+      "def_net": "u_host.wb_dat_o\\[25\\]",
+      "layout_net": "u_host_wb_dat_o[25]",
+      "label_um": [
+        886.56,
+        0.36
+      ],
+      "def_um": [
+        886.56,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[26]",
+      "def_net": "u_host.wb_dat_o\\[26\\]",
+      "layout_net": "u_host_wb_dat_o[26]",
+      "label_um": [
+        904.8,
+        0.36
+      ],
+      "def_um": [
+        904.8,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[27]",
+      "def_net": "u_host.wb_dat_o\\[27\\]",
+      "layout_net": "u_host_wb_dat_o[27]",
+      "label_um": [
+        885.6,
+        0.36
+      ],
+      "def_um": [
+        885.6,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[28]",
+      "def_net": "u_host.wb_dat_o\\[28\\]",
+      "layout_net": "u_host_wb_dat_o[28]",
+      "label_um": [
+        884.64,
+        0.36
+      ],
+      "def_um": [
+        884.64,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[29]",
+      "def_net": "u_host.wb_dat_o\\[29\\]",
+      "layout_net": "u_host_wb_dat_o[29]",
+      "label_um": [
+        925.92,
+        0.36
+      ],
+      "def_um": [
+        925.92,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[2]",
+      "def_net": "u_host.wb_dat_o\\[2\\]",
+      "layout_net": "u_host_wb_dat_o[2]",
+      "label_um": [
+        905.76,
+        0.36
+      ],
+      "def_um": [
+        905.76,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[30]",
+      "def_net": "u_host.wb_dat_o\\[30\\]",
+      "layout_net": "u_host_wb_dat_o[30]",
+      "label_um": [
+        882.72,
+        0.36
+      ],
+      "def_um": [
+        882.72,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[31]",
+      "def_net": "u_host.wb_dat_o\\[31\\]",
+      "layout_net": "u_host_wb_dat_o[31]",
+      "label_um": [
+        881.76,
+        0.36
+      ],
+      "def_um": [
+        881.76,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[3]",
+      "def_net": "u_host.wb_dat_o\\[3\\]",
+      "layout_net": "u_host_wb_dat_o[3]",
+      "label_um": [
+        890.4,
+        0.36
+      ],
+      "def_um": [
+        890.4,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[4]",
+      "def_net": "u_host.wb_dat_o\\[4\\]",
+      "layout_net": "u_host_wb_dat_o[4]",
+      "label_um": [
+        926.88,
+        0.36
+      ],
+      "def_um": [
+        926.88,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[5]",
+      "def_net": "u_host.wb_dat_o\\[5\\]",
+      "layout_net": "u_host_wb_dat_o[5]",
+      "label_um": [
+        879.84,
+        0.36
+      ],
+      "def_um": [
+        879.84,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[6]",
+      "def_net": "u_host.wb_dat_o\\[6\\]",
+      "layout_net": "u_host_wb_dat_o[6]",
+      "label_um": [
+        878.88,
+        0.36
+      ],
+      "def_um": [
+        878.88,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[7]",
+      "def_net": "u_host.wb_dat_o\\[7\\]",
+      "layout_net": "u_host_wb_dat_o[7]",
+      "label_um": [
+        935.52,
+        0.36
+      ],
+      "def_um": [
+        935.52,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[8]",
+      "def_net": "u_host.wb_dat_o\\[8\\]",
+      "layout_net": "u_host_wb_dat_o[8]",
+      "label_um": [
+        907.68,
+        0.36
+      ],
+      "def_um": [
+        907.68,
+        0.36
+      ]
+    },
+    {
+      "pin": "wb_dat_o[9]",
+      "def_net": "u_host.wb_dat_o\\[9\\]",
+      "layout_net": "u_host_wb_dat_o[9]",
+      "label_um": [
+        876.96,
+        0.36
+      ],
+      "def_um": [
+        876.96,
+        0.36
+      ]
+    }
+  ]
+}

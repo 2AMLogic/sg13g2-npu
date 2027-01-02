@@ -1,0 +1,110 @@
+{
+  "implementation": "flow/par/records/20270102T013622Z/record.json",
+  "implementation_sha256": "20697f554713d8d588594a0266bcbe88b97c8f942b67ddf9cb37ade500334248",
+  "exports": {
+    "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+    "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+    "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82",
+    "npu_top.spef": "971847e5165c1f32a5703e1411f8a2d13bc159fa54c71112287bced4bdd639bf",
+    "npu_top_route.odb": "ffbc63949271cf30d5a44611f7bb9c44f8516ddcab19c59df672077ac4b35369"
+  },
+  "jobs": {
+    "lvs": {
+      "job": "rs-20270102T051713Z-9d961f4b-6dde9399cc64438b266a5e7e3f85eb60-s00",
+      "state": "done",
+      "partial": false,
+      "exit_code": 0,
+      "wall_seconds": 1965,
+      "instance_type": "m6i.4xlarge",
+      "image_id": "ami-015cfcfe55ee56ef9",
+      "source_commit": "9d961f4b1418db878f7a92a575a1f8a16647b75e",
+      "source_tarball_sha256": "132816d5fc41a6f5274aa7252196957832f2b97b17f9bda104fd46750680b150",
+      "check_status": "passed",
+      "runs": [
+        {
+          "command": [
+            "/var/tmp/eda-job-rs-20270102T051713Z-9d961f4b-6dde9399cc64438b266a5e7e3f85eb60-s00/venv/bin/python",
+            "/var/tmp/eda-job-rs-20270102T051713Z-9d961f4b-6dde9399cc64438b266a5e7e3f85eb60-s00/src/layout/lvs.py"
+          ],
+          "exit": 0,
+          "seconds": 1924.6
+        }
+      ],
+      "peak_child_rss_kib": 7211420,
+      "exports": {
+        "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 16,
+        "memory_kib": 64771460
+      }
+    }
+  },
+  "checks": {
+    "lvs": {
+      "passed": true,
+      "result": {
+        "status": "match",
+        "power_status": "match",
+        "unchecked_expected_pins": [],
+        "excluded_pins": [],
+        "power_findings": 0,
+        "instances": 328773,
+        "counts": {
+          "nets": {
+            "layout": 63968,
+            "reference": 63966,
+            "matched": 64629
+          },
+          "devices": {
+            "layout": 0,
+            "reference": 0,
+            "matched": 0
+          },
+          "pins": {
+            "layout": 94,
+            "reference": 92,
+            "matched": 755
+          }
+        },
+        "errors": 0,
+        "notes": {
+          "topology.power_only_pruned": 1,
+          "topology.reference_port_alias_joined": 32,
+          "topology.top_level_pins_anchored": 1
+        },
+        "anchored_top_level_pins": 92,
+        "layout_only_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "reference_only_pin_count": 0,
+        "body_verification": "unchecked",
+        "error": null
+      },
+      "refused": []
+    }
+  },
+  "artifact_sha256": {
+    "jobs/lvs/run.log.gz": "437105d764b7f22b406ec4089e5993c4de80bea275848d4571912077be030b72",
+    "jobs/lvs/summary.json": "53408f8d01faa5ae09c4c961a2707e4bc4883d073a092bbe96f92815fd2c6863",
+    "lvs/extract.json.gz": "ffcc8298faf429feefdeef93e7815a5ad7124c9e1f5ac223328ecd4840e1f57e",
+    "lvs/extracted.spice.gz": "20657001f335b1bb9ff308e452aa2bb10e3c009a4fe12fc31876371e7adcc247",
+    "lvs/lvs.json.gz": "ab7454e5abf70748cabb28a376b3e59651ee88cf8663191c9cf8c4372439d251",
+    "lvs/pins.json": "52bd7d7276147eb055bd3fd59bc74b30b3befd4cdbb4e510c9889e74fbe90e52",
+    "lvs/sram.cdl.gz": "9859318f1a9dfd80676b094d55c604d57cd9d1611c49c1936f5f0856a52934bd"
+  },
+  "uncompressed_sha256": {
+    "jobs/lvs/run.log.gz": "0403c2d247be3b2552030152cbde4f1dbe1264263a2f3ecac8c2d9b7f3c896b1",
+    "lvs/extract.json.gz": "680b2263a3939577c7be5921444d9d8d527695a4cc2de0da618dedb3db24576e",
+    "lvs/extracted.spice.gz": "79584c1704113d9780cfff2883afe6ae887ce212d4f6f74e1649193ddfdd8b2e",
+    "lvs/lvs.json.gz": "acbe4093d988f94e26a65c3c8e42dd7ba4b1527caa39f4a5d9717d5659cb698d",
+    "lvs/sram.cdl.gz": "47fd49f1fe594830c4d46d2a8a52dc631c9c48439e2d91e5141b2514c642c8c1"
+  }
+}
