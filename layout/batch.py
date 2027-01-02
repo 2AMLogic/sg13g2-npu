@@ -138,7 +138,7 @@ def execute(cmd, log, limit):
 def keep_lvs(out):
     """Keep the reports and the extracted netlist the comparison read."""
     source = BUILD / "lvs"
-    for name in ("extract.json", "lvs.json", "sram.cdl"):
+    for name in ("extract.json", "lvs.json", "sram.cdl", "pins.json"):
         if (source / name).exists():
             (out / name).write_bytes((source / name).read_bytes())
     netlist = source / "extracted.spice"

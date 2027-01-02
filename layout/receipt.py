@@ -15,7 +15,8 @@ KEEP = {
              "drc/{n}/report.lyrdb": "drc/{n}/report.lyrdb.gz",
              "drc/{n}/deck-stdout.log": "drc/{n}/deck-stdout.log.gz"},
     "lvs": {"extract.json": "lvs/extract.json.gz", "lvs.json": "lvs/lvs.json.gz",
-            "sram.cdl": "lvs/sram.cdl.gz", "extracted.spice.gz": "lvs/extracted.spice.gz"},
+            "sram.cdl": "lvs/sram.cdl.gz", "extracted.spice.gz": "lvs/extracted.spice.gz",
+            "pins.json": "lvs/pins.json"},
     "erc": {"erc.json": "erc/erc.json.gz"},
 }
 
