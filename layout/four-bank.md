@@ -74,11 +74,13 @@ on the same GDS completed in 594 s with 6.1 GiB peak memory. Its
 [database](../flow/par/records/20270101T221140Z/drc/antenna/report.lyrdb.gz)
 contains no SRAM or other markers.
 
-The [maximal deck](../flow/par/records/20270101T221140Z/drc/maximal.json.gz)
+The [maximal deck](../flow/par/records/20270101T235330Z/drc/maximal.json.gz)
 completed in 5,184 s with 4.5 GiB peak memory and all 272 expected
 categories checked. It returned `violations` with **11 markers**. The
-[database](../flow/par/records/20270101T221140Z/drc/maximal/report.lyrdb.gz)
-lists every one. No waiver is claimed for either rule.
+[database](../flow/par/records/20270101T235330Z/drc/maximal/report.lyrdb.gz)
+lists every one. No waiver is claimed for either rule. This
+[later record](../flow/par/records/20270101T235330Z/record.json) supersedes the
+earlier batch record's entry for the job, which was still running then.
 
 | Rule | Markers | Cell | Attribution |
 |---|---:|---|---|
@@ -307,7 +309,8 @@ when there are unresolved nets. The injected Via1 open must also exit 1.
 
 The [earlier follow-up](../flow/par/records/20270101T213035Z/record.json)
 stopped all four open checks under memory pressure. The
-[batch record](../flow/par/records/20270101T221140Z/record.json) reran
+[batch record](../flow/par/records/20270101T221140Z/record.json) and its
+[maximal follow-up](../flow/par/records/20270101T235330Z/record.json) reran
 them as [separate jobs](README.md#batch-runs) on the same GDS, DEF and
 reference hashes, with the same PDK, klt and native KLayout 0.30.12.
 

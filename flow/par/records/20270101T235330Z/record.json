@@ -1,0 +1,99 @@
+{
+  "implementation": "flow/par/records/20270101T191111Z/record.json",
+  "implementation_sha256": "561b294c7fc6fd4654731194bf55e7b130b32f50d184392d2beb3c2150ee05bc",
+  "exports": {
+    "npu_top.gds": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+    "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+    "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82",
+    "npu_top.spef": "971847e5165c1f32a5703e1411f8a2d13bc159fa54c71112287bced4bdd639bf",
+    "npu_top_route.odb": "ffbc63949271cf30d5a44611f7bb9c44f8516ddcab19c59df672077ac4b35369"
+  },
+  "jobs": {
+    "maximal": {
+      "job": "rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s01",
+      "state": "failed",
+      "partial": false,
+      "exit_code": 1,
+      "wall_seconds": 5239,
+      "instance_type": "m7i.4xlarge",
+      "image_id": "ami-0b9d55da80622d603",
+      "source_commit": "cb00b1deb131b1aa9af30c81a421adb457a3b0c3",
+      "source_tarball_sha256": "2913fe66033afce823fe0ed0a14524a1ae6bfd0cba57667eabdf8d53668fe559",
+      "check_status": "failed",
+      "runs": [
+        {
+          "command": [
+            "/var/tmp/eda-job-rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s01/venv/bin/python",
+            "/var/tmp/eda-job-rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s01/src/layout/drc.py",
+            "/var/tmp/eda-job-rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s01/src/flow/build/par/npu_top.gds",
+            "--deck",
+            "maximal",
+            "--out",
+            "/var/tmp/eda-job-rs-20270101T221140Z-cb00b1de-bec13275e0cf8fe096414de60052b1d9-s01/src/flow/build/batch/maximal/drc",
+            "--timeout-s",
+            "6000"
+          ],
+          "exit": 1,
+          "seconds": 5184.2
+        }
+      ],
+      "peak_child_rss_kib": 4761028,
+      "exports": {
+        "npu_top.gds": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 16,
+        "memory_kib": 64771440
+      }
+    }
+  },
+  "checks": {
+    "maximal": {
+      "passed": false,
+      "result": {
+        "status": "violations",
+        "violation_count": 11,
+        "rule_counts": {
+          "M2.c1": 3,
+          "NW.d": 8
+        },
+        "covered": true,
+        "categories_checked": 272,
+        "input": "sha256:6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299"
+      }
+    }
+  },
+  "artifact_sha256": {
+    "drc/maximal/deck-stdout.log.gz": "e76d83e40ac8e734b447da9bb904aa8e47d0accbcdc292e10ab7fe7204a5d8a1",
+    "drc/maximal/report.lyrdb.gz": "f830b8338ff127c4bc7d680769bc6b715638fd6dae2e0e77607ae58694f48751",
+    "drc/maximal.json.gz": "092cccdf11fc984dfd9cc4c638a283d1702b361010a9a57d19b504783ec03945",
+    "drc/maximal.log.gz": "d63b5c036ebd22d4d896c5184bfe957b220e0984abab97342fb12f509b8ef45a",
+    "jobs/maximal/run.log.gz": "eb01bb30159644fab903aa460586b614ce773e01989c674554f4b4549d4f2746",
+    "jobs/maximal/summary.json": "8b9edf5e4123182711d2abb05ca7069378a5eb4f0aacc559fcb48b6235fbb3f9"
+  },
+  "uncompressed_sha256": {
+    "drc/maximal/deck-stdout.log.gz": "f982cb49f6f4eeca626f2f8458535a4cffbc7848af7f293eac51799a47027248",
+    "drc/maximal/report.lyrdb.gz": "1d8b62e2fc5878de1d6cf35a682ff208f57605c8439eeced448c790390dac8aa",
+    "drc/maximal.json.gz": "ddb7dd054b48e66ec1d3e5ea787d9d2762631aa6a9994e5b20db83bd2badf25d",
+    "drc/maximal.log.gz": "9cc8aa74a2cc83941898240c6ebd8f2f4f3e14d9630e691d01304db254db2a88",
+    "jobs/maximal/run.log.gz": "3254a2acfd2ec0425f1ed55414e3e26853fa621b4444dce13d3391eb59ae63c5"
+  },
+  "notes": {
+    "scope": "Same filled four-bank GDS, PDK, klt, KLayout and scripts as the implementation record. One batch job from the committed exports. No waivers. 100 MHz target not met.",
+    "supersedes": "The maximal entry of flow/par/records/20270101T221140Z/record.json, which recorded this job as running with no verdict. The job ended at 2027-01-01T23:53:30Z, after that record was committed. That record is unchanged.",
+    "source": "The job ran layout/batch.py from commit cb00b1deb131b1aa9af30c81a421adb457a3b0c3 in the same group as the antenna job of the earlier record.",
+    "commands": [
+      "repo-script-submit.py --collect <group> --allow-partial --wait 0 --out <dir>",
+      "python layout/receipt.py flow/par/records/20270101T235330Z maximal=<drc>/s01",
+      "python layout/well_ties.py flow/build/par/npu_top.gds flow/par/records/20270101T235330Z/drc/maximal/report.lyrdb.gz"
+    ],
+    "maximal": "The deck completed with all 272 expected categories checked and 11 markers, so drc.py exited 1 and the job state is failed. Eight NW.d markers are on npu_top. Three M2.c1 markers are in RM_IHPSG13_2P_ROWDEC8 cell variants with two placements each. No waiver.",
+    "nwd_sites": "well_ties.py on this complete database reproduces flow/par/records/20270101T221140Z/nwd/sites.json byte for byte. The unfilled #15 GDS f5b1757e66f7 gives the same measurements at all eight sites."
+  }
+}

@@ -22,6 +22,7 @@ ORIGINAL = RECORDS / "20270101T184906Z"
 FILLED = RECORDS / "20270101T191111Z"
 FOLLOW_UP = RECORDS / "20270101T213035Z"
 BATCH = RECORDS / "20270101T221140Z"
+MAXIMAL = RECORDS / "20270101T235330Z"
 SITES = {(x, y) for x in (64.08, 773.52, 1023.12, 1732.56) for y in (438.09, 1670.37)}
 
 
@@ -39,9 +40,9 @@ def digest(path, opener=open):
 
 class FourBank(unittest.TestCase):
     def test_artifacts(self):
-        for root in (ORIGINAL, FILLED, FOLLOW_UP, BATCH):
+        for root in (ORIGINAL, FILLED, FOLLOW_UP, BATCH, MAXIMAL):
             record = read(root / "record.json")
-            if root in (FOLLOW_UP, BATCH):
+            if root in (FOLLOW_UP, BATCH, MAXIMAL):
                 parent = FILLED / "record.json"
                 self.assertEqual(ROOT / record["implementation"], parent)
                 self.assertEqual(record["implementation_sha256"], digest(parent))
@@ -181,24 +182,30 @@ class FourBank(unittest.TestCase):
             self.assertEqual(read(FILLED / name), read(RECORDS / "20270101T154353Z" / name))
 
     def test_batch_checks(self):
-        record = read(BATCH / "record.json")
         klt = read(ROOT / "layout/toolchain.json")["klt_last_verified_commit"]
         pdk = read(ROOT / "flow/pdk/pins.json")["commit"]
-        self.assertEqual(set(record["jobs"]), {"antenna", "maximal", "lvs", "erc"})
-        for name, job in record["jobs"].items():
-            with self.subTest(check=name):
-                result = receipt.verdict(BATCH, name)
-                self.assertEqual(record["checks"][name],
-                                 {"passed": receipt.passed(name, result), "result": result})
-                if job["check_status"] is None:
-                    # Nothing was collected from this job. The check stays open.
-                    self.assertEqual(record["checks"][name], {"passed": False, "result": None})
-                    continue
-                # Every job staged the recorded exports with the pinned tools.
-                self.assertEqual(job["exports"], {key: record["exports"][key] for key in batch.EXPORTS})
-                self.assertTrue(job["tools"]["klt"].endswith("+g" + klt[:12]))
-                self.assertEqual(job["tools"]["pdk_commit"], pdk)
-                self.assertEqual(job["tools"]["klayout_native"], "KLayout 0.30.12")
+        for root, names in ((BATCH, {"antenna", "maximal", "lvs", "erc"}), (MAXIMAL, {"maximal"})):
+            record = read(root / "record.json")
+            self.assertEqual(set(record["jobs"]), names)
+            for name, job in record["jobs"].items():
+                with self.subTest(record=root.name, check=name):
+                    result = receipt.verdict(root, name)
+                    self.assertEqual(record["checks"][name],
+                                     {"passed": receipt.passed(name, result), "result": result})
+                    if job["check_status"] is None:
+                        # Nothing was collected from this job. The check stays open.
+                        self.assertEqual(record["checks"][name], {"passed": False, "result": None})
+                        continue
+                    # Every job staged the recorded exports with the pinned tools.
+                    self.assertEqual(job["exports"], {key: record["exports"][key] for key in batch.EXPORTS})
+                    self.assertTrue(job["tools"]["klt"].endswith("+g" + klt[:12]))
+                    self.assertEqual(job["tools"]["pdk_commit"], pdk)
+                    self.assertEqual(job["tools"]["klayout_native"], "KLayout 0.30.12")
+        # The earlier record saw the maximal job running. The later one holds its result.
+        earlier, later = (read(root / "record.json")["jobs"]["maximal"] for root in (BATCH, MAXIMAL))
+        self.assertEqual((earlier["job"], earlier["state"], earlier["check_status"]),
+                         (later["job"], "running", None))
+        self.assertEqual((later["state"], later["check_status"]), ("failed", "failed"))
 
     def test_batch_antenna(self):
         record = read(BATCH / "record.json")
@@ -277,15 +284,15 @@ class FourBank(unittest.TestCase):
         self.assertTrue(record["checks"]["erc"]["passed"])
 
     def test_batch_maximal(self):
-        record = read(BATCH / "record.json")
-        data = self.deck(BATCH / "drc", "maximal", record["exports"]["npu_top.gds"])
+        record = read(MAXIMAL / "record.json")
+        data = self.deck(MAXIMAL / "drc", "maximal", record["exports"]["npu_top.gds"])
         # Every category ran. The markers leave the deck verdict open.
         self.assertTrue(drc.covered(data))
         self.assertEqual(len(data["coverage"]["checked"]), 272)
         self.assertEqual((data["status"], data["violation_count"]), ("violations", 11))
         self.assertEqual(data["rule_counts"], {"NW.d": 8, "M2.c1": 3})
         self.assertFalse(record["checks"]["maximal"]["passed"])
-        with gzip.open(BATCH / "drc/maximal/report.lyrdb.gz") as stream:
+        with gzip.open(MAXIMAL / "drc/maximal/report.lyrdb.gz") as stream:
             database = ET.parse(stream)
         names = sorted(node.text for node in database.findall(".//categories/category/name"))
         self.assertEqual(names, (drc.HERE / "categories/maximal.txt").read_text().splitlines())
@@ -304,6 +311,6 @@ class FourBank(unittest.TestCase):
         # Block findings: the measured row-end sites.
         self.assertEqual({marker["cell"] for marker in data["violations"] if marker["rule"] == "NW.d"},
                          {"npu_top"})
-        found = well_ties.markers(BATCH / "drc/maximal/report.lyrdb.gz")
+        found = well_ties.markers(MAXIMAL / "drc/maximal/report.lyrdb.gz")
         self.assertEqual({min(well, key=lambda point: abs(point[1] - activ[0][1]))
                           for _, well, activ in found}, SITES)
