@@ -46,8 +46,8 @@ group and is recorded as `timeout`.
 Submit one check per job with the fleet's `repo-script` submitter. Name
 `layout/batch.py` as the script, `layout/batch-requirements.txt` as the
 requirements file and `flow/build/batch` as the output. The recorded
-runs used 64 GiB instances for the decks and 128 GiB for LVS. ERC
-ran on both sizes and peaked at 10.9 GiB.
+runs used 64 GiB instances for the decks. LVS and ERC ran on 64 and
+128 GiB and peaked at 7.2 and 10.9 GiB.
 
 The maximal deck can need more than 6,000 s. The default `heavy` profile
 ends a job at 7,200 s, so use the `heavylong` profile with a longer
@@ -59,6 +59,11 @@ repo-script-submit.py --source-dir . --script layout/batch.py \
     --shard "maximal --timeout-s 8400" --image-profile heavylong --timeout 9600 \
     --wait-for-capacity 600 --no-wait
 ```
+
+Spot can reclaim a job. The submitter's `--collect` keeps waiting then,
+so check `state` in the job's `status.json` with `--allow-partial --wait 0`.
+The deck cannot be split, so a reclaimed run may use
+`--capacity on-demand`.
 
 Archive the collected shards afterwards.
 

@@ -26,6 +26,9 @@ covers only the unfilled #15 route. The 100 MHz target, §5.1 and the 110 MHz
 stretch are unchanged. This record grants no layout waiver and no R7 signoff.
 Another physical change needs another evaluation.
 
+The IHP maximal deck has no report on this GDS yet. If its result forces a
+layout change, this decision ends with this GDS.
+
 ## Why the filled timing applies to this GDS
 
 The [STA runs](../../flow/par/records/20270101T191111Z/record.json) used the

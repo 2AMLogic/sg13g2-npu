@@ -106,5 +106,15 @@
     "lvs/extracted.spice.gz": "79584c1704113d9780cfff2883afe6ae887ce212d4f6f74e1649193ddfdd8b2e",
     "lvs/lvs.json.gz": "acbe4093d988f94e26a65c3c8e42dd7ba4b1527caa39f4a5d9717d5659cb698d",
     "lvs/sram.cdl.gz": "47fd49f1fe594830c4d46d2a8a52dc631c9c48439e2d91e5141b2514c642c8c1"
+  },
+  "notes": {
+    "scope": "LVS on GDS 1970250d645c of flow/par/records/20270102T013622Z with the filled DEF and routed Verilog. No waivers. 100 MHz target not met.",
+    "lvs": "One fleet job ran layout/batch.py lvs from commit 9d961f4, whose lvs.py promotes the 32 labelled wb_dat_o pins. The extracted netlist and pins.json are byte-identical to lvs/extracted.spice and lvs-pins/pins.json of 20270102T021230Z. That record is unchanged. This run replaces its batch LVS report as the gate evidence, because that report leaves 32 pins reference-only.",
+    "commands": [
+      "repo-script-submit.py --source-dir . --script layout/batch.py --requirements layout/batch-requirements.txt --output flow/build/batch --shard 'lvs --timeout-s 6000' --timeout 7000 --wait-for-capacity 600 --no-wait",
+      "repo-script-submit.py --collect rs-20270102T051713Z-9d961f4b-6dde9399cc64438b266a5e7e3f85eb60 --out <dir>",
+      "python layout/receipt.py flow/par/records/20270102T055648Z lvs=<dir>/s00"
+    ],
+    "maximal": "No verdict in this record. Group rs-20270102T050822Z-9d961f4b-26b32b6dd4856ab3de56250bbe189977 (heavylong, Spot) was reclaimed after 60 s and left no report. Group rs-20270102T070344Z-9d961f4b-ce3a0a48d822eba93fe38446ac100811 (heavylong, on-demand, 12,000 s deck limit) launched at 2027-01-02T07:07:30Z and was still running when this record was written."
   }
 }

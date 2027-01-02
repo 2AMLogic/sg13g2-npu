@@ -5,8 +5,8 @@
 layout, and so did the two later steps behind the [current GDS](#current-gds).
 Each change requires every check that reads the GDS again, and a new
 clock decision under [§5.2](../spec/target-spec.md#52-frequencies).
-[DR-0003](../spec/decision-records/DR-0003-filled-clock.md) is a proposal
-for the filled GDS only. No waiver or area claim is in effect.
+[DR-0004](../spec/decision-records/DR-0004-final-clock.md) sets the 50 MHz
+fallback for the current GDS. No waiver or area claim is in effect.
 
 The sections from [Inputs](#inputs) to [Extracted timing](#extracted-timing)
 report the unfilled and filled layouts. On the filled GDS the main,
@@ -82,15 +82,17 @@ The [verification record](../flow/par/records/20270102T021230Z/record.json)
 holds every result on GDS `1970250d645c…`. Each fleet job ran
 [batch.py](batch.py) from commit `6b85982` on the committed exports,
 one check per job, with the same PDK, klt and native KLayout 0.30.12.
-A check without a collected report is open. It is not passed.
+A check without a collected report is open. It is not passed. A
+[later LVS job](../flow/par/records/20270102T055648Z/record.json) ran the current
+[lvs.py](lvs.py) on the same exports.
 
 | Check | Result on GDS `1970250d645c…` | Still open |
 |---|---|---|
 | Main deck | [`clean`](../flow/par/records/20270102T021230Z/drc/main.json.gz), zero violations, all 590 expected categories, 1,498 s | Nothing on this GDS |
 | Density deck | [Sparse](../flow/par/records/20270102T021230Z/drc/low/density.json.gz) and [dense](../flow/par/records/20270102T021230Z/drc/high/density.json.gz) runs `clean`, zero violations, both controls fired, 37 categories in the union, 484 s | Nothing on this GDS |
 | Antenna deck | [`clean`](../flow/par/records/20270102T021230Z/drc/antenna.json.gz), zero violations, all 31 expected categories, 682 s | Nothing on this GDS |
-| Maximal deck | **No report.** The job stopped at its 6,000 s limit and left no report or partial result. The same deck took 5,184 s on the filled GDS. | The whole check |
-| LVS | [`match`](../flow/par/records/20270102T021230Z/lvs/lvs.json.gz) for signals and power, zero errors, no unchecked or excluded pins. With [label promotion](../flow/par/records/20270102T021230Z/lvs-pins/lvs.json.gz) all 92 reference ports are anchored | Device bodies, which black-box LVS leaves unchecked |
+| Maximal deck | **No report.** One job stopped at its 6,000 s limit. Spot capacity ended the next one after 60 s. Neither left a report. The same deck took 5,184 s on the filled GDS. | The whole check |
+| LVS | [`match`](../flow/par/records/20270102T055648Z/lvs/lvs.json.gz) for signals and power, zero errors, no unchecked or excluded pins, all 92 reference ports anchored, 1,925 s | Device bodies, which black-box LVS leaves unchecked |
 | Supply ERC | [`clean`](../flow/par/records/20270102T021230Z/erc/erc.json.gz), zero findings, one island per supply, both tie classes checked, 1,598 s | `erc.supply_short` is inapplicable to this specification |
 | Stream pin audit | `unchecked`: 62,525 of 63,964 routed signal names checked, no open, 1,439 nets skipped | Same result as on the filled GDS. The terminal check covers the skipped nets |
 | Terminal check | Passed: no short, no open among the 2,883 terminals of those 1,439 nets | Nothing on this GDS |
@@ -131,6 +133,12 @@ exchanges the drivers of `wb_dat_o[0]` and `wb_dat_o[1]` in that
 netlist. It [returns `mismatch`](../flow/par/records/20270102T021230Z/lvs-pins/swap/lvs.json.gz)
 with two unmatched `sg13g2_mux2_2` instances. Standard cells and SRAMs
 are still pin-level black boxes, so device bodies are unchecked.
+
+The [later fleet job](../flow/par/records/20270102T055648Z/record.json) ran the
+current script from extraction to comparison. Its netlist and
+its [32 promoted pins](../flow/par/records/20270102T055648Z/lvs/pins.json) are
+byte-identical to the two above. It anchors all 92 reference ports and
+passes every condition of [receipt.py](receipt.py).
 
 **SRAMs alone.** The complete maximal deck ran on `npu_top` reduced to
 its four SRAM placements, once with each record order. The
@@ -478,24 +486,25 @@ under test. The table above describes the filled GDS only.
 
 Signoff stays open.
 
-- **Maximal deck.** The job on the current GDS stopped at its 6,000 s
-  limit with an empty report. The same deck took 5,184 s on the filled
-  GDS. `NW.d` and `M2.c1` stay open on the current GDS. The single-rule
-  and SRAM-only runs above give no chip verdict. Run the job again with
-  a longer limit and archive its report in a later record. The main,
+- **Maximal deck.** Two jobs on the current GDS ended without a report:
+  one at its 6,000 s limit, one when Spot reclaimed the instance. `NW.d` and `M2.c1` stay open on the current GDS. The single-rule
+  and SRAM-only runs above give no chip verdict. A third job started at 2027-01-02T07:07Z on
+  on-demand capacity with a 12,000 s limit, group
+  `rs-20270102T070344Z-9d961f4b-ce3a0a48d822eba93fe38446ac100811`.
+  Archive its report in a later record. The main,
   density and antenna decks are clean on the current GDS.
 - **Clock.** Slow setup misses 10 ns by 2.038569 ns.
-  [DR-0003](../spec/decision-records/DR-0003-filled-clock.md) is a
-  proposal and names GDS `6571ed5689b7…`. The current GDS needs that
-  record amended or a new one under [§5.2](../spec/target-spec.md#52-frequencies).
+  [DR-0004](../spec/decision-records/DR-0004-final-clock.md) sets the
+  [§5.2](../spec/target-spec.md#52-frequencies) fallback for the current
+  GDS. Report "50 MHz fallback, 100 MHz target not met".
   Sensitivity to floating fill capacitance is unmeasured.
 - **Connectivity scope.** Standard cells and SRAMs are black boxes in
   LVS, so device bodies are unchecked. `erc.supply_short` is
   inapplicable to the ERC specification.
 - **Pin audit.** The stream audit stays `unchecked` for 1,439 nets. The
   terminal check covers them with its own control.
-- **Area.** The measured area field stays empty. It needs every gate
-  above closed on one GDS.
+- **Area.** The measured area field stays empty until the maximal deck
+  is clean. [area.py](area.py) then measures the outline.
 
 Any change to the geometry requires repeating all gates, including
 timing. Write the GDS through [macro_stream.py](macro_stream.py) last,
