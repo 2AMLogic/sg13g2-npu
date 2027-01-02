@@ -1,0 +1,46 @@
+if $topcell
+  source($input, $topcell)
+else
+  source($input)
+end
+report("M2.c1", $report)
+threads(2)
+def setup_run_mode(run_mode)
+  case run_mode
+  when 'flat'
+    flat
+  else
+    deep
+  end
+end
+setup_run_mode($run_mode)
+class DRC::DRCLayer
+    def ext_not(other)
+        self_min_coherence_state = self.data.min_coherence?
+        other_min_coherence_state =  other.data.min_coherence?
+        self.data.min_coherence = true
+        other.data.min_coherence = true
+        output_layer = self - other
+        self.data.min_coherence = self_min_coherence_state
+        other.data.min_coherence = other_min_coherence_state
+        return output_layer
+    end
+    def ext_outside(other)
+        output_layer = self.dup.raw.outside(other)
+        output_layer.data.merged_semantics = true
+        return output_layer
+    end
+end
+Metal2 = source.polygons("10/0")
+Via1 = source.polygons("19/0")
+SRAM = source.polygons("25/0")
+EdgeSeal = source.polygons("39/0")
+V1_Nsram = Via1.ext_not(SRAM)
+Metal2_outside_EdgeSeal = Metal2.ext_outside(EdgeSeal)
+V1_Nsram_outside_EdgeSeal = V1_Nsram.ext_outside(EdgeSeal)
+-> do
+    V1_Nsram_outside_EdgeSeal.drc(if_any(
+        !rectangles,
+        primary-secondary(Metal2_outside_EdgeSeal),
+        ((enclosed(Metal2_outside_EdgeSeal, projection, whole_edges, one_side_allowed, two_opposite_sides_allowed) < 0.05.um))))
+end.().output("M2.c1", "Min. Metal2 endcap enclosure of Via1 (For vias at Metal2 corners at least one side must be treated as an endcap and for the other sides rule M2.c can be applied.) = 0.05")

@@ -46,18 +46,21 @@ group and is recorded as `timeout`.
 Submit one check per job with the fleet's `repo-script` submitter. Name
 `layout/batch.py` as the script, `layout/batch-requirements.txt` as the
 requirements file and `flow/build/batch` as the output. The recorded
-runs used 64 GiB instances for the decks and 128 GiB for LVS and ERC.
+runs used 64 GiB instances for the decks and 128 GiB for LVS. ERC ran
+on both sizes and peaked at 10.9 GiB.
 Archive the collected shards afterwards.
 
 ```sh
-python layout/receipt.py flow/par/records/<stamp> antenna=<shard> maximal=<shard> \
-    lvs=<shard> erc=<shard>
+python layout/receipt.py flow/par/records/<stamp> main=<shard> density=<shard> \
+    antenna=<shard> maximal=<shard> lvs=<shard> erc=<shard>
 ```
 
 [receipt.py](receipt.py) compresses the reports, recomputes each verdict
 from the archived report and hashes every file. A check passes only
-under the conditions its runner applies. An unfinished job has no report
-and stays open.
+under the conditions its runner applies. The density job has a sparse
+and a dense run. Its receipt needs both, each clean, covered and with a
+fired control. An unfinished job has no report and stays open. The LVS
+conditions here do not include pin coverage. `lvs.py` applies that one.
 
 ## DRC
 
@@ -300,6 +303,7 @@ for that pin. It then renames that net to the pin name in the top
 subcircuit and adds it to the pin list. Any disagreement stops the run.
 `pins.json` lists each promoted pin with both positions and both net
 names. The comparison then anchors these pins by name like the others.
+The run fails if any reference port is left without a layout pin.
 
 ## Supply ERC
 

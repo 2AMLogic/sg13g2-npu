@@ -19,6 +19,10 @@ KEEP = {
             "pins.json": "lvs/pins.json"},
     "erc": {"erc.json": "erc/erc.json.gz"},
 }
+# The density deck runs once against each control fixture, in its own folder.
+LEVELS = ("low", "high")
+KEEP["density"] = {f"drc/{level}/density{tail}": f"drc/{level}/density{tail}.gz" for level in LEVELS
+                   for tail in (".json", ".log", "/report.lyrdb", "/deck-stdout.log")}
 
 
 def digest(path, opener=open):
@@ -47,6 +51,20 @@ def deck_verdict(data):
             "rule_counts": data.get("rule_counts"), "covered": drc.covered(data),
             "categories_checked": len(coverage.get("checked") or []),
             "input": data.get("provenance", {}).get("input", {}).get("content_hash")}
+
+
+def density_verdict(root):
+    """Both complementary runs, or whichever of them left a report."""
+    levels, checked = {}, set()
+    for level in LEVELS:
+        path = root / f"drc/{level}/density.json.gz"
+        if path.exists():
+            data = load(path)
+            control = data.get("negative_control") or {}
+            levels[level] = dict(deck_verdict(data), control_status=control.get("status"),
+                                 control_markers=control.get("violation_count"))
+            checked.update(data.get("coverage", {}).get("checked") or [])
+    return {"levels": levels, "categories_checked": len(checked)} if levels else None
 
 
 def lvs_verdict(data):
@@ -83,6 +101,8 @@ def erc_verdict(data):
 
 def verdict(root, name):
     """Recompute one check's result from the archived report, if it exists."""
+    if name == "density":
+        return density_verdict(root)
     if name in batch.DECKS:
         path, reader = root / f"drc/{name}.json.gz", deck_verdict
     elif name == "lvs":
@@ -95,6 +115,11 @@ def verdict(root, name):
 def passed(name, result):
     if not result:
         return False
+    if name == "density":
+        levels = result["levels"]
+        return set(levels) == set(LEVELS) and all(
+            passed("main", level) and level["control_status"] == "passed" and level["control_markers"] > 0
+            for level in levels.values())
     if name in batch.DECKS:
         return (result["status"], result["violation_count"], result["covered"]) == ("clean", 0, True)
     if name == "lvs":
@@ -106,10 +131,11 @@ def passed(name, result):
 def archive(root, name, shard):
     """Copy one collected shard. Return its fleet and in-job summaries."""
     files = shard / "files/flow/build/batch" / name
-    kind = "deck" if name in batch.DECKS else name
+    kind = name if name in KEEP else "deck"
     for source, target in KEEP[kind].items():
         path = files / source.format(n=name)
-        if path.exists():
+        # A run that was stopped leaves empty files. They are not reports.
+        if path.exists() and path.stat().st_size:
             data = path.read_bytes()
             if path.suffix == ".gz":
                 data = gzip.decompress(data)

@@ -1,0 +1,769 @@
+{
+  "rule": "M2.c1",
+  "deck_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+  "excerpt_sha256": "6db00c8894f532c3396a5de6e6c4d0c95272786b8e61722641057885fbbadf43",
+  "klayout_native": "KLayout 0.30.12",
+  "limit_nm": 50,
+  "inputs": {
+    "pdk_sram": {
+      "gds_sha256": "65f418e69031f0772e5254953f7540dc8fb70c2d1a09d0ef4bbd09e7fd2aea6e",
+      "top": null,
+      "deep": {
+        "markers": 0,
+        "by_cell": {},
+        "seconds": 5.5,
+        "report": "pdk_sram-deep.lyrdb",
+        "report_sha256": "7b12100d4c90fdf85df78d0f108cd12a8d40e6b2666bce1f2e07231152f61d94"
+      },
+      "flat": {
+        "markers": 0,
+        "by_cell": {},
+        "seconds": 16.8,
+        "report": "pdk_sram-flat.lyrdb",
+        "report_sha256": "7b12100d4c90fdf85df78d0f108cd12a8d40e6b2666bce1f2e07231152f61d94"
+      },
+      "measured": {
+        "doubled_via_cell": "M2_M1_CDNS_7564820881140",
+        "doubled_at_nm": [
+          "9845,5235"
+        ],
+        "copies": [
+          2
+        ],
+        "vias": [
+          {
+            "decoder": "m90 *1 342745,54900",
+            "via1_nm": [
+              332565,
+              60040,
+              332755,
+              60230
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 342745,54900",
+            "via1_nm": [
+              333045,
+              60040,
+              333235,
+              60230
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 342745,54900",
+            "via1_nm": [
+              352735,
+              60040,
+              352925,
+              60230
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 342745,54900",
+            "via1_nm": [
+              352255,
+              60040,
+              352445,
+              60230
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          }
+        ]
+      }
+    },
+    "filled_sram": {
+      "gds_sha256": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+      "top": "RM_IHPSG13_2P_1024x32_c2_bm_bist",
+      "deep": {
+        "markers": 2,
+        "by_cell": {
+          "RM_IHPSG13_2P_ROWDEC8": 2
+        },
+        "seconds": 17.5,
+        "report": "filled_sram-deep.lyrdb",
+        "report_sha256": "0d411d1eedec33892ce93df6c02c7524e2c213d5a8501b784efd1d5d2a7f0907"
+      },
+      "flat": {
+        "markers": 0,
+        "by_cell": {},
+        "seconds": 45.3,
+        "report": "filled_sram-flat.lyrdb",
+        "report_sha256": "7b12100d4c90fdf85df78d0f108cd12a8d40e6b2666bce1f2e07231152f61d94"
+      },
+      "measured": {
+        "doubled_via_cell": "M2_M1_CDNS_7564820881140",
+        "doubled_at_nm": [
+          "9845,5235"
+        ],
+        "copies": [
+          2
+        ],
+        "vias": [
+          {
+            "decoder": "r0 *1 342745,54900",
+            "via1_nm": [
+              352735,
+              60040,
+              352925,
+              60230
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 342745,54900",
+            "via1_nm": [
+              352255,
+              60040,
+              352445,
+              60230
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 342745,54900",
+            "via1_nm": [
+              332565,
+              60040,
+              332755,
+              60230
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 342745,54900",
+            "via1_nm": [
+              333045,
+              60040,
+              333235,
+              60230
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          }
+        ]
+      }
+    },
+    "filled": {
+      "gds_sha256": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+      "top": null,
+      "deep": {
+        "markers": 2,
+        "by_cell": {
+          "RM_IHPSG13_2P_ROWDEC8": 2
+        },
+        "seconds": 61.2,
+        "report": "filled-deep.lyrdb",
+        "report_sha256": "98d7137d7b8e5f5bc0fce33cabe376c5f3e0b459ab46af79c48eb84c856c3bac"
+      },
+      "flat": {
+        "markers": 0,
+        "by_cell": {},
+        "seconds": 144.2,
+        "report": "filled-flat.lyrdb",
+        "report_sha256": "44900e99bf55d84eb848af447a51fd8b47c62277b82590825dd6b0036eec81dc"
+      },
+      "measured": {
+        "doubled_via_cell": "M2_M1_CDNS_7564820881140",
+        "doubled_at_nm": [
+          "9845,5235"
+        ],
+        "copies": [
+          2
+        ],
+        "vias": [
+          {
+            "decoder": "r0 *1 1377625,1326870",
+            "via1_nm": [
+              1387615,
+              1332010,
+              1387805,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 1377625,1326870",
+            "via1_nm": [
+              1387135,
+              1332010,
+              1387325,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 1377625,1326870",
+            "via1_nm": [
+              1367445,
+              1332010,
+              1367635,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 1377625,1326870",
+            "via1_nm": [
+              1367925,
+              1332010,
+              1368115,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 418585,1326870",
+            "via1_nm": [
+              428575,
+              1332010,
+              428765,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 418585,1326870",
+            "via1_nm": [
+              428095,
+              1332010,
+              428285,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 418585,1326870",
+            "via1_nm": [
+              408405,
+              1332010,
+              408595,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 418585,1326870",
+            "via1_nm": [
+              408885,
+              1332010,
+              409075,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m0 *1 418585,370160",
+            "via1_nm": [
+              428575,
+              364830,
+              428765,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m0 *1 418585,370160",
+            "via1_nm": [
+              428095,
+              364830,
+              428285,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r180 *1 418585,370160",
+            "via1_nm": [
+              408405,
+              364830,
+              408595,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r180 *1 418585,370160",
+            "via1_nm": [
+              408885,
+              364830,
+              409075,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m0 *1 1377625,370160",
+            "via1_nm": [
+              1387615,
+              364830,
+              1387805,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m0 *1 1377625,370160",
+            "via1_nm": [
+              1387135,
+              364830,
+              1387325,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r180 *1 1377625,370160",
+            "via1_nm": [
+              1367445,
+              364830,
+              1367635,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r180 *1 1377625,370160",
+            "via1_nm": [
+              1367925,
+              364830,
+              1368115,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          }
+        ]
+      }
+    },
+    "final": {
+      "gds_sha256": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+      "top": null,
+      "deep": {
+        "markers": 0,
+        "by_cell": {},
+        "seconds": 55.0,
+        "report": "final-deep.lyrdb",
+        "report_sha256": "44900e99bf55d84eb848af447a51fd8b47c62277b82590825dd6b0036eec81dc"
+      },
+      "flat": {
+        "markers": 0,
+        "by_cell": {},
+        "seconds": 152.1,
+        "report": "final-flat.lyrdb",
+        "report_sha256": "44900e99bf55d84eb848af447a51fd8b47c62277b82590825dd6b0036eec81dc"
+      },
+      "measured": {
+        "doubled_via_cell": "M2_M1_CDNS_7564820881140",
+        "doubled_at_nm": [
+          "9845,5235"
+        ],
+        "copies": [
+          2
+        ],
+        "vias": [
+          {
+            "decoder": "m90 *1 1377625,1326870",
+            "via1_nm": [
+              1367445,
+              1332010,
+              1367635,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 1377625,1326870",
+            "via1_nm": [
+              1367925,
+              1332010,
+              1368115,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 1377625,1326870",
+            "via1_nm": [
+              1387615,
+              1332010,
+              1387805,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 1377625,1326870",
+            "via1_nm": [
+              1387135,
+              1332010,
+              1387325,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 418585,1326870",
+            "via1_nm": [
+              408405,
+              1332010,
+              408595,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m90 *1 418585,1326870",
+            "via1_nm": [
+              408885,
+              1332010,
+              409075,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 418585,1326870",
+            "via1_nm": [
+              428575,
+              1332010,
+              428765,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r0 *1 418585,1326870",
+            "via1_nm": [
+              428095,
+              1332010,
+              428285,
+              1332200
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 1000,
+              "top": 35
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r180 *1 418585,370160",
+            "via1_nm": [
+              408405,
+              364830,
+              408595,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r180 *1 418585,370160",
+            "via1_nm": [
+              408885,
+              364830,
+              409075,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m0 *1 418585,370160",
+            "via1_nm": [
+              428575,
+              364830,
+              428765,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m0 *1 418585,370160",
+            "via1_nm": [
+              428095,
+              364830,
+              428285,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r180 *1 1377625,370160",
+            "via1_nm": [
+              1367445,
+              364830,
+              1367635,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "r180 *1 1377625,370160",
+            "via1_nm": [
+              1367925,
+              364830,
+              1368115,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m0 *1 1377625,370160",
+            "via1_nm": [
+              1387615,
+              364830,
+              1387805,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 530,
+              "right": 50,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          },
+          {
+            "decoder": "m0 *1 1377625,370160",
+            "via1_nm": [
+              1387135,
+              364830,
+              1387325,
+              365020
+            ],
+            "enclosure_nm": {
+              "left": 50,
+              "right": 530,
+              "bottom": 35,
+              "top": 1000
+            },
+            "allowed": true
+          }
+        ]
+      }
+    }
+  }
+}

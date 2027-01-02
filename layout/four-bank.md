@@ -1,13 +1,159 @@
 # Four-bank physical verification
 
 **Signoff remains open. 100 MHz target not met.** The
-[#15 route](../flow/par/closure.md) fails density. Adding fill changes
-the layout and requires a new clock decision under
-[§5.2](../spec/target-spec.md#52-frequencies).
-[DR-0003](../spec/decision-records/DR-0003-filled-clock.md) is a proposal.
-No waiver or area claim is in effect. On the filled GDS the main, density
-and antenna decks are clean, gate-level LVS matches and supply ERC is
-clean. The maximal deck reports [11 markers](#other-native-decks).
+[#15 route](../flow/par/closure.md) fails density. Fill changed the
+layout, and so did the two later steps behind the [current GDS](#current-gds).
+Each change requires every check that reads the GDS again, and a new
+clock decision under [§5.2](../spec/target-spec.md#52-frequencies).
+[DR-0003](../spec/decision-records/DR-0003-filled-clock.md) is a proposal
+for the filled GDS only. No waiver or area claim is in effect.
+
+The sections from [Inputs](#inputs) to [Extracted timing](#extracted-timing)
+report the unfilled and filled layouts. On the filled GDS the main,
+density and antenna decks are clean, gate-level LVS matches and supply
+ERC is clean. The maximal deck reports [11 markers](#other-native-decks).
+Those results do not transfer to the current GDS, which has
+[its own](#checks-on-the-current-gds).
+
+## Current GDS
+
+The [implementation record](../flow/par/records/20270102T013622Z/record.json)
+holds GDS `1970250d645c…`. It is the filled GDS `6571ed5689b7…` after
+[two steps](README.md#final-gds). The DEF, SPEF, OpenDB database and
+routed Verilog are the filled exports, byte for byte.
+
+1. **NWell strips.** Four top-level NWell boxes of 709.44 µm × 0.07 µm,
+   198.6432 µm² in total. One runs along the cut row above each SRAM,
+   between the two [row ends](#nwd-at-cut-row-ends) that the maximal deck
+   marked. Each moves both well corners from 0.24 µm to 0.31 µm below
+   the n-well tie of the continuing row. No Activ, GatPoly, fill, nBuLay
+   or PWell:block lies within 1 µm of a strip outside the well. The
+   [step report](../flow/par/records/20270102T013622Z/patch.json) counts
+   one NWell to N+Activ separation under 0.31 µm at each of the eight
+   row ends before and none after. Removing the four boxes gives back
+   the filled layout at zero tolerance. The intermediate GDS is
+   `808f19e32a3d…`.
+2. **SRAM records.** All 175 SRAM structures are byte-identical to the
+   pinned PDK GDS `65f418e69031…`. Before this step 160 of them held the
+   same elements in another order. KLayout compares the GDS before and
+   after as identical at zero tolerance. The
+   [step report](../flow/par/records/20270102T013622Z/stream.json)
+   records the three hashes.
+
+The [hierarchy](../flow/par/records/20270102T021230Z/hierarchy.json) still has the
+four transformed SRAMs and all 174 descendants of the pinned master.
+
+### M2.c1 in deep mode
+
+The three `M2.c1` markers on the filled GDS follow from the order of
+elements inside the SRAM cells, not from the macro geometry.
+`RM_IHPSG13_2P_ROWDEC8` places the via cell `M2_M1_CDNS_7564820881140`
+at (9.845, 5.235) µm. Its child `RM_IHPSG13_2P_DEC04` places the same
+cell at the same point. The two Via1 cuts of that doubled cell are the
+ones the deck marks. [m2c1.py](m2c1.py) ran the pinned rule alone with
+native KLayout 0.30.12.
+
+| Input | GDS | Deep | Flat |
+|---|---|---:|---:|
+| SRAM GDS from the PDK | `65f418e69031…` | 0 | 0 |
+| SRAM cell as stored in the filled GDS | `6571ed5689b7…` | 2 | 0 |
+| Filled GDS | `6571ed5689b7…` | 2 | 0 |
+| Current GDS | `1970250d645c…` | 0 | 0 |
+
+The [summary](../flow/par/records/20270102T021230Z/m2c1/summary.json) also
+measures merged Metal2 around both cuts in every decoder placement, 4 on
+the SRAM alone and 16 on the chip. Each cut has 35 nm of Metal2 on one
+side and at least 50 nm on the other three. The rule allows one side
+under 50 nm, so none of them violates it. The SRAM cell of the filled
+GDS and the PDK GDS hold the same cells, shapes and instances. Deep mode
+still gives 2 markers on one and none on the other, and flat mode gives
+none on either. Restoring the PDK record order removes the markers on
+the SRAM alone and on the chip. The full deck reported 3 markers where
+the single rule reports 2, so the count also depends on what ran before
+the rule. See [klayout-tools#12614](https://github.com/2AMLogic/klayout-tools/issues/12614).
+
+A single rule gives no verdict. The three markers on the filled GDS
+stand for that GDS. The complete maximal deck on the current GDS decides
+`NW.d` and `M2.c1`. It has [no report yet](#checks-on-the-current-gds).
+
+### Checks on the current GDS
+
+The [verification record](../flow/par/records/20270102T021230Z/record.json)
+holds every result on GDS `1970250d645c…`. Each fleet job ran
+[batch.py](batch.py) from commit `6b85982` on the committed exports,
+one check per job, with the same PDK, klt and native KLayout 0.30.12.
+A check without a collected report is open. It is not passed.
+
+| Check | Result on GDS `1970250d645c…` | Still open |
+|---|---|---|
+| Main deck | [`clean`](../flow/par/records/20270102T021230Z/drc/main.json.gz), zero violations, all 590 expected categories, 1,498 s | Nothing on this GDS |
+| Density deck | [Sparse](../flow/par/records/20270102T021230Z/drc/low/density.json.gz) and [dense](../flow/par/records/20270102T021230Z/drc/high/density.json.gz) runs `clean`, zero violations, both controls fired, 37 categories in the union, 484 s | Nothing on this GDS |
+| Antenna deck | [`clean`](../flow/par/records/20270102T021230Z/drc/antenna.json.gz), zero violations, all 31 expected categories, 682 s | Nothing on this GDS |
+| Maximal deck | **No report.** The job stopped at its 6,000 s limit and left no report or partial result. The same deck took 5,184 s on the filled GDS. | The whole check |
+| LVS | [`match`](../flow/par/records/20270102T021230Z/lvs/lvs.json.gz) for signals and power, zero errors, no unchecked or excluded pins. With [label promotion](../flow/par/records/20270102T021230Z/lvs-pins/lvs.json.gz) all 92 reference ports are anchored | Device bodies, which black-box LVS leaves unchecked |
+| Supply ERC | [`clean`](../flow/par/records/20270102T021230Z/erc/erc.json.gz), zero findings, one island per supply, both tie classes checked, 1,598 s | `erc.supply_short` is inapplicable to this specification |
+| Stream pin audit | `unchecked`: 62,525 of 63,964 routed signal names checked, no open, 1,439 nets skipped | Same result as on the filled GDS. The terminal check covers the skipped nets |
+| Terminal check | Passed: no short, no open among the 2,883 terminals of those 1,439 nets | Nothing on this GDS |
+| Injected Via1 open | Found: `sram_buf_24277/A` disconnected from `sram_net_24277` | Nothing on this GDS |
+
+**Fleet capacity.** The shared fleet refused nine launches, each with
+`capacity wait exhausted after 600s` after the full 600 s wait: the
+first shard of a four-deck group, the ERC shard that followed LVS, and
+later single-check groups for ERC twice, antenna once, main once and
+density three times. Every refused check was submitted again as its own
+group until it launched. None ran on this host. The record's notes name
+each refused group.
+
+The [pin audit](../flow/par/records/20270102T021230Z/pin-audit.json.gz),
+the [terminal check](../flow/par/records/20270102T021230Z/gds-power.json)
+and its [open control](../flow/par/records/20270102T021230Z/open.json)
+ran on this host. Apart from hashes, file sizes and run time they equal
+the filled results.
+
+**LVS pin labels.** [lvs.py](lvs.py) now promotes each `wb_dat_o` pin
+from its layout label before the comparison.
+The [batch LVS job](../flow/par/records/20270102T021230Z/lvs/lvs.json.gz) ran the script of commit
+`6b85982`, before that change. It finished in 2,057 s with 6.9 GiB peak
+memory. It reports `status: match` and `power_connectivity.status: match`
+with zero errors, zero power findings and no unchecked or excluded
+expected pins. It anchors 60 pins and compares the 32 `wb_dat_o` pins as
+internal nets. Its [extracted netlist](../flow/par/records/20270102T021230Z/lvs/extracted.spice.gz)
+is byte-identical to the filled extraction `79584c170411…`.
+Promotion from this extraction and the DEF gives netlist `a60bc7ccaed8…`
+and [32 promoted pins](../flow/par/records/20270102T021230Z/lvs-pins/pins.json). Every label
+lies at its pin's DEF position, on the net that the DEF names for the
+pin. The [comparison of that netlist](../flow/par/records/20270102T021230Z/lvs-pins/lvs.json.gz)
+ran on this host in 1,235 s. It reports a match for signals and power
+with zero errors. It anchors all 92 reference ports by name. Only VDD
+and VSS exist in the layout alone. A [control](../flow/par/records/20270102T021230Z/lvs-pins/swap/swap.json)
+exchanges the drivers of `wb_dat_o[0]` and `wb_dat_o[1]` in that
+netlist. It [returns `mismatch`](../flow/par/records/20270102T021230Z/lvs-pins/swap/lvs.json.gz)
+with two unmatched `sg13g2_mux2_2` instances. Standard cells and SRAMs
+are still pin-level black boxes, so device bodies are unchecked.
+
+**SRAMs alone.** The complete maximal deck ran on `npu_top` reduced to
+its four SRAM placements, once with each record order. The
+[summary](../flow/par/records/20270102T021230Z/sram4/summary.json) lists
+both runs. With the PDK records it checked 272 categories and reported
+no marker. With the records of the intermediate GDS it checked the same
+categories and reported the three `M2.c1` markers in
+`RM_IHPSG13_2P_ROWDEC8`. KLayout compares the two layouts as identical
+at zero tolerance. This layout has no
+standard cells, routing or fill, so it gives no verdict for the chip.
+
+**Main deck on the intermediate GDS.** A job from a commit that was
+replaced before the push ran the main deck on GDS `808f19e32a3d…`. It
+returned [`clean`](../flow/par/records/20270102T021230Z/intermediate/drc/main.json.gz)
+with zero violations and all 590 expected categories. The current GDS
+holds the same layout in another record order. Record order changed a
+deep-mode result once, so this run gives no verdict for the current GDS.
+
+**Not repeated.** Router DRC, the OpenROAD antenna check, the supply
+bindings, the OpenDB grid trace, extracted timing and the routed
+simulation read only the DEF, SPEF, database or routed Verilog. Those
+four exports are byte-identical to the filled ones, so the results in
+the sections below still describe them. The strips add NWell only. No
+signal shape, device or pin changed.
 
 ## Inputs
 
@@ -91,7 +237,8 @@ earlier batch record's entry for the job, which was still running then.
 maximal deck checks it. The three markers lie in unmodified macro
 geometry, and the first placement of each falls inside an SRAM outline.
 They count as violations. The [isolated SRAM control](README.md#isolated-sram-control)
-never ran this deck.
+never ran this deck. A [later analysis](#m2c1-in-deep-mode) traces the
+markers to the order of the stream records.
 
 ### NW.d at cut row ends
 
@@ -128,8 +275,9 @@ Every other rule count is unchanged in both the maximal and
 [main](../flow/par/records/20270101T221140Z/nwd/patched-main.json.gz) decks.
 Those other counts come from shapes cut at the clip boundary and carry
 no verdict for the chip. The extension is a candidate for one site. It
-is absent from the GDS under test. Applying it changes the layout and
-requires every gate again. No waiver is claimed.
+is absent from the filled GDS. Applying it changes the layout and
+requires every gate again. No waiver is claimed. The
+[current GDS](#current-gds) applies it along all four cut rows.
 
 ## Connectivity checks
 
@@ -182,6 +330,8 @@ keyed those DEF pins by net name, found no matching label and promoted
 62 of 94 declared pins. The stream labels each pin shape with the pin
 name. Their nets match, but this verdict does not cover their pin
 labels. See [klayout-tools#12590](https://github.com/2AMLogic/klayout-tools/issues/12590).
+[lvs.py](lvs.py) has since been changed to promote them from their
+labels. The [later comparison](#checks-on-the-current-gds) covers them.
 The supply-pin set of the single SRAM master has no second master to
 corroborate it. The [request](lvs.json) names the expected net of each
 supply pin explicitly.
@@ -321,21 +471,32 @@ reference hashes, with the same PDK, klt and native KLayout 0.30.12.
 | LVS | `match` for signals and power, zero errors, no unchecked or excluded pins | Labels of the 32 `wb_dat_o` pins, which extraction left unpromoted |
 | ERC | `clean`, zero findings, one island per supply, both tie classes checked | `erc.supply_short` is inapplicable to this specification |
 
+The [current GDS](#current-gds) replaces the filled GDS as the layout
+under test. The table above describes the filled GDS only.
+[Its own checks](#checks-on-the-current-gds) decide each gate.
+
 Signoff stays open.
 
-- **Maximal deck.** The eight `NW.d` markers need a layout change or a
-  waiver. The three `M2.c1` markers lie in IHP macro geometry and need a
-  waiver or a different macro. Each waiver needs its own
-  [§6](../spec/target-spec.md#6-physical-signoff-r7) decision record.
-  An NWell change alters the GDS. The four native decks, LVS, ERC, the
-  stream audits and the power trace then repeat on the new GDS.
-- **Timing.** Slow setup misses 10 ns by 2.038569 ns.
+- **Maximal deck.** The job on the current GDS stopped at its 6,000 s
+  limit with an empty report. The same deck took 5,184 s on the filled
+  GDS. `NW.d` and `M2.c1` stay open on the current GDS. The single-rule
+  and SRAM-only runs above give no chip verdict. Run the job again with
+  a longer limit and archive its report in a later record. The main,
+  density and antenna decks are clean on the current GDS.
+- **Clock.** Slow setup misses 10 ns by 2.038569 ns.
   [DR-0003](../spec/decision-records/DR-0003-filled-clock.md) is a
-  proposal and covers GDS `6571ed5689b7…` only. Sensitivity to floating
-  fill capacitance is unmeasured.
-- **Area.** The measured area field stays empty until DRC is clean on
-  the final GDS.
+  proposal and names GDS `6571ed5689b7…`. The current GDS needs that
+  record amended or a new one under [§5.2](../spec/target-spec.md#52-frequencies).
+  Sensitivity to floating fill capacitance is unmeasured.
+- **Connectivity scope.** Standard cells and SRAMs are black boxes in
+  LVS, so device bodies are unchecked. `erc.supply_short` is
+  inapplicable to the ERC specification.
+- **Pin audit.** The stream audit stays `unchecked` for 1,439 nets. The
+  terminal check covers them with its own control.
+- **Area.** The measured area field stays empty. It needs every gate
+  above closed on one GDS.
 
 Any change to the geometry requires repeating all gates, including
-timing. Preserve the full SRAM hierarchy and the independent category
-lists.
+timing. Write the GDS through [macro_stream.py](macro_stream.py) last,
+and compare the SRAM structures with the PDK GDS byte for byte.
+Preserve the full SRAM hierarchy and the independent category lists.

@@ -1,0 +1,73 @@
+{
+  "check": "density",
+  "timeout_s": 6000,
+  "status": "passed",
+  "runs": [
+    {
+      "command": [
+        "/var/tmp/eda-job-rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e-s00/venv/bin/python",
+        "/var/tmp/eda-job-rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e-s00/src/layout/drc.py",
+        "/var/tmp/eda-job-rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e-s00/src/flow/build/par/npu_top.gds",
+        "--deck",
+        "density",
+        "--out",
+        "/var/tmp/eda-job-rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e-s00/src/flow/build/batch/density/drc",
+        "--timeout-s",
+        "6000"
+      ],
+      "exit": 0,
+      "seconds": 484.1
+    }
+  ],
+  "exports": {
+    "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+    "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+    "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+  },
+  "environment": {
+    "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+    "klayout_native": "KLayout 0.30.12",
+    "klayout_python": "0.30.14",
+    "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "python": "3.12.3",
+    "cpus": 16,
+    "memory_kib": 64771452,
+    "source_commit": "6b85982df55e773c500fe3d94fc0de2dc89203e7",
+    "source_sha256": "7a0f5bd190f1072e865d175535a7f00f8471b29c10806d5df708588ff8b2c33d",
+    "image": {
+      "profile": "heavy",
+      "built_at": "2027-01-02T00:08:06Z",
+      "pin_digest": "d320f3d7b028234673497302673178632f994f88b32f25d7b8ea889eb2587f0b",
+      "tools": {
+        "awscli": "1.46.3",
+        "awscli_lock_sha256": "3fb8e443a03f98faeae55c5d95e57f7ce01f452f7f4d481a9400443980a07aed",
+        "klt": "0.10.9",
+        "klt_build": "0.10.9",
+        "yosys": "0.68",
+        "openroad": "26Q4-1310-g98c6045c72",
+        "sby": "v0.70",
+        "z3": "4.8.12-3.1build1",
+        "magic": "8.3.683",
+        "netgen": "1.5.133-1.2",
+        "klayout": "0.30.12-1",
+        "magic_bytes": "11144270",
+        "verification_apt_bytes": "1022976",
+        "openems_prereq_bytes": "2688126976",
+        "python3_tk": "3.12.3-0ubuntu1",
+        "python3_tk_bytes": "2506752",
+        "orfs_commit": "7bf5a814e47c54ec6c64692b464d398184d99891",
+        "tool_bytes": "4209819730"
+      },
+      "pdk": {
+        "root_default": "/opt/pdk",
+        "variants": "sky130A gf180mcuD ihp-sg13g2",
+        "bytes": "2847000239",
+        "sky130_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "gf180mcu_open_pdks": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "ihp_open_pdk": "0.3.0",
+        "ihp_bytes": "772208661"
+      }
+    }
+  },
+  "peak_child_rss_kib": 1988084
+}

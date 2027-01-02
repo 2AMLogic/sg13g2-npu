@@ -1,0 +1,45 @@
+{
+  "deck": "sg13g2_maximal.drc",
+  "deck_sha256": "9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+  "klayout_native": "KLayout 0.30.12",
+  "options": {
+    "run_mode": "deep",
+    "threads": 2,
+    "density": true
+  },
+  "layout": "npu_top with only its four SRAM placements. make.py writes both files from the intermediate GDS 808f19e32a3d77e80214a3d04e96ad8b05410ac373d7aa187e9f1370e8477b76 and the PDK SRAM GDS. KLayout compares the two files as identical at zero tolerance.",
+  "inputs": {
+    "pdk-records": {
+      "records": "SRAM structures copied from the PDK GDS",
+      "gds_sha256": "f969a1728b97f617149ff2609f73e0ef163b6fdf50bca1eb52fa5d27d31bb9be",
+      "exit": 0,
+      "seconds": 1798,
+      "report": "pdk-records.lyrdb",
+      "report_sha256": "a9a6138f90c44adb8f1922d43d2e10edf18f501f5095b4b3c9a5bbcb68bdef2e",
+      "categories": 272,
+      "markers": 0,
+      "by_rule": {},
+      "cells": {}
+    },
+    "klayout-records": {
+      "records": "SRAM structures as stored in the intermediate GDS",
+      "gds_sha256": "c3fecde39e3148809834f46e6c99afdf80cc06f9dd39347e2108a9a4fce7c481",
+      "exit": 0,
+      "seconds": 1650,
+      "report": "klayout-records.lyrdb",
+      "report_sha256": "7f2522012b16908bb3eb58a527f8f839439043627aaf086c0dd486a16e281ee4",
+      "categories": 272,
+      "markers": 3,
+      "by_rule": {
+        "M2.c1": 3
+      },
+      "cells": {
+        "M2.c1": [
+          "RM_IHPSG13_2P_ROWDEC8:m0",
+          "RM_IHPSG13_2P_ROWDEC8:m90",
+          "RM_IHPSG13_2P_ROWDEC8:r180"
+        ]
+      }
+    }
+  }
+}

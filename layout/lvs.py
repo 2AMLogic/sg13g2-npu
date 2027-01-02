@@ -91,6 +91,15 @@ def promote(netlist, extract, pins):
     return netlist[:match.start()] + header + "\n".join(body) + netlist[end:], found
 
 
+def accepted(report):
+    """Signals and power match, no supply pin is left out and every reference port has a layout pin."""
+    power = report.get("power_connectivity") or {}
+    pins = report.get("pin_set_difference") or {}
+    return (report.get("status") == power.get("status") == "match"
+            and power.get("unchecked_expected_pins") == [] and power.get("excluded_pins") == []
+            and pins.get("reference_only_pins_count") == 0)
+
+
 def compare():
     # The macro GDS and CDL use A_ADDR<9>, whereas klt's Verilog bus
     # binding and the LEF use A_ADDR[9]. Neither side reorders terminals.
@@ -109,10 +118,8 @@ def compare():
     with result.open("x") as fp:
         proc = subprocess.run(["klt", "lvs", HERE / "lvs.json", "--format", "json"], cwd=HERE, stdout=fp)
     report = json.loads(result.read_text())
-    power = report.get("power_connectivity", {})
-    print(report.get("status"), power.get("status"), report.get("error", ""))
-    return (proc.returncode == 0 and report["status"] == power.get("status") == "match"
-            and not power["unchecked_expected_pins"] and not power["excluded_pins"])
+    print(report.get("status"), report.get("power_connectivity", {}).get("status"), report.get("error", ""))
+    return proc.returncode == 0 and accepted(report)
 
 
 if __name__ == "__main__":

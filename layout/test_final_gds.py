@@ -6,10 +6,14 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 import batch
+import drc
+import lvs
 import m2c1
 import macro_stream
+import receipt
 import well_patch
 import well_ties
 
@@ -20,7 +24,13 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[1]
 FINAL = batch.IMPLEMENTATION
+VERIFIED = batch.RECORDS / "20270102T021230Z"
 SRAM_GDS = m2c1.PDK / "libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds"
+# Markers of the complete maximal deck on the four SRAMs alone with KLayout-written records.
+PROXY_MARKERS = {"M2.c1": 3}
+# Batch checks of the verification record that passed, and those without a verdict or with markers.
+PASSED = {"main", "density", "antenna", "lvs", "erc"}
+OPEN = {"maximal"}
 SITES = [[x, y] for y in (438.09, 1670.37) for x in (64.08, 773.52, 1023.12, 1732.56)]
 
 
@@ -221,6 +231,271 @@ class Implementation(unittest.TestCase):
                 written = macro_stream.split(paths["final"].read_bytes())[1]
                 self.assertEqual(list(written)[:len(original)], list(original))
                 self.assertTrue(all(written[name] == records for name, records in original.items()))
+
+
+class DensityReceipt(unittest.TestCase):
+    """The receipt needs both density runs, each clean, covered and with a fired control."""
+
+    def test_both_levels_are_required(self):
+        source = batch.FILLED / "drc"
+        with tempfile.TemporaryDirectory() as tmp:
+            shard = Path(tmp, "shard")
+            files = shard / "files/flow/build/batch/density/drc"
+            for level in receipt.LEVELS:
+                (files / level / "density").mkdir(parents=True)
+                for name in ("density.json", "density/report.lyrdb", "density/deck-stdout.log"):
+                    with gzip.open(source / level / (name + ".gz")) as stream:
+                        (files / level / name).write_bytes(stream.read())
+            root = Path(tmp, "record")
+            receipt.archive(root, "density", shard)
+            for level in receipt.LEVELS:
+                for name in ("density.json", "density/report.lyrdb", "density/deck-stdout.log"):
+                    self.assertEqual(digest(root / "drc" / level / (name + ".gz"), gzip.open),
+                                     digest(source / level / (name + ".gz"), gzip.open))
+            result = receipt.verdict(root, "density")
+            self.assertTrue(receipt.passed("density", result))
+            self.assertEqual((result["categories_checked"], set(result["levels"])), (37, {"low", "high"}))
+            for level in receipt.LEVELS:
+                for change in ({"status": "violations"}, {"violation_count": 1}, {"covered": False},
+                               {"control_status": "failed"}, {"control_markers": 0}):
+                    broken = dict(result, levels=dict(result["levels"], **{level: dict(result["levels"][level], **change)}))
+                    self.assertFalse(receipt.passed("density", broken), (level, change))
+            (root / "drc/high/density.json.gz").unlink()
+            partial = receipt.verdict(root, "density")
+            self.assertEqual(set(partial["levels"]), {"low"})
+            self.assertFalse(receipt.passed("density", partial))
+            (root / "drc/low/density.json.gz").unlink()
+            self.assertIsNone(receipt.verdict(root, "density"))
+            self.assertFalse(receipt.passed("density", None))
+
+
+def read(path):
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rb") as stream:
+        return json.load(stream)
+
+
+class Verification(unittest.TestCase):
+    """Results recorded for the GDS of the implementation record."""
+
+    def setUp(self):
+        self.record = read(VERIFIED / "record.json")
+        self.gds = read(FINAL / "record.json")["exports"]["npu_top.gds"]
+
+    def test_artifacts(self):
+        parent = FINAL / "record.json"
+        self.assertEqual(ROOT / self.record["implementation"], parent)
+        self.assertEqual(self.record["implementation_sha256"], digest(parent))
+        self.assertEqual(self.record["exports"], read(parent)["exports"])
+        stored, raw = self.record["artifact_sha256"], self.record["uncompressed_sha256"]
+        self.assertEqual(stored.keys(), {p.relative_to(VERIFIED).as_posix() for p in VERIFIED.rglob("*")
+                                         if p.is_file() and p != VERIFIED / "record.json"})
+        self.assertEqual(raw.keys(), {name for name in stored if name.endswith(".gz")})
+        for name, sha in stored.items():
+            with self.subTest(file=name):
+                self.assertEqual(digest(VERIFIED / name), sha)
+                if name in raw:
+                    self.assertEqual(digest(VERIFIED / name, gzip.open), raw[name])
+
+    def test_single_rule_depends_on_record_order(self):
+        summary = read(VERIFIED / "m2c1/summary.json")
+        self.assertEqual((summary["rule"], summary["deck_sha256"], summary["klayout_native"]),
+                         ("M2.c1", m2c1.DECK_SHA256, "KLayout 0.30.12"))
+        self.assertEqual(summary["excerpt_sha256"], digest(VERIFIED / "m2c1/m2c1.drc"))
+        filled = read(batch.FILLED / "record.json")["exports"]["npu_top.gds"]
+        expected = {"pdk_sram": (read(FINAL / "stream.json")["macro_sha256"], None, 0, 0, 4),
+                    "filled_sram": (filled, "RM_IHPSG13_2P_1024x32_c2_bm_bist", 2, 0, 4),
+                    "filled": (filled, None, 2, 0, 16), "final": (self.gds, None, 0, 0, 16)}
+        self.assertEqual(summary["inputs"].keys(), expected.keys())
+        for name, (sha, top, deep, flat, cuts) in expected.items():
+            with self.subTest(input=name):
+                entry = summary["inputs"][name]
+                self.assertEqual((entry["gds_sha256"], entry["top"]), (sha, top))
+                self.assertEqual((entry["deep"]["markers"], entry["flat"]["markers"]), (deep, flat))
+                for mode in ("deep", "flat"):
+                    report = VERIFIED / "m2c1" / (entry[mode]["report"] + ".gz")
+                    self.assertEqual(digest(report, gzip.open), entry[mode]["report_sha256"])
+                    with gzip.open(report) as stream:
+                        self.assertEqual(sum(m2c1.markers(stream).values()), entry[mode]["markers"])
+                self.assertEqual(set(entry["deep"]["by_cell"]), {m2c1.DECODER} if deep else set())
+                # The doubled via cell, and every cut with one short side only.
+                measured = entry["measured"]
+                self.assertEqual((measured["doubled_at_nm"], measured["copies"]), (["9845,5235"], [2]))
+                self.assertEqual(len(measured["vias"]), cuts)
+                for via in measured["vias"]:
+                    self.assertTrue(via["allowed"])
+                    self.assertEqual(sorted(via["enclosure_nm"].values())[:2], [35, 50])
+        if m2c1.DECK.exists():
+            self.assertEqual(m2c1.rule(), (VERIFIED / "m2c1/m2c1.drc").read_text())
+
+    def test_stream_checks_match_the_filled_layout(self):
+        hierarchy = read(VERIFIED / "hierarchy.json")
+        self.assertEqual(hierarchy, dict(read(batch.FILLED / "hierarchy.json"), sha256=self.gds))
+        report = read(VERIFIED / "pin-audit.json.gz")
+        self.assertEqual(report["input_sha256"]["npu_top.gds"], self.gds)
+        self.assertEqual(report["input_sha256"]["npu_top.def"], self.record["exports"]["npu_top.def"])
+
+        def audit(data):
+            result = data["congestion"]["completeness"]["pin_connectivity"]
+            result.pop("elapsed_s")
+            for key in ("def_bytes", "gds_bytes"):
+                result["workload"].pop(key)
+            return result
+
+        found = audit(report)
+        self.assertEqual(found, audit(read(batch.FILLED / "pin-audit.json.gz")))
+        self.assertEqual((found["status"], found["open_nets"], len(found["unresolved_nets"])),
+                         ("unchecked", [], 1439))
+        # The terminal check covers the nets the audit skipped, and finds the injected open.
+        for name in ("gds-power.json", "open.json"):
+            self.assertEqual(read(VERIFIED / name), read(batch.FILLED / name))
+        self.assertTrue(read(VERIFIED / "gds-power.json")["passed"])
+        self.assertEqual(read(VERIFIED / "open.json")["skipped_signals"]["disconnected"],
+                         {"sram_net_24277": ["sram_buf_24277/A"]})
+
+    def test_output_pins_are_compared_by_label(self):
+        folder, earlier = VERIFIED / "lvs-pins", batch.RECORDS / "20270101T221140Z"
+        inputs = read(folder / "inputs.json")
+        archived = read(earlier / "record.json")["uncompressed_sha256"]
+        for name in ("extracted.spice", "extract.json", "sram.cdl"):
+            self.assertEqual(inputs[name], archived[f"lvs/{name}.gz"])
+        for name in ("npu_top.def", "npu_top.v"):
+            self.assertEqual(inputs[name], self.record["exports"][name])
+        # The batch job extracted the same netlist from the current GDS, and compared it unpromoted.
+        self.assertEqual(self.record["uncompressed_sha256"]["lvs/extracted.spice.gz"], inputs["extracted.spice"])
+        batched = self.record["checks"]["lvs"]["result"]
+        self.assertEqual((batched["status"], batched["power_status"], batched["errors"],
+                          batched["anchored_top_level_pins"], batched["reference_only_pin_count"]),
+                         ("match", "match", 0, 60, 32))
+        self.assertFalse(lvs.accepted(read(VERIFIED / "lvs/lvs.json.gz")))
+        self.assertEqual(self.record["jobs"]["lvs"]["exports"]["npu_top.gds"], self.gds)
+        report = read(folder / "lvs.json.gz")
+        self.assertEqual(report["provenance"]["input"]["content_hash"], "sha256:" + inputs["layout.spice"])
+        self.assertTrue(lvs.accepted(report))
+        self.assertFalse(lvs.accepted(read(earlier / "lvs/lvs.json.gz")))
+        pins = report["pin_set_difference"]
+        self.assertEqual((report["error_count"], report["counts"]["pins"]["reference"],
+                          report["top_level_pin_anchoring"]["anchored_pin_count"]), (0, 92, 92))
+        self.assertEqual((pins["layout_only_pins"], pins["reference_only_pins"]), (["VDD", "VSS"], []))
+        promoted = read(folder / "pins.json")["promoted_from_labels"]
+        self.assertEqual({pin["pin"] for pin in promoted}, {f"wb_dat_o[{bit}]" for bit in range(32)})
+        for pin in promoted:
+            self.assertEqual(pin["label_um"], pin["def_um"])
+            self.assertEqual(pin["def_net"].replace("\\", ""), "u_host." + pin["pin"])
+        # Exchanging the drivers of two promoted pins must not compare as a match.
+        control, swapped = read(folder / "swap/swap.json"), read(folder / "swap/lvs.json.gz")
+        self.assertEqual(control["promoted_sha256"], inputs["layout.spice"])
+        self.assertEqual(swapped["provenance"]["input"]["content_hash"], "sha256:" + control["control_sha256"])
+        self.assertEqual([line["promoted"].split()[1] for line in control["changed_lines"]],
+                         ["wb_dat_o[0]", "wb_dat_o[1]"])
+        self.assertEqual([line["control"].split()[1] for line in control["changed_lines"]],
+                         ["wb_dat_o[1]", "wb_dat_o[0]"])
+        self.assertEqual((swapped["status"], swapped["category_error_counts"]), ("mismatch", {"topology": 2}))
+        self.assertEqual({item["instance"]["layout"].rsplit("_", 1)[0] for item in swapped["mismatches"]
+                          if item["severity"] == "error"}, {"SG13G2_MUX2_2"})
+        self.assertFalse(lvs.accepted(swapped))
+
+    @unittest.skipUnless(lvs.LIB.exists(), "needs the pinned PDK")
+    def test_promoted_netlist_reproduces(self):
+        # From the batch extraction of the current GDS to the netlist that was compared.
+        earlier = VERIFIED / "lvs"
+        with gzip.open(earlier / "extracted.spice.gz", "rt") as stream:
+            original = stream.read()
+        with gzip.open(batch.FILLED / "npu_top.def.gz", "rt") as stream:
+            declared = lvs.def_pins(stream.read())
+        lef = (lvs.LIB / f"lef/{lvs.SRAM}.lef").read_text()
+        decl = lvs.header(original, set(lvs.re.findall(r"^\s*PIN\s+(\S+)", lef, lvs.re.M)))
+        layout, found = lvs.promote(lvs.HEADER.sub(lambda _: decl, original),
+                                    read(earlier / "extract.json.gz"), declared)
+        self.assertEqual(hashlib.sha256(layout.encode()).hexdigest(),
+                         read(VERIFIED / "lvs-pins/inputs.json")["layout.spice"])
+        self.assertEqual({"promoted_from_labels": found}, read(VERIFIED / "lvs-pins/pins.json"))
+
+    def test_supporting_deck_runs_give_no_chip_verdict(self):
+        # The four SRAMs alone under the complete maximal deck, in both record orders.
+        summary = read(VERIFIED / "sram4/summary.json")
+        self.assertEqual(summary["deck_sha256"], m2c1.DECK_SHA256)
+        expected = set(read(batch.RECORDS / "20270101T235330Z/drc/maximal.json.gz")["coverage"]["checked"])
+        for name, entry in summary["inputs"].items():
+            with self.subTest(records=name):
+                report = VERIFIED / "sram4" / (entry["report"] + ".gz")
+                self.assertEqual(digest(report, gzip.open), entry["report_sha256"])
+                with gzip.open(report) as stream:
+                    root = ElementTree.parse(stream).getroot()
+                self.assertEqual({item.findtext("name") for item in root.find("categories")}, expected)
+                self.assertEqual(len(root.find("items")), entry["markers"])
+                self.assertEqual((entry["exit"], entry["categories"]), (0, 272))
+        self.assertEqual(summary["inputs"]["pdk-records"]["by_rule"], {})
+        control = summary["inputs"]["klayout-records"]
+        self.assertEqual(control["by_rule"], PROXY_MARKERS)
+        self.assertEqual(control["cells"], {"M2.c1": [f"{m2c1.DECODER}:{v}" for v in ("m0", "m90", "r180")]})
+        # The main deck on the intermediate GDS, which is not the GDS of this record.
+        main = read(VERIFIED / "intermediate/drc/main.json.gz")
+        verdict = receipt.deck_verdict(main)
+        self.assertEqual((verdict["status"], verdict["violation_count"], verdict["covered"],
+                          verdict["categories_checked"]), ("clean", 0, True, 590))
+        intermediate = read(FINAL / "patch.json")["gds_sha256"]
+        self.assertEqual(verdict["input"], "sha256:" + intermediate)
+        self.assertEqual(read(VERIFIED / "intermediate/summary.json")["exports"]["npu_top.gds"], intermediate)
+        self.assertNotEqual(intermediate, self.gds)
+
+    def test_results_on_the_current_gds(self):
+        checks = self.record["checks"]
+        self.assertEqual({name for name, check in checks.items() if check["passed"]}, PASSED)
+        self.assertEqual(set(checks) - PASSED, OPEN)
+        for name, count in (("main", 590), ("antenna", 31), ("maximal", 272)):
+            if name in PASSED:
+                self.assertEqual(checks[name]["result"]["categories_checked"], count)
+        # The maximal job stopped at its time limit. It has no report, so no verdict.
+        stopped = self.record["jobs"]["maximal"]
+        self.assertEqual((stopped["state"], stopped["check_status"], checks["maximal"]),
+                         ("failed", "failed", {"passed": False, "result": None}))
+        self.assertEqual([(run["exit"], run["seconds"] >= 6000) for run in stopped["runs"]], [(1, True)])
+        self.assertFalse((VERIFIED / "drc/maximal.json.gz").exists())
+        density = checks["density"]["result"]
+        self.assertEqual({level: (run["categories_checked"], run["control_markers"])
+                          for level, run in density["levels"].items()}, {"low": (29, 88), "high": (23, 106)})
+        self.assertEqual(density["categories_checked"], 37)
+        erc = checks["erc"]["result"]
+        self.assertEqual((erc["status"], erc["findings"], erc["missing_tie_checked"]), ("clean", 0, True))
+        self.assertEqual(erc["matched_islands"], dict.fromkeys(batch.ERC_NETS, 1))
+        self.assertEqual(len(erc["tie_classes_checked"]), len(batch.ERC_TIES))
+        self.assertEqual(erc["inapplicable"], ["erc.supply_short"])
+        # Every archived deck database is the one its report hashed, and holds no marker.
+        folders = [VERIFIED / "drc" / level for level in checks["density"]["result"]["levels"]]
+        reports = [(folder, "density") for folder in folders]
+        reports += [(VERIFIED / "drc", name) for name in ("main", "antenna", "maximal") if checks[name]["result"]]
+        for folder, name in reports:
+            with self.subTest(report=f"{folder.name}/{name}"):
+                data = read(folder / f"{name}.json.gz")
+                database = folder / name / "report.lyrdb.gz"
+                self.assertEqual(data["deck_artifacts"]["files"]["report.lyrdb"]["sha256"],
+                                 "sha256:" + digest(database, gzip.open))
+                with gzip.open(database) as stream:
+                    items = ElementTree.parse(stream).getroot().find("items")
+                self.assertEqual(len(items), data["violation_count"])
+                self.assertEqual(data["violations"], [] if name in PASSED else data["violations"])
+
+    def test_batch_checks(self):
+        klt = read(ROOT / "layout/toolchain.json")["klt_last_verified_commit"]
+        pdk = read(ROOT / "flow/pdk/pins.json")["commit"]
+        self.assertTrue(set(self.record["jobs"]) <= set(batch.CHECKS))
+        for name, job in self.record["jobs"].items():
+            with self.subTest(check=name):
+                result = receipt.verdict(VERIFIED, name)
+                self.assertEqual(self.record["checks"][name],
+                                 {"passed": receipt.passed(name, result), "result": result})
+                if job["check_status"] is None:
+                    # Nothing was collected from this job. The check stays open.
+                    self.assertEqual(self.record["checks"][name], {"passed": False, "result": None})
+                    continue
+                self.assertEqual(job["exports"], {key: self.record["exports"][key] for key in batch.EXPORTS})
+                self.assertTrue(job["tools"]["klt"].endswith("+g" + klt[:12]))
+                self.assertEqual(job["tools"]["pdk_commit"], pdk)
+                self.assertEqual(job["tools"]["klayout_native"], "KLayout 0.30.12")
+                if name in batch.DECKS and result:
+                    for run in result["levels"].values() if name == "density" else [result]:
+                        self.assertEqual(run["input"], "sha256:" + self.gds)
 
 
 if __name__ == "__main__":

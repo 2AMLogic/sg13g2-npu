@@ -102,5 +102,22 @@ X3 u_out[10] clk buf
             lvs.promote(NETLIST.replace("u_out[1] buf", "u_out[2] buf"), extract(), self.pins)
 
 
+class Acceptance(unittest.TestCase):
+    def test_every_reference_port_needs_a_layout_pin(self):
+        report = {"status": "match",
+                  "power_connectivity": {"status": "match", "unchecked_expected_pins": [], "excluded_pins": []},
+                  "pin_set_difference": {"layout_only_pins": ["VDD", "VSS"], "reference_only_pins_count": 0}}
+        self.assertTrue(lvs.accepted(report))
+        power = report["power_connectivity"]
+        for change in ({"status": "mismatch"}, {"power_connectivity": dict(power, status="unmeasured")},
+                       {"power_connectivity": dict(power, unchecked_expected_pins=["VDD!"])},
+                       {"power_connectivity": dict(power, excluded_pins=["VSS!"])},
+                       {"power_connectivity": {"status": "match"}}, {"power_connectivity": None},
+                       # 32 outputs compared as internal nets, as before the label promotion.
+                       {"pin_set_difference": {"reference_only_pins_count": 32}},
+                       {"pin_set_difference": {}}):
+            self.assertFalse(lvs.accepted(dict(report, **change)), change)
+
+
 if __name__ == "__main__":
     unittest.main()
