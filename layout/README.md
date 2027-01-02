@@ -56,11 +56,23 @@ python layout/receipt.py flow/par/records/<stamp> main=<shard> density=<shard> \
 ```
 
 [receipt.py](receipt.py) compresses the reports, recomputes each verdict
-from the archived report and hashes every file. A check passes only
-under the conditions its runner applies. The density job has a sparse
-and a dense run. Its receipt needs both, each clean, covered and with a
-fired control. An unfinished job has no report and stays open. The LVS
-conditions here do not include pin coverage. `lvs.py` applies that one.
+from the archived report and hashes every file. A new receipt passes a
+check only if all of these hold, and lists under `refused` what does not:
+
+- The job passed on the exports of the implementation record.
+- Every deck, extraction and ERC report names that record's GDS.
+- A deck report covers the category list of its deck. The density job
+  has a sparse and a dense run. Both are needed, each with the categories
+  and the fired control of its own fixture.
+- The LVS report meets the conditions of `lvs.py`, including a layout
+  pin for every reference port.
+
+An unfinished job has no report and stays open. A check is archived once
+per record. Collect a retry into a new record. Records written before
+these conditions keep their verdicts. The batch LVS report of
+[20270102T021230Z](../flow/par/records/20270102T021230Z/record.json)
+leaves 32 pins reference-only and does not meet them. The promoted
+comparison in its `lvs-pins/` meets the LVS condition.
 
 ## DRC
 

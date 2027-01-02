@@ -1,4 +1,4 @@
-"""Archive collected batch results for the filled layout as one record."""
+"""Archive collected batch results for the implementation under test as one record."""
 import argparse
 import gzip
 import hashlib
@@ -7,6 +7,7 @@ from pathlib import Path
 
 import batch
 import drc
+import lvs
 
 ROOT = batch.ROOT
 # Collected name -> archived name, relative to the check's batch directory.
@@ -113,6 +114,7 @@ def verdict(root, name):
 
 
 def passed(name, result):
+    """Grade a recorded result alone. New receipts must also meet refusals()."""
     if not result:
         return False
     if name == "density":
@@ -126,6 +128,59 @@ def passed(name, result):
         return (result["status"] == result["power_status"] == "match" and result["errors"] == 0
                 and result["unchecked_expected_pins"] == result["excluded_pins"] == [])
     return result["accepted"] is True
+
+
+def deck_refusals(data, expected, label):
+    if set((data.get("coverage_assertion") or {}).get("expected_names") or []) != set(expected):
+        return [f"{label}: report is for another category list"]
+    return []
+
+
+def refusals(root, name, job, exports):
+    """Say why a new receipt can't pass, from the job and its archived reports.
+
+    The recorded result omits some of what identifies a report, and records
+    written before these conditions keep the verdict they were given.
+    """
+    found = []
+    if job["check_status"] != "passed":
+        found.append(f"job status is {job['check_status']}")
+    if job["exports"] != {key: exports[key] for key in batch.EXPORTS}:
+        found.append("job staged other exports than the implementation record")
+    if not passed(name, verdict(root, name)):
+        found.append("archived report is missing or does not pass")
+    # Every report that names the GDS it read.
+    if name == "density":
+        paths = {level: root / f"drc/{level}/density.json.gz" for level in LEVELS}
+    else:
+        paths = {name: root / {"lvs": "lvs/extract.json.gz", "erc": "erc/erc.json.gz"}.get(
+            name, f"drc/{name}.json.gz")}
+    for label, path in paths.items():
+        if not path.exists():
+            found.append(f"{label}: no report")
+            continue
+        data = load(path)
+        source = ((data.get("provenance") or {}).get("input") or {}).get("content_hash")
+        if source != "sha256:" + exports["npu_top.gds"]:
+            found.append(f"{label}: report read another GDS")
+        if name == "density":
+            fired, names = drc.density_categories(label)
+            found += deck_refusals(data, names, label)
+            if set((data.get("negative_control") or {}).get("expected_categories") or []) != set(fired):
+                found.append(f"{label}: report used another control")
+        elif name in batch.DECKS:
+            names = (drc.HERE / f"categories/{name}.txt").read_text().split()
+            found += deck_refusals(data, names, label)
+    if name == "lvs" and (root / "lvs/lvs.json.gz").exists() and not lvs.accepted(load(root / "lvs/lvs.json.gz")):
+        found.append("lvs.py does not accept the comparison")
+    return found
+
+
+def archived(root, name):
+    """List what an earlier collection of this check left in the record."""
+    kind = name if name in KEEP else "deck"
+    targets = [target.format(n=name) for target in KEEP[kind].values()]
+    return [target for target in targets + [f"jobs/{name}"] if (root / target).exists()]
 
 
 def archive(root, name, shard):
@@ -166,32 +221,54 @@ def archive(root, name, shard):
                                   "memory_kib")}}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("record", type=Path)
-    parser.add_argument("shards", nargs="+", metavar="CHECK=SHARD_DIR")
-    args = parser.parse_args()
-    root = args.record
+def collect(root, shards):
+    """Add each (check, shard) to the record. An archived check is never replaced."""
     parent = batch.IMPLEMENTATION / "record.json"
     record = {"implementation": parent.relative_to(ROOT).as_posix(),
               "implementation_sha256": digest(parent),
               "exports": json.loads(parent.read_text())["exports"], "jobs": {}, "checks": {}}
     if (root / "record.json").exists():
-        record["notes"] = json.loads((root / "record.json").read_text()).get("notes", {})
-    for item in args.shards:
-        name, _, shard = item.partition("=")
+        earlier = json.loads((root / "record.json").read_text())
+        if earlier.get("implementation_sha256", record["implementation_sha256"]) != record["implementation_sha256"]:
+            raise ValueError(f"{root} belongs to another implementation record")
+        record.update({key: earlier[key] for key in ("jobs", "checks", "notes") if key in earlier})
+    # Validate every argument before writing anything.
+    names = [name for name, _ in shards]
+    for name, shard in shards:
         if name not in batch.CHECKS:
-            parser.error(f"unknown check {name}")
-        record["jobs"][name] = archive(root, name, Path(shard))
-        result = verdict(root, name)
-        record["checks"][name] = {"passed": passed(name, result), "result": result}
+            raise ValueError(f"unknown check {name}")
+        if names.count(name) > 1:
+            raise ValueError(f"{name} is given twice")
+        if not shard.is_dir():
+            raise ValueError(f"{name}: no shard directory {shard}")
+        if name in record["jobs"] or name in record["checks"] or archived(root, name):
+            raise ValueError(f"{name} is already archived in {root}. Collect a retry into a new record")
+    for name, shard in shards:
+        job = record["jobs"][name] = archive(root, name, shard)
+        refused = refusals(root, name, job, record["exports"])
+        record["checks"][name] = {"passed": not refused, "result": verdict(root, name), "refused": refused}
     stored = sorted(p for p in root.rglob("*") if p.is_file() and p != root / "record.json")
     record["artifact_sha256"] = {p.relative_to(root).as_posix(): digest(p) for p in stored}
     record["uncompressed_sha256"] = {p.relative_to(root).as_posix(): digest(p, gzip.open)
                                      for p in stored if p.suffix == ".gz"}
+    root.mkdir(parents=True, exist_ok=True)
     (root / "record.json").write_text(json.dumps(record, indent=2) + "\n")
     for name, check in record["checks"].items():
-        print(name, "passed" if check["passed"] else "open", json.dumps(check["result"])[:300])
+        print(name, "passed" if check["passed"] else "open", "; ".join(check.get("refused", [])),
+              json.dumps(check["result"])[:300])
+    return record
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("record", type=Path)
+    parser.add_argument("shards", nargs="+", metavar="CHECK=SHARD_DIR")
+    args = parser.parse_args()
+    shards = [(name, Path(shard)) for name, _, shard in (item.partition("=") for item in args.shards)]
+    try:
+        collect(args.record, shards)
+    except ValueError as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

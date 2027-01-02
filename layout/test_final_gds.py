@@ -1,8 +1,11 @@
 """Check the NWell strips, the restored macro records and the GDS they produced."""
+import contextlib
 import gzip
 import hashlib
+import io
 import json
 import struct
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,17 +17,19 @@ import lvs
 import m2c1
 import macro_stream
 import receipt
-import well_patch
 import well_ties
 
+# The archive tests run without the klayout module. The geometry tests need it.
 try:
     from klayout import db
+    import well_patch
 except ImportError:
-    db = None
+    db = well_patch = None
 
 ROOT = Path(__file__).resolve().parents[1]
 FINAL = batch.IMPLEMENTATION
 VERIFIED = batch.RECORDS / "20270102T021230Z"
+MARKERS = batch.RECORDS / "20270101T235330Z/drc/maximal/report.lyrdb.gz"
 SRAM_GDS = m2c1.PDK / "libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds"
 # Markers of the complete maximal deck on the four SRAMs alone with KLayout-written records.
 PROXY_MARKERS = {"M2.c1": 3}
@@ -196,8 +201,7 @@ class Implementation(unittest.TestCase):
         self.assertEqual(self.patch["source_sha256"], filled["npu_top.gds"])
         self.assertEqual(self.stream["source_sha256"], self.patch["gds_sha256"])
         self.assertEqual(self.stream["gds_sha256"], exports["npu_top.gds"])
-        self.assertEqual(self.patch["markers_sha256"], digest(well_patch.MARKERS))
-        self.assertEqual(well_patch.FILLED, batch.FILLED)
+        self.assertEqual(self.patch["markers_sha256"], digest(MARKERS))
         change = self.record["change"]
         self.assertEqual(change["nwell"]["strips_um"], self.patch["strips_um"])
         self.assertEqual(change["nwell"]["intermediate_gds_sha256"], self.patch["gds_sha256"])
@@ -206,7 +210,7 @@ class Implementation(unittest.TestCase):
     def test_strips_cover_the_eight_marked_row_ends(self):
         self.assertEqual(self.patch["row_ends_um"], SITES)
         corners = {min(well, key=lambda point: abs(point[1] - activ[0][1]))
-                   for _, well, activ in well_ties.markers(well_patch.MARKERS)}
+                   for _, well, activ in well_ties.markers(MARKERS)}
         self.assertEqual(corners, {tuple(site) for site in SITES})
         self.assertEqual(self.patch["strips_um"],
                          [[left, round(y - 0.07, 2), right, y] for y in (438.09, 1670.37)
@@ -215,6 +219,10 @@ class Implementation(unittest.TestCase):
         self.assertEqual((self.patch["rule"], self.patch["limit_um"]), ("NW.d", 0.31))
         self.assertEqual((self.stream["macro_structures"], self.stream["structures_with_reordered_records"]),
                          (175, 160))
+
+    @unittest.skipUnless(db, "needs the klayout module")
+    def test_patch_defaults_are_the_recorded_inputs(self):
+        self.assertEqual((well_patch.FILLED, well_patch.MARKERS), (batch.FILLED, MARKERS))
 
     @unittest.skipUnless(db, "needs the klayout module")
     def test_committed_gds_is_the_filled_layout_plus_the_strips(self):
@@ -267,6 +275,118 @@ class DensityReceipt(unittest.TestCase):
             (root / "drc/low/density.json.gz").unlink()
             self.assertIsNone(receipt.verdict(root, "density"))
             self.assertFalse(receipt.passed("density", None))
+
+
+class NewReceipts(unittest.TestCase):
+    """What receipt.py accepts from a job collected now, rebuilt from archived reports."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.root = self.tmp / "record"
+        quiet = contextlib.redirect_stdout(io.StringIO())
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
+        self.exports = read(FINAL / "record.json")["exports"]
+
+    def shard(self, name, files, status="passed", exports=None):
+        """Lay out a collected job. files maps collected names to archived files or None for empty."""
+        shard = Path(tempfile.mkdtemp(dir=self.tmp))
+        folder = shard / "files/flow/build/batch" / name
+        for target, source in files.items():
+            (folder / target).parent.mkdir(parents=True, exist_ok=True)
+            (folder / target).write_bytes(gzip.decompress(source.read_bytes()) if source else b"")
+        folder.mkdir(parents=True, exist_ok=True)
+        exports = exports or {key: self.exports[key] for key in batch.EXPORTS}
+        (folder / "summary.json").write_text(json.dumps({"status": status, "exports": exports}))
+        return shard
+
+    def density(self, low=VERIFIED / "drc/low", high=VERIFIED / "drc/high", **options):
+        return self.shard("density", {f"drc/{level}/density.json": folder and folder / "density.json.gz"
+                                      for level, folder in (("low", low), ("high", high))}, **options)
+
+    def lvs(self, report, **options):
+        return self.shard("lvs", {"extract.json": VERIFIED / "lvs/extract.json.gz", "lvs.json": report}, **options)
+
+    def check(self, name, shard):
+        root = Path(tempfile.mkdtemp(dir=self.tmp))
+        return receipt.collect(root, [(name, shard)])["checks"][name]
+
+    def test_density_reports_are_complementary_and_from_the_selected_gds(self):
+        self.assertEqual(self.check("density", self.density())["refused"], [])
+        low, high = VERIFIED / "drc/low", VERIFIED / "drc/high"
+        for shard, reasons in (
+                (self.density(high=low), ["high: report is for another category list",
+                                          "high: report used another control"]),
+                (self.density(low=high), ["low: report is for another category list",
+                                          "low: report used another control"]),
+                (self.density(high=batch.FILLED / "drc/high"), ["high: report read another GDS"])):
+            check = self.check("density", shard)
+            self.assertEqual((check["passed"], check["refused"]), (False, reasons))
+
+    def test_other_reports_name_their_deck_and_gds(self):
+        folder = VERIFIED / "drc"
+        for name in ("main", "antenna"):
+            good = self.shard(name, {f"drc/{name}.json": folder / f"{name}.json.gz"})
+            self.assertTrue(self.check(name, good)["passed"])
+        check = self.check("main", self.shard("main", {"drc/main.json": folder / "antenna.json.gz"}))
+        self.assertEqual(check["refused"], ["main: report is for another category list"])
+        check = self.check("main", self.shard("main", {
+            "drc/main.json": VERIFIED / "intermediate/drc/main.json.gz"}))
+        self.assertEqual(check["refused"], ["main: report read another GDS"])
+        self.assertTrue(self.check("erc", self.shard("erc", {"erc.json": VERIFIED / "erc/erc.json.gz"}))["passed"])
+
+    def test_lvs_needs_every_reference_port(self):
+        promoted, unpromoted = VERIFIED / "lvs-pins/lvs.json.gz", VERIFIED / "lvs/lvs.json.gz"
+        check = self.check("lvs", self.lvs(promoted))
+        self.assertEqual((check["passed"], check["result"]["anchored_top_level_pins"]), (True, 92))
+        check = self.check("lvs", self.lvs(unpromoted))
+        self.assertEqual((check["passed"], check["result"]["reference_only_pin_count"], check["refused"]),
+                         (False, 32, ["lvs.py does not accept the comparison"]))
+        # The recorded batch verdict predates this condition and stays as written.
+        self.assertTrue(read(VERIFIED / "record.json")["checks"]["lvs"]["passed"])
+
+    def test_the_job_must_have_passed_on_these_exports(self):
+        promoted = VERIFIED / "lvs-pins/lvs.json.gz"
+        self.assertEqual(self.check("lvs", self.lvs(promoted, status="failed"))["refused"], ["job status is failed"])
+        other = {key: read(batch.FILLED / "record.json")["exports"][key] for key in batch.EXPORTS}
+        self.assertEqual(self.check("density", self.density(exports=other))["refused"],
+                         ["job staged other exports than the implementation record"])
+
+    def test_a_retry_cannot_reuse_an_archived_report(self):
+        receipt.collect(self.root, [("density", self.density())])
+        before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        retry = self.density(high=None, status="failed")
+        with self.assertRaisesRegex(ValueError, "density is already archived"):
+            receipt.collect(self.root, [("density", retry)])
+        # Nor when only the files are left, without the record that names them.
+        (self.root / "record.json").rename(self.tmp / "kept.json")
+        with self.assertRaisesRegex(ValueError, "density is already archived"):
+            receipt.collect(self.root, [("density", retry)])
+        shutil.move(self.tmp / "kept.json", self.root / "record.json")
+        self.assertEqual({p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}, before)
+        # In a new record the stopped retry is open.
+        check = self.check("density", retry)
+        self.assertEqual((check["passed"], set(check["result"]["levels"])), (False, {"low"}))
+        self.assertIn("high: no report", check["refused"])
+
+    def test_a_later_check_keeps_the_earlier_ones(self):
+        receipt.collect(self.root, [("density", self.density())])
+        antenna = self.shard("antenna", {"drc/antenna.json": VERIFIED / "drc/antenna.json.gz"})
+        # One refused argument leaves the record as it was.
+        with self.assertRaisesRegex(ValueError, "already archived"):
+            receipt.collect(self.root, [("antenna", antenna), ("density", self.density())])
+        self.assertFalse((self.root / "drc/antenna.json.gz").exists())
+        with self.assertRaisesRegex(ValueError, "given twice"):
+            receipt.collect(self.root, [("antenna", antenna), ("antenna", antenna)])
+        with self.assertRaisesRegex(ValueError, "no shard directory"):
+            receipt.collect(self.root, [("antenna", self.tmp / "absent")])
+        record = receipt.collect(self.root, [("antenna", antenna)])
+        self.assertEqual(record, read(self.root / "record.json"))
+        self.assertEqual({name: check["passed"] for name, check in record["checks"].items()},
+                         {"density": True, "antenna": True})
+        self.assertEqual(set(record["jobs"]), {"density", "antenna"})
 
 
 def read(path):

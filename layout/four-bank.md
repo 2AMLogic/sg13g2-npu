@@ -117,7 +117,8 @@ The [batch LVS job](../flow/par/records/20270102T021230Z/lvs/lvs.json.gz) ran th
 memory. It reports `status: match` and `power_connectivity.status: match`
 with zero errors, zero power findings and no unchecked or excluded
 expected pins. It anchors 60 pins and compares the 32 `wb_dat_o` pins as
-internal nets. Its [extracted netlist](../flow/par/records/20270102T021230Z/lvs/extracted.spice.gz)
+internal nets. The record passed it under the conditions then in `receipt.py`,
+which now refuses such a report. The job's [extracted netlist](../flow/par/records/20270102T021230Z/lvs/extracted.spice.gz)
 is byte-identical to the filled extraction `79584c170411…`.
 Promotion from this extraction and the DEF gives netlist `a60bc7ccaed8…`
 and [32 promoted pins](../flow/par/records/20270102T021230Z/lvs-pins/pins.json). Every label

@@ -20,6 +20,24 @@ DECKS = {
 }
 
 
+def density_categories(level):
+    """Return the categories the level's control must fire, and all it must report."""
+    low = level == "low"
+    # From density.drc at the pinned revision. Only the slit checks
+    # declare their categories unconditionally, including on clean input.
+    expected = ["GFil.g", "LBE.i", "AFil.g3", "AFil.g" if low else "AFil.g1"]
+    if low:
+        expected.append("AFil.g2")
+    metals = [f"M{i}" for i in range(1, 6)]
+    for metal in metals:
+        expected.extend([metal + (".j" if low else ".k"), metal + "Fil.k"])
+        if low:
+            expected.append(metal + "Fil.h")
+    tops = ["TM1", "TM2"]
+    expected.extend(m + (".c" if low else ".d") for m in tops)
+    return expected, expected + ["Slt.i_" + m for m in metals + tops]
+
+
 def density_control(out, level):
     """Exercise conditional density outputs on a separate 2 mm square."""
     from klayout import db
@@ -40,19 +58,7 @@ def density_control(out, level):
     options.gds2_write_timestamps = False
     layout.write(str(path), options)
 
-    # From density.drc at the pinned revision. Only the slit checks
-    # declare their categories unconditionally, including on clean input.
-    expected = ["GFil.g", "LBE.i", "AFil.g3", "AFil.g" if low else "AFil.g1"]
-    if low:
-        expected.append("AFil.g2")
-    metals = [f"M{i}" for i in range(1, 6)]
-    for metal in metals:
-        expected.extend([metal + (".j" if low else ".k"), metal + "Fil.k"])
-        if low:
-            expected.append(metal + "Fil.h")
-    tops = ["TM1", "TM2"]
-    expected.extend(m + (".c" if low else ".d") for m in tops)
-    names = expected + ["Slt.i_" + m for m in metals + tops]
+    expected, names = density_categories(level)
     manifest = out / f"{level}.txt"
     manifest.write_text("\n".join(sorted(names)) + "\n")
     return ["--negative-control", path, "--negative-control-categories", ",".join(expected),
