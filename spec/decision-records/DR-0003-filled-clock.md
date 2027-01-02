@@ -1,5 +1,9 @@
 # DR-0003 – Clock for the filled four-bank layout
 
+Status: superseded by [DR-0004](DR-0004-final-clock.md) before ratification.
+GDS `6571ed5689b7…` is no longer the layout under test. The text below is the
+original proposal. It never took effect.
+
 **Proposed. 100 MHz target not met.** This record requires independent
 EE and market approval of the same PR head and takes effect only on
 merge under the [ratification process](../../.loom/docs/ratification-lane.md).

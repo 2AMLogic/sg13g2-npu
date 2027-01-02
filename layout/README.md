@@ -46,8 +46,25 @@ group and is recorded as `timeout`.
 Submit one check per job with the fleet's `repo-script` submitter. Name
 `layout/batch.py` as the script, `layout/batch-requirements.txt` as the
 requirements file and `flow/build/batch` as the output. The recorded
-runs used 64 GiB instances for the decks and 128 GiB for LVS. ERC ran
-on both sizes and peaked at 10.9 GiB.
+runs used 64 GiB instances for the decks. LVS and ERC ran on 64 and
+128 GiB and peaked at 6.9 and 10.9 GiB.
+
+The maximal deck can need more than 6,000 s. The default `heavy` profile
+ends a job at 7,200 s, so use the `heavylong` profile with a longer
+limit in both places. Leave room in the outer limit for setup.
+
+```sh
+repo-script-submit.py --source-dir . --script layout/batch.py \
+    --requirements layout/batch-requirements.txt --output flow/build/batch \
+    --shard "maximal --timeout-s 8400" --image-profile heavylong --timeout 9600 \
+    --wait-for-capacity 600 --no-wait
+```
+
+Spot can reclaim a job. The submitter's `--collect` keeps waiting then,
+so check `state` in the job's `status.json` with `--allow-partial --wait 0`.
+The deck cannot be split, so a reclaimed run may use
+`--capacity on-demand`.
+
 Archive the collected shards afterwards.
 
 ```sh
@@ -80,6 +97,18 @@ these conditions keep their verdicts. The batch LVS report of
 [20270102T021230Z](../flow/par/records/20270102T021230Z/record.json)
 leaves 32 pins reference-only and does not meet them. The promoted
 comparison in its `lvs-pins/` meets the LVS condition.
+
+## Area
+
+[area.py](area.py) measures the block outline of the merged GDS. It
+requires one outline box equal to the DEF die area, no layout outside
+it and four SRAM placements, counting each element of an array. The
+reported hashes are of the bytes it measured. Record the area only for
+a GDS with clean DRC and matched LVS. It needs the KLayout Python module.
+
+```sh
+python layout/area.py flow/build/par/npu_top.gds flow/build/par/npu_top.def -o area.json
+```
 
 ## DRC
 

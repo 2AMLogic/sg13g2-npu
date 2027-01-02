@@ -11,7 +11,8 @@ Decision records: [DR-0001](decision-records/DR-0001-target-spec.md) gives
 the reason for every departure from the draft table in the README and the
 resolution condition for every deferred row.
 [DR-0002](decision-records/DR-0002-routed-clock.md) sets the R6 fallback for
-the #15 route.
+the #15 route. [DR-0004](decision-records/DR-0004-final-clock.md) sets it for
+the filled and patched layout of #16.
 
 Issue #4 uses the frequencies and physical pass criteria below as implementation
 targets. Ratification of deferred rows requires the evidence listed in DR-0001
@@ -33,7 +34,7 @@ Upstream references are to `2AMLogic/sky130-npu` at commit
 | R3 | Operations | GEMM, 2-D convolution (host `im2col`, per-tensor weights, zero point 0), INT32 bias add, requantize per tile operation, ReLU | none | depthwise separable convolution | target set; per-channel requantize and stretch deferred |
 | R4 | Numerical correctness | bit-exact against the integer golden model at RTL, post-synthesis and post-route (section 2.4) | none | formal equivalence of multiplier and requantizer | RTL set; both netlist levels and stretch deferred |
 | R5 | Cells and supply | `sg13g2_stdcell` + the R2 macro. Component operating envelope 1.08 to 1.32 V (nominal 1.2 V), −40 °C to 125 °C. No 1.08 V / −40 °C views at the PDK pin (section 3.3). | none | none | set for component selection |
-| R6 | Clock `f_clk`, post-route | 100 MHz | 50 MHz (section 5.2) | 110 MHz | 50 MHz fallback set for the #15 route ([DR-0002](decision-records/DR-0002-routed-clock.md)); 100 MHz target not met; stretch deferred |
+| R6 | Clock `f_clk`, post-route | 100 MHz | 50 MHz (section 5.2) | 110 MHz | 50 MHz fallback set for the #15 route ([DR-0002](decision-records/DR-0002-routed-clock.md)) and for GDS `1970250d645c…` of #16 ([DR-0004](decision-records/DR-0004-final-clock.md)); 100 MHz target not met; stretch deferred |
 | R7 | Physical signoff | section 6 | none | none | deferred pending routed layout and signoff reports |
 
 Not set by this document, and absent from the draft: area, power, I/O timing
@@ -273,8 +274,8 @@ at every frequency, even if typical-corner timing passes.
 
 | Level | `f_clk` | Period | Meaning |
 |---|---|---|---|
-| Target | 100 MHz | 10 ns | implementation target for #4; **not met** on the #15 route |
-| Fallback | 50 MHz | 20 ns | signoff clock for the #15 route under the condition below |
+| Target | 100 MHz | 10 ns | implementation target for #4; **not met** on the #15 route or the #16 layout |
+| Fallback | 50 MHz | 20 ns | signoff clock for the #15 route and for GDS `1970250d645c…` of #16 under the condition below |
 | Stretch | 110 MHz | 9.09 ns | reported if met; never required; not run |
 
 These are requirements. The routed results below are the measurements. For
@@ -313,9 +314,11 @@ settings, with no change to the pinned RTL or to this row) still fails; and
 record as "target not met".
 
 [DR-0002](decision-records/DR-0002-routed-clock.md) is that record for the #15
-route only. It cites the evidence for (a) to (d). Report the result as "50 MHz
-fallback, 100 MHz target not met". Any other route, or a physical change to
-this one, must meet the condition again.
+route only. [DR-0004](decision-records/DR-0004-final-clock.md) is that record
+for GDS `1970250d645c…` of #16, whose extracted timing equals the table above.
+Each cites the evidence for (a) to (d). Report the result as "50 MHz fallback,
+100 MHz target not met". Any other route, or a physical change to either of
+these layouts, must meet the condition again.
 
 ## 6. Physical signoff (R7)
 

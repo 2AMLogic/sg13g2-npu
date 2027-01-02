@@ -32,6 +32,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 FINAL = batch.IMPLEMENTATION
 VERIFIED = batch.RECORDS / "20270102T021230Z"
+PORTS = batch.RECORDS / "20270102T055648Z"
 MARKERS = batch.RECORDS / "20270101T235330Z/drc/maximal/report.lyrdb.gz"
 SRAM_GDS = m2c1.PDK / "libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds"
 # Markers of the complete maximal deck on the four SRAMs alone with KLayout-written records.
@@ -722,6 +723,31 @@ class Verification(unittest.TestCase):
                 if name in batch.DECKS and result:
                     for run in result["levels"].values() if name == "density" else [result]:
                         self.assertEqual(run["input"], "sha256:" + self.gds)
+
+
+class PortLvs(unittest.TestCase):
+    """The batch LVS run that anchors every reference port."""
+
+    def test_record(self):
+        record, parent = read(PORTS / "record.json"), FINAL / "record.json"
+        self.assertEqual((record["implementation_sha256"], record["exports"]),
+                         (digest(parent), read(parent)["exports"]))
+        stored = record["artifact_sha256"]
+        self.assertEqual(stored.keys(), {p.relative_to(PORTS).as_posix() for p in PORTS.rglob("*")
+                                         if p.is_file() and p != PORTS / "record.json"})
+        for name, sha in stored.items():
+            self.assertEqual(digest(PORTS / name), sha, name)
+        self.assertEqual(record["checks"].keys(), {"lvs"})
+        self.assertTrue(record["checks"]["lvs"]["passed"])
+        self.assertEqual(receipt.refusals(PORTS, "lvs", record["jobs"]["lvs"], record["exports"]), [])
+        result = receipt.verdict(PORTS, "lvs")
+        self.assertEqual(result, record["checks"]["lvs"]["result"])
+        # Checked against the block's port count, not only against the receipt itself.
+        self.assertEqual(result["notes"]["topology.top_level_pins_anchored"], 1)
+        self.assertEqual((result["anchored_top_level_pins"], result["counts"]["pins"]["reference"]), (92, 92))
+        self.assertEqual(digest(PORTS / "lvs/pins.json"), digest(VERIFIED / "lvs-pins/pins.json"))
+        self.assertEqual(record["uncompressed_sha256"]["lvs/extracted.spice.gz"],
+                         read(VERIFIED / "record.json")["uncompressed_sha256"]["lvs/extracted.spice.gz"])
 
 
 if __name__ == "__main__":
