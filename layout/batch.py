@@ -16,9 +16,12 @@ from toolchain_pin import BUILD, HERE, PDK, check
 ROOT = HERE.parent
 ROUTE = BUILD / "par"
 RECORDS = ROOT / "flow/par/records"
-IMPLEMENTATION = RECORDS / "20270101T191111Z"
-# OpenROAD exported the #15 routed Verilog unchanged from the filled database.
-EXPORTS = {"npu_top.gds": IMPLEMENTATION, "npu_top.def": IMPLEMENTATION,
+FILLED = RECORDS / "20270101T191111Z"
+IMPLEMENTATION = RECORDS / "20270102T013622Z"
+# The NWell strips of well_patch.py change only the GDS. The DEF is the
+# filled export. OpenROAD exported the #15 routed Verilog unchanged from
+# the filled database.
+EXPORTS = {"npu_top.gds": IMPLEMENTATION, "npu_top.def": FILLED,
            "npu_top.v": RECORDS / "20270101T143424Z"}
 DECKS = ("main", "antenna", "density", "maximal")
 CHECKS = DECKS + ("lvs", "erc")
@@ -135,7 +138,7 @@ def execute(cmd, log, limit):
 def keep_lvs(out):
     """Keep the reports and the extracted netlist the comparison read."""
     source = BUILD / "lvs"
-    for name in ("extract.json", "lvs.json", "sram.cdl"):
+    for name in ("extract.json", "lvs.json", "sram.cdl", "pins.json"):
         if (source / name).exists():
             (out / name).write_bytes((source / name).read_bytes())
     netlist = source / "extracted.spice"

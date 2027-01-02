@@ -1,0 +1,9 @@
+{
+  "source_sha256": "808f19e32a3d77e80214a3d04e96ad8b05410ac373d7aa187e9f1370e8477b76",
+  "macro_sha256": "65f418e69031f0772e5254953f7540dc8fb70c2d1a09d0ef4bbd09e7fd2aea6e",
+  "gds_sha256": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+  "macro_structures": 175,
+  "structures_with_reordered_records": 160,
+  "structures": 251,
+  "readback": "identical to the source at zero tolerance, macro structures byte-identical to the PDK"
+}

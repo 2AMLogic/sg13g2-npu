@@ -1,0 +1,17 @@
+{
+  "description": "The promoted netlist with the drivers of wb_dat_o[0] and wb_dat_o[1] exchanged in the npu_top body. The pin list and every other line are unchanged.",
+  "promoted_sha256": "a60bc7ccaed81d8377e235fd82c4dfd391d9493de08d9ff7c69e6fd5c531b50a",
+  "control_sha256": "b9faec1cd0525c2f037bad19594a9ec69d2d16245889dfa6004819ba8264eac8",
+  "changed_lines": [
+    {
+      "line": 588650,
+      "promoted": "+ wb_dat_o[0] sg13g2_mux2_2",
+      "control": "+ wb_dat_o[1] sg13g2_mux2_2"
+    },
+    {
+      "line": 588707,
+      "promoted": "+ wb_dat_o[1] sg13g2_mux2_2",
+      "control": "+ wb_dat_o[0] sg13g2_mux2_2"
+    }
+  ]
+}

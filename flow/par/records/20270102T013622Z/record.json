@@ -1,0 +1,98 @@
+{
+  "top": "npu_top",
+  "ARRAY_N": 8,
+  "filled_record": "flow/par/records/20270101T191111Z/record.json",
+  "filled_record_sha256": "561b294c7fc6fd4654731194bf55e7b130b32f50d184392d2beb3c2150ee05bc",
+  "marker_record": "flow/par/records/20270101T235330Z/record.json",
+  "marker_record_sha256": "20131c3138af275894d0cea91c013f80c2a2ff369436e0548e4fa781e97cc525",
+  "source_commit": "801e0d2a199680d8b7410058908e43cd2ec3ce54",
+  "source_commit_note": "source_commit is the checkout before this change. input_sha256 lists the scripts that wrote the GDS and their inputs.",
+  "tools": {
+    "klt": "0.10.19.dev24+gd79d5c84985b",
+    "klt_commit": "d79d5c84985be308aac0a1566ada70478f8441ae",
+    "klayout_python": "0.30.14",
+    "Python": "3.12"
+  },
+  "pdk": {
+    "repository": "IHP-GmbH/IHP-Open-PDK",
+    "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+    "release": "v0.3.0"
+  },
+  "status": "Filled GDS with NWell extended at the eight NW.d row ends and the SRAM structures stored as the PDK stream has them. This record holds the new GDS and how it was made. It carries no deck, LVS, ERC or stream-audit verdict for it. Physical signoff open. No waiver, area or clock fallback claim. 100 MHz target not met.",
+  "exports": {
+    "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+    "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+    "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82",
+    "npu_top.spef": "971847e5165c1f32a5703e1411f8a2d13bc159fa54c71112287bced4bdd639bf",
+    "npu_top_route.odb": "ffbc63949271cf30d5a44611f7bb9c44f8516ddcab19c59df672077ac4b35369"
+  },
+  "unchanged_exports": "npu_top.def, npu_top.spef and npu_top_route.odb are the filled exports and npu_top.v is the #15 export. NWell is absent from the DEF and the OpenDB database, so the strips exist only in the GDS.",
+  "change": {
+    "nwell": {
+      "layer": "NWell 31/0",
+      "cell": "npu_top",
+      "strips_um": [
+        [
+          64.08,
+          438.02,
+          773.52,
+          438.09
+        ],
+        [
+          1023.12,
+          438.02,
+          1732.56,
+          438.09
+        ],
+        [
+          64.08,
+          1670.3,
+          773.52,
+          1670.37
+        ],
+        [
+          1023.12,
+          1670.3,
+          1732.56,
+          1670.37
+        ]
+      ],
+      "added_area_um2": 198.6432,
+      "intermediate_gds_sha256": "808f19e32a3d77e80214a3d04e96ad8b05410ac373d7aa187e9f1370e8477b76",
+      "reason": "Each strip moves the two concave NWell corners of one cut row 0.07 um away from the n-well tie of the continuing row, from 0.24 um to the NW.d limit of 0.31 um. One strip spans the whole cut between its two row ends, above each SRAM.",
+      "readback": "Removing the four top-level NWell boxes from the written GDS gives a layout identical to the filled GDS at zero tolerance."
+    },
+    "macro_records": {
+      "macro_gds": "ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds",
+      "macro_gds_sha256": "65f418e69031f0772e5254953f7540dc8fb70c2d1a09d0ef4bbd09e7fd2aea6e",
+      "structures": 175,
+      "structures_with_reordered_records": 160,
+      "reason": "KLayout had written the elements of 160 SRAM cells in a different order from the PDK stream. Geometry and hierarchy were the same. The pinned M2.c1 rule in deep mode gives two markers with that order and none with the PDK order, on the SRAM alone and on the full chip. All 175 SRAM structures are now byte-identical to the PDK GDS.",
+      "readback": "KLayout reports the result identical to the intermediate GDS at zero tolerance."
+    }
+  },
+  "generation": [
+    "gzip -dc flow/par/records/20270101T191111Z/npu_top.gds.gz > flow/build/par/npu_top.gds",
+    "cd layout && python well_patch.py ../flow/build/par/npu_top.gds ../flow/build/patched",
+    "python layout/macro_stream.py flow/build/patched/npu_top.gds flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds flow/build/stream"
+  ],
+  "evidence": {
+    "needs_this_gds": "The four native decks, LVS, supply ERC, the stream pin audit, the merged-layout terminal check and the GDS hierarchy read the GDS. None of the filled-layout results for them transfers.",
+    "same_inputs": "Router DRC, OpenROAD antenna, logical supply bindings, the OpenDB grid trace, extracted timing and routed simulation read only the DEF, OpenDB database, SPEF and Verilog, which are unchanged.",
+    "probe": "patch.json counts NWell to N+Activ separations below 0.31 um in a 2 um window at each row end, one before and zero after. That is a local measurement with the KLayout Python module. The maximal deck decides NW.d and M2.c1."
+  },
+  "input_sha256": {
+    "layout/well_patch.py": "7dd3cdda1c39e219435acdf3dee2b9720829c984ed92547d33b3edc0ba8a747b",
+    "layout/well_ties.py": "58a626c6c0e81ed3c386e14d8dcf8e8c7df8a5d7029a6fab907cc28d1b3c2237",
+    "layout/macro_stream.py": "64c5b7ce4023a0b6340a048ebfd3ed52188601cfd81446db8a98a4de220cdc94",
+    "flow/par/records/20270101T235330Z/drc/maximal/report.lyrdb.gz": "f830b8338ff127c4bc7d680769bc6b715638fd6dae2e0e77607ae58694f48751"
+  },
+  "artifact_sha256": {
+    "npu_top.gds.gz": "81fb67bb5a1fd0cbd27bd9e42940ecf2ffbe3f1951af8eae8ccc3973a308494f",
+    "patch.json": "3073f7e75944e28b99143fc1a7293208b0c79715d9b1ec9d5121f88b74456146",
+    "stream.json": "afe20f318b73ac15eeb1500afbfc82e40806696fe39cdbc6187ed8aab4272541"
+  },
+  "uncompressed_sha256": {
+    "npu_top.gds.gz": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5"
+  }
+}

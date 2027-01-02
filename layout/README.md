@@ -24,9 +24,9 @@ change and separate results on the filled layout.
 
 The full-chip decks, extraction and ERC need more memory than a shared
 worker provides. [batch.py](batch.py) runs one check per job from the
-committed exports. It decompresses the filled GDS and DEF and the routed
-Verilog and refuses any hash that differs from the
-[implementation record](../flow/par/records/20270101T191111Z/record.json).
+committed exports. It decompresses the [final GDS](#final-gds), the
+filled DEF and the routed Verilog and refuses any hash that differs from
+the [implementation record](../flow/par/records/20270102T013622Z/record.json).
 It clones the pinned PDK release, verifies the toolchain pin and calls
 the same runners as the commands above.
 [batch-requirements.txt](batch-requirements.txt) installs the pinned klt
@@ -46,18 +46,40 @@ group and is recorded as `timeout`.
 Submit one check per job with the fleet's `repo-script` submitter. Name
 `layout/batch.py` as the script, `layout/batch-requirements.txt` as the
 requirements file and `flow/build/batch` as the output. The recorded
-runs used 64 GiB instances for the decks and 128 GiB for LVS and ERC.
+runs used 64 GiB instances for the decks and 128 GiB for LVS. ERC ran
+on both sizes and peaked at 10.9 GiB.
 Archive the collected shards afterwards.
 
 ```sh
-python layout/receipt.py flow/par/records/<stamp> antenna=<shard> maximal=<shard> \
-    lvs=<shard> erc=<shard>
+python layout/receipt.py flow/par/records/<stamp> main=<shard> density=<shard> \
+    antenna=<shard> maximal=<shard> lvs=<shard> erc=<shard>
 ```
 
 [receipt.py](receipt.py) compresses the reports, recomputes each verdict
-from the archived report and hashes every file. A check passes only
-under the conditions its runner applies. An unfinished job has no report
-and stays open.
+from the archived report and hashes every file. A new receipt passes a
+check only if all of these hold, and lists under `refused` what does not:
+
+- The fleet reports the job as `done`, not partial, with exit code 0. For
+  ERC this is the exit code of `batch.py`, which is 0 when it accepts the
+  exit code 4 of `klt erc`.
+- The job's own summary says it passed on the exports of the implementation
+  record.
+- Every deck, extraction and ERC report names that record's GDS.
+- A deck report covers the category list of its deck. The density job
+  has a sparse and a dense run. Both are needed, each with the categories
+  and the fired control of its own fixture.
+- The LVS report meets the conditions of `lvs.py`, including a layout
+  pin for every reference port.
+
+An unfinished job has no report and stays open. A check is archived once
+per record. Collect a retry into a new record. A later check can be added
+only to a receipt of the same implementation record, and only while every
+file in its manifest still has the recorded hash. Collections on one host
+run one after the other. Records written before
+these conditions keep their verdicts. The batch LVS report of
+[20270102T021230Z](../flow/par/records/20270102T021230Z/record.json)
+leaves 32 pins reference-only and does not meet them. The promoted
+comparison in its `lvs-pins/` meets the LVS condition.
 
 ## DRC
 
@@ -176,6 +198,56 @@ build to recheck routing and antenna and export matching Verilog and DEF.
 Revalidate every gate on that implementation. The §5.2 decision for the
 original route does not transfer.
 
+### Final GDS
+
+Two steps follow fill. Neither changes the DEF, the OpenDB database, the
+SPEF or the routed Verilog. Every check that reads the GDS must run
+again on the result. The [implementation record](../flow/par/records/20270102T013622Z/record.json)
+holds the GDS, both step reports and the three hashes of the chain.
+
+```sh
+gzip -dc flow/par/records/20270101T191111Z/npu_top.gds.gz > flow/build/par/npu_top.gds
+(cd layout && python well_patch.py ../flow/build/par/npu_top.gds ../flow/build/patched)
+python layout/macro_stream.py flow/build/patched/npu_top.gds \
+    flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds \
+    flow/build/stream
+```
+
+**NWell at cut row ends.** [well_patch.py](well_patch.py) accepts only
+the filled GDS. It reads the `NW.d` markers of the
+[complete maximal run](../flow/par/records/20270101T235330Z/record.json)
+and pairs the two ends of each cut row. Between each pair it adds one
+top-level NWell box that moves both well corners to 0.31 µm from the
+n-well tie of the continuing row. It refuses a box that overlaps
+existing NWell, leaves a gap along the row, or comes within 1 µm of
+Activ, GatPoly, their fill, nBuLay or PWell:block outside the well.
+`patch.json` counts NWell to N+Activ separations under 0.31 µm at each
+row end before and after. That count uses the KLayout Python module and
+is a local measurement. The readback removes the added boxes and
+requires the filled layout at zero tolerance.
+
+**SRAM stream records.** KLayout writes the elements of a cell in its
+own order. After the merge and two rewrites, 160 of the 175 SRAM
+structures held the same elements as the PDK GDS in a different order.
+[macro_stream.py](macro_stream.py) copies every SRAM structure verbatim
+from the pinned PDK GDS and keeps all other structures as they were. It
+works on GDS records and writes no geometry of its own. KLayout then
+compares the result with its input at zero tolerance. Run it last. Any
+later rewrite through KLayout reorders the records again.
+
+**Why the order matters.** [m2c1.py](m2c1.py) cuts the `M2.c1` rule and
+its six layers from the pinned maximal deck and runs it alone in deep
+and flat mode. It also measures the Metal2 enclosure of each flagged
+Via1 from merged geometry. A single rule is a diagnostic. Only the
+complete deck gives a verdict.
+
+```sh
+(cd layout && python m2c1.py ../flow/build/m2c1 \
+    pdk_sram=../flow/build/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/gds/RM_IHPSG13_2P_1024x32_c2_bm_bist.gds \
+    filled_sram=../flow/build/par/npu_top.gds:RM_IHPSG13_2P_1024x32_c2_bm_bist \
+    filled=../flow/build/par/npu_top.gds final=../flow/build/stream/npu_top.gds)
+```
+
 ### Merged layout
 
 This section describes the first route, before #15.
@@ -238,6 +310,19 @@ reordering, changing instance calls or editing the GDS. The reference
 uses the routed Verilog, the standard-cell library and the macro pin order
 from the selected CDL. Require both a signal match and a power match with
 all expected pins checked.
+
+`klt extract` looks for the label of a DEF pin under the pin's DEF net
+name. The routed Verilog assigns each `wb_dat_o` port from an internal
+net, so those 32 DEF pins carry a different net name and extraction
+leaves them internal ([klayout-tools#12590](https://github.com/2AMLogic/klayout-tools/issues/12590)).
+`lvs.py` promotes them from the layout labels instead. For every DEF pin
+that extraction left internal it requires exactly one label with the
+pin's name, at the pin's DEF position, on the net that the DEF names
+for that pin. It then renames that net to the pin name in the top
+subcircuit and adds it to the pin list. Any disagreement stops the run.
+`pins.json` lists each promoted pin with both positions and both net
+names. The comparison then anchors these pins by name like the others.
+The run fails if any reference port is left without a layout pin.
 
 ## Supply ERC
 

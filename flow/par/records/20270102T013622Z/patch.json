@@ -1,0 +1,105 @@
+{
+  "rule": "NW.d",
+  "limit_um": 0.31,
+  "source_sha256": "6571ed5689b7dfacf0950e3efa391ee6939c04309e4263bd9719af1fe36e7299",
+  "markers_sha256": "f830b8338ff127c4bc7d680769bc6b715638fd6dae2e0e77607ae58694f48751",
+  "gds_sha256": "808f19e32a3d77e80214a3d04e96ad8b05410ac373d7aa187e9f1370e8477b76",
+  "layer": [
+    31,
+    0
+  ],
+  "cell": "npu_top",
+  "row_ends_um": [
+    [
+      64.08,
+      438.09
+    ],
+    [
+      773.52,
+      438.09
+    ],
+    [
+      1023.12,
+      438.09
+    ],
+    [
+      1732.56,
+      438.09
+    ],
+    [
+      64.08,
+      1670.37
+    ],
+    [
+      773.52,
+      1670.37
+    ],
+    [
+      1023.12,
+      1670.37
+    ],
+    [
+      1732.56,
+      1670.37
+    ]
+  ],
+  "strips_um": [
+    [
+      64.08,
+      438.02,
+      773.52,
+      438.09
+    ],
+    [
+      1023.12,
+      438.02,
+      1732.56,
+      438.09
+    ],
+    [
+      64.08,
+      1670.3,
+      773.52,
+      1670.37
+    ],
+    [
+      1023.12,
+      1670.3,
+      1732.56,
+      1670.37
+    ]
+  ],
+  "added_area_um2": 198.6432,
+  "clearance_checked_um": 1.0,
+  "clearance_layers": [
+    "Activ",
+    "Activ:filler",
+    "GatPoly",
+    "GatPoly:filler",
+    "PWell:block",
+    "nBuLay"
+  ],
+  "separations_below_limit": {
+    "before": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "readback": "identical to the source after removing the strips"
+}

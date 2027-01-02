@@ -46,5 +46,6 @@ jobs:
         run: |
           export PATH="$HOME/icarus/bin:$PATH"
           python -m venv .venv
-          .venv/bin/pip install -r verification/requirements.txt
+          # klayout runs the geometry tests. Same pin as layout/batch-requirements.txt.
+          .venv/bin/pip install -r verification/requirements.txt klayout==0.30.14
           ./verification/check-all.sh

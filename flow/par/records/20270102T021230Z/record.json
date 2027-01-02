@@ -1,0 +1,557 @@
+{
+  "implementation": "flow/par/records/20270102T013622Z/record.json",
+  "implementation_sha256": "20697f554713d8d588594a0266bcbe88b97c8f942b67ddf9cb37ade500334248",
+  "exports": {
+    "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+    "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+    "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82",
+    "npu_top.spef": "971847e5165c1f32a5703e1411f8a2d13bc159fa54c71112287bced4bdd639bf",
+    "npu_top_route.odb": "ffbc63949271cf30d5a44611f7bb9c44f8516ddcab19c59df672077ac4b35369"
+  },
+  "jobs": {
+    "main": {
+      "job": "rs-20270102T023040Z-6b85982d-987a5f015bf4515beea6214c0a2887b1-s00",
+      "state": "done",
+      "partial": false,
+      "exit_code": 0,
+      "wall_seconds": 1541,
+      "instance_type": "m6i.4xlarge",
+      "image_id": "ami-015cfcfe55ee56ef9",
+      "source_commit": "6b85982df55e773c500fe3d94fc0de2dc89203e7",
+      "source_tarball_sha256": "7a0f5bd190f1072e865d175535a7f00f8471b29c10806d5df708588ff8b2c33d",
+      "check_status": "passed",
+      "runs": [
+        {
+          "command": [
+            "/var/tmp/eda-job-rs-20270102T023040Z-6b85982d-987a5f015bf4515beea6214c0a2887b1-s00/venv/bin/python",
+            "/var/tmp/eda-job-rs-20270102T023040Z-6b85982d-987a5f015bf4515beea6214c0a2887b1-s00/src/layout/drc.py",
+            "/var/tmp/eda-job-rs-20270102T023040Z-6b85982d-987a5f015bf4515beea6214c0a2887b1-s00/src/flow/build/par/npu_top.gds",
+            "--deck",
+            "main",
+            "--out",
+            "/var/tmp/eda-job-rs-20270102T023040Z-6b85982d-987a5f015bf4515beea6214c0a2887b1-s00/src/flow/build/batch/main/drc",
+            "--timeout-s",
+            "6000"
+          ],
+          "exit": 0,
+          "seconds": 1498.5
+        }
+      ],
+      "peak_child_rss_kib": 6920008,
+      "exports": {
+        "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 16,
+        "memory_kib": 64771460
+      }
+    },
+    "density": {
+      "job": "rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e-s00",
+      "state": "done",
+      "partial": false,
+      "exit_code": 0,
+      "wall_seconds": 527,
+      "instance_type": "m6i.4xlarge",
+      "image_id": "ami-015cfcfe55ee56ef9",
+      "source_commit": "6b85982df55e773c500fe3d94fc0de2dc89203e7",
+      "source_tarball_sha256": "7a0f5bd190f1072e865d175535a7f00f8471b29c10806d5df708588ff8b2c33d",
+      "check_status": "passed",
+      "runs": [
+        {
+          "command": [
+            "/var/tmp/eda-job-rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e-s00/venv/bin/python",
+            "/var/tmp/eda-job-rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e-s00/src/layout/drc.py",
+            "/var/tmp/eda-job-rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e-s00/src/flow/build/par/npu_top.gds",
+            "--deck",
+            "density",
+            "--out",
+            "/var/tmp/eda-job-rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e-s00/src/flow/build/batch/density/drc",
+            "--timeout-s",
+            "6000"
+          ],
+          "exit": 0,
+          "seconds": 484.1
+        }
+      ],
+      "peak_child_rss_kib": 1988084,
+      "exports": {
+        "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 16,
+        "memory_kib": 64771452
+      }
+    },
+    "antenna": {
+      "job": "rs-20270102T023040Z-6b85982d-1bd0557eca9d162936a3338d5c60764f-s00",
+      "state": "done",
+      "partial": false,
+      "exit_code": 0,
+      "wall_seconds": 711,
+      "instance_type": "m6i.4xlarge",
+      "image_id": "ami-015cfcfe55ee56ef9",
+      "source_commit": "6b85982df55e773c500fe3d94fc0de2dc89203e7",
+      "source_tarball_sha256": "7a0f5bd190f1072e865d175535a7f00f8471b29c10806d5df708588ff8b2c33d",
+      "check_status": "passed",
+      "runs": [
+        {
+          "command": [
+            "/var/tmp/eda-job-rs-20270102T023040Z-6b85982d-1bd0557eca9d162936a3338d5c60764f-s00/venv/bin/python",
+            "/var/tmp/eda-job-rs-20270102T023040Z-6b85982d-1bd0557eca9d162936a3338d5c60764f-s00/src/layout/drc.py",
+            "/var/tmp/eda-job-rs-20270102T023040Z-6b85982d-1bd0557eca9d162936a3338d5c60764f-s00/src/flow/build/par/npu_top.gds",
+            "--deck",
+            "antenna",
+            "--out",
+            "/var/tmp/eda-job-rs-20270102T023040Z-6b85982d-1bd0557eca9d162936a3338d5c60764f-s00/src/flow/build/batch/antenna/drc",
+            "--timeout-s",
+            "6000"
+          ],
+          "exit": 0,
+          "seconds": 681.8
+        }
+      ],
+      "peak_child_rss_kib": 6057972,
+      "exports": {
+        "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 16,
+        "memory_kib": 64771464
+      }
+    },
+    "maximal": {
+      "job": "rs-20270102T015513Z-6b85982d-4b512a6c08cc4c40e6cd8b4ec6ba0bc0-s00",
+      "state": "failed",
+      "partial": false,
+      "exit_code": 1,
+      "wall_seconds": 6062,
+      "instance_type": "m6i.4xlarge",
+      "image_id": "ami-015cfcfe55ee56ef9",
+      "source_commit": "6b85982df55e773c500fe3d94fc0de2dc89203e7",
+      "source_tarball_sha256": "7a0f5bd190f1072e865d175535a7f00f8471b29c10806d5df708588ff8b2c33d",
+      "check_status": "failed",
+      "runs": [
+        {
+          "command": [
+            "/var/tmp/eda-job-rs-20270102T015513Z-6b85982d-4b512a6c08cc4c40e6cd8b4ec6ba0bc0-s00/venv/bin/python",
+            "/var/tmp/eda-job-rs-20270102T015513Z-6b85982d-4b512a6c08cc4c40e6cd8b4ec6ba0bc0-s00/src/layout/drc.py",
+            "/var/tmp/eda-job-rs-20270102T015513Z-6b85982d-4b512a6c08cc4c40e6cd8b4ec6ba0bc0-s00/src/flow/build/par/npu_top.gds",
+            "--deck",
+            "maximal",
+            "--out",
+            "/var/tmp/eda-job-rs-20270102T015513Z-6b85982d-4b512a6c08cc4c40e6cd8b4ec6ba0bc0-s00/src/flow/build/batch/maximal/drc",
+            "--timeout-s",
+            "6000"
+          ],
+          "exit": 1,
+          "seconds": 6005.5
+        }
+      ],
+      "peak_child_rss_kib": 5211220,
+      "exports": {
+        "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 16,
+        "memory_kib": 64771456
+      }
+    },
+    "lvs": {
+      "job": "rs-20270102T013720Z-6b85982d-1d90a1ab613fa15a069abb74e989035f-s00",
+      "state": "done",
+      "partial": false,
+      "exit_code": 0,
+      "wall_seconds": 2099,
+      "instance_type": "m6i.8xlarge",
+      "image_id": "ami-015cfcfe55ee56ef9",
+      "source_commit": "6b85982df55e773c500fe3d94fc0de2dc89203e7",
+      "source_tarball_sha256": "7a0f5bd190f1072e865d175535a7f00f8471b29c10806d5df708588ff8b2c33d",
+      "check_status": "passed",
+      "runs": [
+        {
+          "command": [
+            "/var/tmp/eda-job-rs-20270102T013720Z-6b85982d-1d90a1ab613fa15a069abb74e989035f-s00/venv/bin/python",
+            "/var/tmp/eda-job-rs-20270102T013720Z-6b85982d-1d90a1ab613fa15a069abb74e989035f-s00/src/layout/lvs.py"
+          ],
+          "exit": 0,
+          "seconds": 2056.6
+        }
+      ],
+      "peak_child_rss_kib": 7240264,
+      "exports": {
+        "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 32,
+        "memory_kib": 129793940
+      }
+    },
+    "erc": {
+      "job": "rs-20270102T023643Z-6b85982d-565cb7ba13b31a512daebc286ca4f14d-s00",
+      "state": "done",
+      "partial": false,
+      "exit_code": 0,
+      "wall_seconds": 1636,
+      "instance_type": "m6i.4xlarge",
+      "image_id": "ami-015cfcfe55ee56ef9",
+      "source_commit": "6b85982df55e773c500fe3d94fc0de2dc89203e7",
+      "source_tarball_sha256": "7a0f5bd190f1072e865d175535a7f00f8471b29c10806d5df708588ff8b2c33d",
+      "check_status": "passed",
+      "runs": [
+        {
+          "command": [
+            "klt",
+            "erc",
+            "/var/tmp/eda-job-rs-20270102T023643Z-6b85982d-565cb7ba13b31a512daebc286ca4f14d-s00/src/flow/build/par/npu_top.gds",
+            "/var/tmp/eda-job-rs-20270102T023643Z-6b85982d-565cb7ba13b31a512daebc286ca4f14d-s00/src/layout/erc.json",
+            "--findings-only",
+            "--compact",
+            "--progress",
+            "--format",
+            "json",
+            "-o",
+            "/var/tmp/eda-job-rs-20270102T023643Z-6b85982d-565cb7ba13b31a512daebc286ca4f14d-s00/src/flow/build/batch/erc/erc.json"
+          ],
+          "exit": 4,
+          "seconds": 1597.8
+        }
+      ],
+      "peak_child_rss_kib": 11398708,
+      "exports": {
+        "npu_top.gds": "1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+        "npu_top.def": "95bf6456ce89b1e2d286f4e2daa863756f2e2ca29157fa9571629b5f5bcb01d2",
+        "npu_top.v": "ad791da4f86d6392fe7dd5fb78e5218a3544cae9550317c0b95e7a0464b97c82"
+      },
+      "tools": {
+        "klt": "klt 0.10.19.dev24+gd79d5c84985b",
+        "klayout_native": "KLayout 0.30.12",
+        "klayout_python": "0.30.14",
+        "pdk_commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "cpus": 16,
+        "memory_kib": 64771448
+      }
+    }
+  },
+  "checks": {
+    "main": {
+      "passed": true,
+      "result": {
+        "status": "clean",
+        "violation_count": 0,
+        "rule_counts": {},
+        "covered": true,
+        "categories_checked": 590,
+        "input": "sha256:1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5"
+      }
+    },
+    "density": {
+      "passed": true,
+      "result": {
+        "levels": {
+          "low": {
+            "status": "clean",
+            "violation_count": 0,
+            "rule_counts": {},
+            "covered": true,
+            "categories_checked": 29,
+            "input": "sha256:1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+            "control_status": "passed",
+            "control_markers": 88
+          },
+          "high": {
+            "status": "clean",
+            "violation_count": 0,
+            "rule_counts": {},
+            "covered": true,
+            "categories_checked": 23,
+            "input": "sha256:1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5",
+            "control_status": "passed",
+            "control_markers": 106
+          }
+        },
+        "categories_checked": 37
+      }
+    },
+    "antenna": {
+      "passed": true,
+      "result": {
+        "status": "clean",
+        "violation_count": 0,
+        "rule_counts": {},
+        "covered": true,
+        "categories_checked": 31,
+        "input": "sha256:1970250d645c2ebc6892d0a93f1e764e3e05e5e4ec8c45dac0c4c6a372067cd5"
+      }
+    },
+    "maximal": {
+      "passed": false,
+      "result": null
+    },
+    "lvs": {
+      "passed": true,
+      "result": {
+        "status": "match",
+        "power_status": "match",
+        "unchecked_expected_pins": [],
+        "excluded_pins": [],
+        "power_findings": 0,
+        "instances": 328773,
+        "counts": {
+          "nets": {
+            "layout": 63968,
+            "reference": 63966,
+            "matched": 64629
+          },
+          "devices": {
+            "layout": 0,
+            "reference": 0,
+            "matched": 0
+          },
+          "pins": {
+            "layout": 62,
+            "reference": 92,
+            "matched": 755
+          }
+        },
+        "errors": 0,
+        "notes": {
+          "topology.power_only_pruned": 1,
+          "topology.reference_port_alias_joined": 32,
+          "topology.top_level_pins_anchored": 1
+        },
+        "anchored_top_level_pins": 60,
+        "layout_only_pins": [
+          "VDD",
+          "VSS"
+        ],
+        "reference_only_pin_count": 32,
+        "body_verification": "unchecked",
+        "error": null
+      }
+    },
+    "erc": {
+      "passed": true,
+      "result": {
+        "status": "clean",
+        "findings": 0,
+        "accepted": true,
+        "missing_tie_checked": true,
+        "tie_classes_checked": [
+          "erc.missing_tie:[\"nwell_tap\"]",
+          "erc.missing_tie:[\"substrate_tap\"]"
+        ],
+        "tie_classes_by_well_assertion": [
+          "erc.missing_tie:[\"substrate_tap\"]"
+        ],
+        "inapplicable": [
+          "erc.supply_short"
+        ],
+        "matched_islands": {
+          "VDD": 1,
+          "VDD!": 1,
+          "VDDARRAY!": 1,
+          "VSS": 1,
+          "VSS!": 1
+        },
+        "antenna_status": "not_checked",
+        "error": null
+      }
+    }
+  },
+  "notes": {
+    "scope": "Checks on GDS 1970250d645c of flow/par/records/20270102T013622Z, with the filled DEF and routed Verilog. Same PDK, klt, KLayout and scripts as that record. A check with no collected report is open, not passed. No waivers. 100 MHz target not met.",
+    "source": "Fleet jobs ran layout/batch.py from commit 6b85982, one check per job, on the committed exports. Each job's summary.json records the source tarball hash and the staged export hashes. That commit's lvs.py does not promote labelled pins, so the batch LVS report leaves the 32 wb_dat_o pins internal.",
+    "commands": [
+      "repo-script-submit.py --source-dir . --commit 6b85982 --script layout/batch.py --requirements layout/batch-requirements.txt --repo 2AMLogic/sg13g2-npu --issue 16 --shard '<check> --timeout-s 6000' --output flow/build/batch --image-profile heavy --timeout 7200 --wait-for-capacity 600 --max-launch-attempts 2 --no-wait",
+      "repo-script-submit.py --collect <group> --allow-partial --wait 0 --out <dir>",
+      "python layout/receipt.py flow/par/records/20270102T021230Z <check>=<dir>/s00 ...",
+      "(cd layout && python m2c1.py ../flow/build/m2c1 pdk_sram=<PDK SRAM gds> filled_sram=<filled gds>:RM_IHPSG13_2P_1024x32_c2_bm_bist filled=<filled gds> final=<current gds>)",
+      "python layout/pins.py",
+      "python flow/par/gds_power.py <def> <gds> --pins <pin-audit.json>",
+      "python flow/par/gds_power.py <def> <gds> --pins <pin-audit.json> --remove-via VIA_Via1_XY 691680 451500",
+      "python layout/lvs.py --compare-only",
+      "klt lvs request.json --format json  (swap control, in lvs-pins/swap)",
+      "python sram4/make.py <intermediate gds> <PDK SRAM gds> <dir>",
+      "klayout -b -r sg13g2_maximal.drc -rd input=<sram4 gds> -rd report=<lyrdb> -rd threads=2 -rd run_mode=deep -rd density=true"
+    ],
+    "local": "hierarchy.json, pin-audit, gds-power.json, open.json, m2c1/, lvs-pins/ and sram4/ ran on the dispatch host with the pinned klt in a worktree environment and native KLayout 0.30.12.",
+    "m2c1": "m2c1/summary.json: the pinned M2.c1 rule alone, deep and flat, on the PDK SRAM GDS, the SRAM cell of the filled GDS, the filled GDS and the current GDS. A single rule gives no verdict for the deck.",
+    "sram4": "sram4/make.py reduces npu_top to its four SRAM placements. The complete maximal deck ran on both record orders. No standard cells, routing or fill, so no verdict for the chip.",
+    "intermediate": "intermediate/ holds the main-deck job of commit 3cf7b78 on the intermediate GDS 808f19e32a3d, before the SRAM records were restored. That commit was replaced by 6b85982 before any push. The other jobs of its group never launched. It gives no verdict for the current GDS.",
+    "lvs": "The batch report meets the conditions of receipt.py, which do not include pin coverage. It anchors 60 pins and leaves the 32 wb_dat_o pins reference-only. lvs-pins/ holds the comparison that covers them.",
+    "lvs_pins": "lvs-pins/lvs.json.gz is the comparison with label promotion, run with lvs.py --compare-only on the archived extraction of the filled GDS named in inputs.json. The batch job extracted a byte-identical netlist from the current GDS, and promotion from that extraction gives the same netlist a60bc7ccaed8 and the same 32 pins. lvs-pins/swap exchanges the drivers of wb_dat_o[0] and wb_dat_o[1] and must not match.",
+    "unchanged_inputs": "Router DRC, OpenROAD antenna, supply bindings, the OpenDB grid trace, extracted timing and routed simulation read only the DEF, SPEF, OpenDB database or routed Verilog, which are byte-identical to the filled exports. They were not repeated.",
+    "fleet": {
+      "refusal": "capacity wait exhausted after 600s",
+      "refused_groups": {
+        "rs-20270102T013721Z-6b85982d-7c3aca617e2d614f3b1c000a95ce6b48": "four decks in one group, first shard refused, submitter then stopped",
+        "rs-20270102T013720Z-6b85982d-1d90a1ab613fa15a069abb74e989035f-s01": "erc, 128 GiB profile, after the lvs shard of the same group launched",
+        "rs-20270102T020708Z-6b85982d-3ae5bf0876331944918f23c1a90c0166": "erc",
+        "rs-20270102T022039Z-6b85982d-f518f8c06962d2ac6c9f6624eed124b2": "erc",
+        "rs-20270102T021156Z-6b85982d-a392ba6b27f7a6d7c4ecb019220d9440": "antenna",
+        "rs-20270102T021156Z-6b85982d-8e918925a801586eb6044e74ac3ca360": "main",
+        "rs-20270102T021156Z-6b85982d-8fa22c78acc543a4e613a8e0f654d43b": "density",
+        "rs-20270102T023040Z-6b85982d-5a85321bc62cc8640084114436debdab": "density",
+        "rs-20270102T024151Z-6b85982d-649156d64e096c40ee353ae2152ba0da": "density"
+      },
+      "launched_groups": {
+        "lvs": "rs-20270102T013720Z-6b85982d-1d90a1ab613fa15a069abb74e989035f",
+        "maximal": "rs-20270102T015513Z-6b85982d-4b512a6c08cc4c40e6cd8b4ec6ba0bc0",
+        "antenna": "rs-20270102T023040Z-6b85982d-1bd0557eca9d162936a3338d5c60764f",
+        "main": "rs-20270102T023040Z-6b85982d-987a5f015bf4515beea6214c0a2887b1",
+        "erc": "rs-20270102T023643Z-6b85982d-565cb7ba13b31a512daebc286ca4f14d",
+        "density": "rs-20270102T025435Z-6b85982d-c9f58db409757d0c6b7e23bd03bb8a9e"
+      },
+      "not_run_locally": "No refused check ran on the dispatch host. Each was submitted again until it launched."
+    },
+    "maximal": "The job ran the deck for 6,005.5 s and klt stopped it at the 6,000 s limit given with --timeout-s. It left an empty report and empty deck logs, so there is no verdict and no partial result. The same deck took 5,184 s on the filled GDS. NW.d and M2.c1 stay open on the current GDS."
+  },
+  "artifact_sha256": {
+    "drc/antenna/deck-stdout.log.gz": "65ba128220df3440cc9837387c6627f23ecbbac949d1840fe449e2939611e82f",
+    "drc/antenna/report.lyrdb.gz": "5d4890d009de6a8425ab29838956492f2b8ec573a82126d766e7222efdac8a89",
+    "drc/antenna.json.gz": "c945b2f2a0e7d96104f6f8a12bdeab276cf458511fc4ac645b9407ecfdd12300",
+    "drc/antenna.log.gz": "fdff79203286d59c24d222949977af11988c9b4446d021e85a09bfdefb2173e9",
+    "drc/high/density/deck-stdout.log.gz": "ca98dba562bf08f330bade2f342219ef80fc357c87bec7f85154c5831f9906c0",
+    "drc/high/density/report.lyrdb.gz": "1658891a2cf6b8b4fdb629e3b41bb8633fe715551b6bd7b939be6b3de665f569",
+    "drc/high/density.json.gz": "5af9333cb6f6e8a2f3e07068f16b8fd2ee5393fe79a35c21867ca73936130535",
+    "drc/high/density.log.gz": "8575f3575adacdc1160c008665bb67901cb2480024db6254370486e12be40f5c",
+    "drc/low/density/deck-stdout.log.gz": "a60f8b9ae16c84da1e482881b317dcce817ec769a8fff072eba58db49c2650ea",
+    "drc/low/density/report.lyrdb.gz": "1658891a2cf6b8b4fdb629e3b41bb8633fe715551b6bd7b939be6b3de665f569",
+    "drc/low/density.json.gz": "1ffbf661f094e859087205cfad9bd840c1cfd524e6e3045ebc6051304b7b838a",
+    "drc/low/density.log.gz": "40222c6a86183dce0a8a645907a5d84d89b954256626cea4bc32be47cd815b05",
+    "drc/main/deck-stdout.log.gz": "6653f1a71a2b1d5adcf1f0466147488941ba045dd549b92bc70b9dee12df9e6c",
+    "drc/main/report.lyrdb.gz": "5955e31b5bedc10f492782a24e91fa77c7e63ab5d3d59563532b18f8ff83140a",
+    "drc/main.json.gz": "a96544b4ecea1c005cb26f103ba001990a757090f57cffd9dfd73dc6ba09e141",
+    "drc/main.log.gz": "d74591ece8edf84a84ad6863297bc088cb6bcfd499123a520d91bbc0edafc727",
+    "drc/maximal.log.gz": "0e0b577ff5ceb5d45a4566cc569eac4fd00af54e06fd84c0cb79addbe37e8da7",
+    "erc/erc.json.gz": "636f4550a48084f782566e238e9cba2a6cf0e998c1a3262d5fac362723d414b4",
+    "gds-power.json": "556549f7824884cea80dcd8960afa42ba891f0102c10bf6d69e24e80e7ab7f39",
+    "hierarchy.json": "f467d529b731ec375aa63ec166d1323d3d46c2731f074877282968e1fb52f2ed",
+    "intermediate/drc/main/report.lyrdb.gz": "8c61523943922add76821918841111d718b65ef08f9ece212b54fa25e3f7fc8a",
+    "intermediate/drc/main.json.gz": "24e660639bddb09781d22f793c3e7b635feb2ade55f50b901ad2e947a4a59d83",
+    "intermediate/summary.json": "7c1dfe7503e238e5ad90cef9e4fcb2c157283985ac808a01284bbd6d4c754ac2",
+    "jobs/antenna/run.log.gz": "e183ab17a69ffb9b4e4ce239cd244c8293d10e1d26bd8ca8bd10b4a26d9e3401",
+    "jobs/antenna/summary.json": "e16649019ddb1d60bd78ef19706404d795e911b3a2d0b71ec68551c870d33ead",
+    "jobs/density/run.log.gz": "39dde4749c0257e6311ad1f7a26b3c08988d306a1517920a6f56af2362a2b17c",
+    "jobs/density/summary.json": "ee82dfbb2b78a16bc114fbd1319ae64222273734246067b66e38c53d92e7de50",
+    "jobs/erc/run.log.gz": "ff25165bfc5c8783c81d23672aefe9d4823d746ef27ecb841fc2832a1a3afa93",
+    "jobs/erc/summary.json": "f9348fb5b32b53626c7806e3fb484571f71908bd4add3c4120f10c4702530ec8",
+    "jobs/lvs/run.log.gz": "feceac09490020439684da12f720f383d09f28bd969ddd01666cc0f10e6d313e",
+    "jobs/lvs/summary.json": "9bb8ebdc79ec34f0cf74b16dada5f047ad4fd16614209334c3a5b1903c55fec2",
+    "jobs/main/run.log.gz": "60e04856ee60e98e97d132a2fc3209b2cdc8dcc8c95a214ffcd78305ea351eeb",
+    "jobs/main/summary.json": "336e4a78a0c810be5c050d4b39a7ca68f6206c716a2196cc763c876b8b3c3c54",
+    "jobs/maximal/run.log.gz": "82088c59bcf43b2dfd9067df0a13925e410185ed9db380caf92d8d44456e885e",
+    "jobs/maximal/summary.json": "4a980f963840b81bd78ee0b40db6216b0a19d94432c0820ab1a0de896f034f8e",
+    "lvs/extract.json.gz": "be65c01be0d44dae1c3e2a8fcc771be6177eb35d5de27fc60f9d44a893bea61b",
+    "lvs/extracted.spice.gz": "20657001f335b1bb9ff308e452aa2bb10e3c009a4fe12fc31876371e7adcc247",
+    "lvs/lvs.json.gz": "dba244e3f81b7855baf92b02828f203fbfe1fc2ce6e623e5d1201a1bd50f6338",
+    "lvs/sram.cdl.gz": "9859318f1a9dfd80676b094d55c604d57cd9d1611c49c1936f5f0856a52934bd",
+    "lvs-pins/compare.log.gz": "1a7d70558d29d745aa2cbb24a79988adab5a1173c202164916cbfe5be7fee047",
+    "lvs-pins/inputs.json": "c60fa5a85d837f5ebf84388bd966583b5037ca7fde4520a9ca147a6ef8d1a50f",
+    "lvs-pins/lvs.json.gz": "cc4f9f69757073bc164fa9983f534e3742f3d22ea9faed900e81ef93ad08625b",
+    "lvs-pins/pins.json": "52bd7d7276147eb055bd3fd59bc74b30b3befd4cdbb4e510c9889e74fbe90e52",
+    "lvs-pins/swap/lvs.json.gz": "7175ca4a6f6d36712a2e02c14616fe512e168a07a478439ce1f1b1b1c199bcbf",
+    "lvs-pins/swap/run.log.gz": "f1dac9aa046e9491fa23ccb82bad15c7ebe109fb239bed844aeadd0da561d871",
+    "lvs-pins/swap/swap.json": "e9deb425bdc7cbed66332898d31a508f5258e91f809207aff4cdd8b496d851c3",
+    "m2c1/filled-deep.lyrdb.gz": "0be5e961d66f559cee92da39113270046335748309711da97c2f8fcb83e03c6c",
+    "m2c1/filled-flat.lyrdb.gz": "4670336c99fc9038b72a4b3c3473e3c3f4bca7d67edcad940e21edfc2f0d5007",
+    "m2c1/filled_sram-deep.lyrdb.gz": "d12fb6876f4022b6dc253ddbea93a7f456df69a6dc1a75aa94e0a7b6ad49d0bc",
+    "m2c1/filled_sram-flat.lyrdb.gz": "f0748208c7b133220c93a341aae774ad1411805b4ad71977a732dee066be3467",
+    "m2c1/final-deep.lyrdb.gz": "dd61cd24326346aec8d100daad49b6c7fbcb785454e1d32d8d50ac149c4ba1bd",
+    "m2c1/final-flat.lyrdb.gz": "e04338ba4ea7a04c75e40030cebc5e9e8f519426038641a365ef976aae546ebb",
+    "m2c1/m2c1.drc": "6db00c8894f532c3396a5de6e6c4d0c95272786b8e61722641057885fbbadf43",
+    "m2c1/pdk_sram-deep.lyrdb.gz": "b3cb9bf79889470e540950f63f725e8250c737de30f2c5f07b9b77e402bb904f",
+    "m2c1/pdk_sram-flat.lyrdb.gz": "127281442940595d5eae0fb7f6b04081a973715c4565654c536968dabdddbdea",
+    "m2c1/summary.json": "70ac39789c7a56cd7348234a693aab1e983f13518936ce41a9c3825588d14689",
+    "open.json": "100916c6564fd2358b514a334d3a18024f5da21bc5cee3a97890a1076697f6c5",
+    "pin-audit.json.gz": "485186944dc841b8aa6a2f1dd10985b570a45b107d732b2cd062b941f304df2c",
+    "pin-audit.log.gz": "a7c04e79695caa6cead52d78232cb206db7b1cc1aa81156efce16dda66f12cf6",
+    "sram4/klayout-records.log.gz": "bec113bddbc2ca3a588f20043a7f204ab7bc83b955a125a6acec70d4c8c0547e",
+    "sram4/klayout-records.lyrdb.gz": "64197dc7219971d2fa92679229fd1274df7b0947ead3d96d0d27a1732cc73f6d",
+    "sram4/make.py": "3ecc4c7c7433730ea443f4940ac53d67aebdaa67cf21dbad1cb691cae97433fa",
+    "sram4/pdk-records.log.gz": "97d4ce7294d5167a4768ea20e6006eeb99479dc3b6cbb80af1b5323ffa954b28",
+    "sram4/pdk-records.lyrdb.gz": "98942d9c49da580104428cb9a0e1ab53975b06d6568a4b9d1de62b191ccb7876",
+    "sram4/summary.json": "05fb623d6cd0468d63502bcb8379a0a17ec945fb7966d806bff051b52a5e634f"
+  },
+  "uncompressed_sha256": {
+    "drc/antenna/deck-stdout.log.gz": "8a135ea80ca814ffaa5f94f3bc80c9beb29e9bf2e560fd5ec926c9f863f8cb14",
+    "drc/antenna/report.lyrdb.gz": "3dea5df6bd83ef0e23df176adb38c84fcbaeea85db582baaa3febd60f3893507",
+    "drc/antenna.json.gz": "8e8cd901977b7af57543a035b9346df055a51963fb0aa5354b5e5aaddb2eebb0",
+    "drc/antenna.log.gz": "c0fc89ee7d83d0738fe5738219d5b7e5113bcc57478fc138c04508b5d8b68a22",
+    "drc/high/density/deck-stdout.log.gz": "b3039b4a31be173d3ea1a608b5c935113372a3c66508e3676d2c8c23fdec0229",
+    "drc/high/density/report.lyrdb.gz": "90559d42eb68733b0210326ce696aa05bef71ee3f360eb1b1fc75b886d3a8918",
+    "drc/high/density.json.gz": "70b55ebd8f7b0dd498e93a934701cc8a1ba965db0086ea625ec93224e1cc04da",
+    "drc/high/density.log.gz": "1b7eabc6cbfaa61c81372640a4c1ab1c450e1651235b65299f2cc6af4a670e13",
+    "drc/low/density/deck-stdout.log.gz": "b72a4fa23fb814b53f6dcd5d35aca736fbf7d09edb62d2b631798cfc4f4fdac0",
+    "drc/low/density/report.lyrdb.gz": "90559d42eb68733b0210326ce696aa05bef71ee3f360eb1b1fc75b886d3a8918",
+    "drc/low/density.json.gz": "c64ede4ac8787edb565957fd7f333bb4a7a41fd2f1eeef08e3a6f63dfe300e32",
+    "drc/low/density.log.gz": "b141531bf21aa0636fe38f02b37211bd9dc2137603d08da09589d2e06faa7763",
+    "drc/main/deck-stdout.log.gz": "69ccaa43726cd968dead8d61cabcf3dacc47f87d2c23453421eeec80c71fdc00",
+    "drc/main/report.lyrdb.gz": "3182e215370aa4579438ded779c7cf233d70f5741152b6b1addcfe25c8ffd8fd",
+    "drc/main.json.gz": "c150587c73949c688d865b415073bc201ca4d85c6f664eb0062505793f0fc169",
+    "drc/main.log.gz": "830174de78108c28e53ebdda22a344aade4579160b92c36f07c66717b280d656",
+    "drc/maximal.log.gz": "8a238413ecdc972fc7f7fc2c53caca62b692ccbd85093fad5e077885f8e9e981",
+    "erc/erc.json.gz": "137505ea1b2bd01a8eefb9635e5089519371134efb1ac81e6c13795167529120",
+    "intermediate/drc/main/report.lyrdb.gz": "9395059ee6555845dc188a3e28fc8bc9ac915a29332d3b838247af347f1234fa",
+    "intermediate/drc/main.json.gz": "16b9c00b0b790a1b8247c7f19813a45f914da65ac1ce580c217484a64b89299b",
+    "jobs/antenna/run.log.gz": "d5b647a9dcdeef7be5caef1b228db781fadf26a76bc4688dff04147bec604c1a",
+    "jobs/density/run.log.gz": "5173abadaa641be2d257357e67eb170d04585fd384c8138c8dc159aafa23e521",
+    "jobs/erc/run.log.gz": "1b0f953e7faa7764d01d15a363c0177e2111505bcb9a0e670347daa82882bb91",
+    "jobs/lvs/run.log.gz": "a7ea74fd86aef1a7c01dc016dc0eac4365d1c848810aef53a434f72cee286216",
+    "jobs/main/run.log.gz": "b931dd860094ac04e7228d67cdf8ce4f3acc70849ee856c958d3f36482666a7b",
+    "jobs/maximal/run.log.gz": "4d6d834f601db78f5fcf346827aea5704727f7cef6e41c3958695f5f18b18bf6",
+    "lvs/extract.json.gz": "609dd13654fe973b2fd34fd1ce09083cdcee4a0186d2afbd163a13f65035619c",
+    "lvs/extracted.spice.gz": "79584c1704113d9780cfff2883afe6ae887ce212d4f6f74e1649193ddfdd8b2e",
+    "lvs/lvs.json.gz": "8340af5c8bc88b72dbbb9996c1b6759797e1e80f3ce026b2c256d74e9557a523",
+    "lvs/sram.cdl.gz": "47fd49f1fe594830c4d46d2a8a52dc631c9c48439e2d91e5141b2514c642c8c1",
+    "lvs-pins/compare.log.gz": "2dbde54c7c04c7e8f3e76667ef42889f9f4fabe0adf938acdbfceee94d79864c",
+    "lvs-pins/lvs.json.gz": "240aa1c8bdeb8d2bf0cb8acc108638b870a3826fc7df889b06baf2786036a098",
+    "lvs-pins/swap/lvs.json.gz": "a1f1bafad917aa37adfbaf5b145f844938bfd34c65fc60b07661fb8ba3ac80bf",
+    "lvs-pins/swap/run.log.gz": "16d5c177a2d8571d640f84850e52963518b363b4b2bc1a86477cf334d6686499",
+    "m2c1/filled-deep.lyrdb.gz": "98d7137d7b8e5f5bc0fce33cabe376c5f3e0b459ab46af79c48eb84c856c3bac",
+    "m2c1/filled-flat.lyrdb.gz": "44900e99bf55d84eb848af447a51fd8b47c62277b82590825dd6b0036eec81dc",
+    "m2c1/filled_sram-deep.lyrdb.gz": "0d411d1eedec33892ce93df6c02c7524e2c213d5a8501b784efd1d5d2a7f0907",
+    "m2c1/filled_sram-flat.lyrdb.gz": "7b12100d4c90fdf85df78d0f108cd12a8d40e6b2666bce1f2e07231152f61d94",
+    "m2c1/final-deep.lyrdb.gz": "44900e99bf55d84eb848af447a51fd8b47c62277b82590825dd6b0036eec81dc",
+    "m2c1/final-flat.lyrdb.gz": "44900e99bf55d84eb848af447a51fd8b47c62277b82590825dd6b0036eec81dc",
+    "m2c1/pdk_sram-deep.lyrdb.gz": "7b12100d4c90fdf85df78d0f108cd12a8d40e6b2666bce1f2e07231152f61d94",
+    "m2c1/pdk_sram-flat.lyrdb.gz": "7b12100d4c90fdf85df78d0f108cd12a8d40e6b2666bce1f2e07231152f61d94",
+    "pin-audit.json.gz": "c47573339f9288708c03a9971cd0829b7242c0e0e766857987ef1ac5c22cbabf",
+    "pin-audit.log.gz": "d3c9cf9cf1349ecd88770f30709c3d4ac268fd5d63fede3f6ac4fd63fe0c94b9",
+    "sram4/klayout-records.log.gz": "3636afb1730cf690daf4426116282363ac975671f4e55424a39469d34460da46",
+    "sram4/klayout-records.lyrdb.gz": "7f2522012b16908bb3eb58a527f8f839439043627aaf086c0dd486a16e281ee4",
+    "sram4/pdk-records.log.gz": "ac911291622c04005d2d449ccb134273abefd1a5c1ef8eac05ed63f95e726164",
+    "sram4/pdk-records.lyrdb.gz": "a9a6138f90c44adb8f1922d43d2e10edf18f501f5095b4b3c9a5bbcb68bdef2e"
+  }
+}
